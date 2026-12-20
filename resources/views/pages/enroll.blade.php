@@ -1,6 +1,6 @@
 {{-- التسجيل في دورة: 3 خطوات (resources/js/pages/enroll.js) --}}
 <x-layouts.app title="التسجيل في دورة" page="enroll" :course="$course['id'] ?? null">
-    <x-page-hero title="التسجيل في دورة" text="ثلاث خطوات بسيطة، وبيتواصل معك فريق الأكاديمية لتأكيد مقعدك." :crumbs="[['label' => 'الدورات', 'url' => route('courses.index')], ['label' => 'التسجيل']]" />
+    <x-page-hero title="التسجيل في دورة" text="ثلاث خطوات بسيطة، وبيتواصل معك فريق الأكاديمية لتأكيد مقعدك." :crumbs="[['label' => 'الدورات', 'url' => route('courses.index')], ['label' => 'التسجيل']]" :photos="['10', '04', '03', '06']" />
 
     <section class="sec" style="padding-top:48px">
         <div class="wrap cd-lay">

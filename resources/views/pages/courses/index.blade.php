@@ -1,6 +1,6 @@
 {{-- كل الدورات: البحث والفلاتر والترتيب (resources/js/pages/courses.js) --}}
 <x-layouts.app title="كل الدورات" page="courses">
-    <x-page-hero title="كل الدورات" text="ابحث وفلتر حسب التخصص ونمط الدراسة والمستوى، واختر الدورة اللي بتناسبك." :crumbs="[['label' => 'الدورات']]" />
+    <x-page-hero title="كل الدورات" text="ابحث وفلتر حسب التخصص ونمط الدراسة والمستوى، واختر الدورة اللي بتناسبك." :crumbs="[['label' => 'الدورات']]" :photos="['02', '05', '10', '03']" />
 
     <section class="sec" style="padding-top:44px">
         <div class="wrap cat-lay">

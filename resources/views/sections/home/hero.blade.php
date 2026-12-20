@@ -40,5 +40,5 @@
     </div>
 
     {{-- نهاية القسم: موجة بلون خلفية الصفحة --}}
-    <svg class="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path class="w2" d="M0 96C300 132 520 52 760 50 1010 48 1180 118 1440 88V160H0Z"/><path d="M0 122C340 150 520 62 720 60 920 58 1110 140 1440 114V160H0Z"/></svg>
+    <x-wave class="hero-wave" />
 </section>

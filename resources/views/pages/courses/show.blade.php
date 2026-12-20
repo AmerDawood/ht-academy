@@ -3,7 +3,9 @@
     عبر resources/js/pages/course.js (العناصر اللي إلها id="c-...").
 --}}
 <x-layouts.app :title="$course['t']" page="course" :course="$course['id']" :description="$course['d']">
+    @php($others = array_values(array_diff(['03', '10', '05', '07', '02'], [$course['img']])))
     <section class="ph-hero">
+        <x-page-hero-art :photos="[$course['img'], $others[0], $others[1], $others[2]]" />
         <div class="wrap cd-top">
             <x-breadcrumbs :items="[['label' => 'الدورات', 'url' => route('courses.index')], ['label' => $course['t'], 'id' => 'c-crumb']]" />
             <div style="max-width:760px;margin-top:22px">
@@ -15,6 +17,7 @@
                 <div class="ins"><span class="av"><x-icon name="user" /></span><div><small>المدرّب</small><b>اسم المدرّب المختص</b></div></div>
             </div>
         </div>
+        <x-wave class="ph-wave" />
     </section>
 
     <section class="sec" style="padding-top:48px">
