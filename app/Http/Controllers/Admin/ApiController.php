@@ -1,0 +1,491 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Admin;
+use App\Models\Category;
+use App\Models\Certificate;
+use App\Models\ContactMessage;
+use App\Models\Course;
+use App\Models\CourseFile;
+use App\Models\CourseModule;
+use App\Models\CourseTask;
+use App\Models\Enrollment;
+use App\Models\Lesson;
+use App\Models\Payment;
+use App\Models\SiteSetting;
+use App\Models\Trainer;
+use App\Support\AdminData;
+use App\Support\SiteContent;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+
+/**
+ * كل تعديلات لوحة الإدارة (/admin/api/...). كل طلب بيرجع بيانات اللوحة كاملة بعد التعديل (AdminData::boot)
+ * عشان الواجهة تتحدث مباشرة.
+ */
+class ApiController extends Controller
+{
+    private const STATUSES = 'in:published,draft,closed';
+
+    private function ok(Request $request, array $extra = []): JsonResponse
+    {
+        return response()->json(AdminData::boot($request->user('admin')) + $extra);
+    }
+
+    private function store(?UploadedFile $file, string $dir): ?string
+    {
+        return $file ? $file->store('uploads/'.$dir, 'public') : null;
+    }
+
+    private function course(string $slug): Course
+    {
+        return Course::where('slug', $slug)->firstOrFail();
+    }
+
+    private function trainerId(?string $t): ?int
+    {
+        return $t && preg_match('/^t(\d+)$/', $t, $m) ? (Trainer::find($m[1])?->id) : null;
+    }
+
+    private function lines(?string $text): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $text))));
+    }
+
+    /* ---------- الدورات ---------- */
+
+    public function courseStore(Request $request): JsonResponse
+    {
+        $d = $request->validate(['t' => 'required|string|max:190', 'en' => 'nullable|string|max:190', 'cat' => 'nullable|string', 'tr' => 'nullable|string',
+            'price' => 'nullable|integer|min:0', 'hours' => 'nullable|integer|min:0', 'lvl' => 'nullable|string|max:20', 'mode' => 'nullable|string|max:20']);
+        $base = Str::slug($d['en'] ?? '') ?: 'course-'.(Course::max('id') + 1);
+        $slug = $base;
+        for ($i = 2; Course::where('slug', $slug)->exists(); $i++) {
+            $slug = $base.'-'.$i;
+        }
+        Course::create([
+            'slug' => $slug, 'title' => $d['t'], 'title_en' => $d['en'] ?? null, 'category_id' => Category::where('slug', $d['cat'] ?? '')->value('id'),
+            'trainer_id' => $this->trainerId($d['tr'] ?? null), 'price' => $d['price'] ?? 0, 'hours' => $d['hours'] ?? 0,
+            'level' => $d['lvl'] ?? 'مبتدئ', 'mode' => $d['mode'] ?? 'حضوري', 'status' => 'draft', 'image' => '04', 'sort' => Course::max('sort') + 1,
+        ]);
+
+        return $this->ok($request, ['created' => $slug]);
+    }
+
+    public function courseUpdate(Request $request, string $slug): JsonResponse
+    {
+        $c = $this->course($slug);
+        $d = $request->validate(['t' => 'sometimes|required|string|max:190', 'en' => 'nullable|string|max:190', 'cat' => 'nullable|string', 'tr' => 'nullable|string',
+            'lvl' => 'sometimes|string|max:20', 'mode' => 'sometimes|string|max:20', 'hours' => 'sometimes|integer|min:0', 'weeks' => 'sometimes|integer|min:1',
+            'price' => 'sometimes|integer|min:0', 'd' => 'nullable|string', 'learn' => 'nullable|string', 'who' => 'nullable|string', 'req' => 'nullable|string',
+            'st' => 'sometimes|'.self::STATUSES, 'hot' => 'sometimes|boolean']);
+        $map = ['t' => 'title', 'en' => 'title_en', 'lvl' => 'level', 'mode' => 'mode', 'hours' => 'hours', 'weeks' => 'weeks', 'price' => 'price', 'd' => 'description', 'req' => 'requirements', 'st' => 'status'];
+        foreach ($map as $k => $col) {
+            if (array_key_exists($k, $d)) {
+                $c->{$col} = $d[$k];
+            }
+        }
+        if (array_key_exists('cat', $d)) {
+            $c->category_id = Category::where('slug', $d['cat'])->value('id');
+        }
+        if (array_key_exists('tr', $d)) {
+            $c->trainer_id = $this->trainerId($d['tr']);
+        }
+        if (array_key_exists('learn', $d)) {
+            $c->learn = $this->lines($d['learn']);
+        }
+        if (array_key_exists('who', $d)) {
+            $c->audience = $this->lines($d['who']);
+        }
+        if (array_key_exists('hot', $d)) {
+            $c->featured_rank = $d['hot'] ? ($c->featured_rank ?? (int) Course::max('featured_rank') + 1) : null;
+        }
+        $c->save();
+
+        return $this->ok($request);
+    }
+
+    public function courseImage(Request $request, string $slug): JsonResponse
+    {
+        $request->validate(['file' => 'required|image|max:5120']);
+        $c = $this->course($slug);
+        $old = $c->image;
+        $c->update(['image' => $this->store($request->file('file'), 'courses')]);
+        if (str_starts_with($old, 'uploads/')) {
+            Storage::disk('public')->delete($old);
+        }
+
+        return $this->ok($request);
+    }
+
+    public function courseDuplicate(Request $request, string $slug): JsonResponse
+    {
+        $c = $this->course($slug)->load('modules.lessons');
+        DB::transaction(function () use ($c) {
+            $copy = $c->replicate(['featured_rank']);
+            $copy->slug = $c->slug.'-copy-'.Str::lower(Str::random(4));
+            $copy->title = $c->title.' (نسخة)';
+            $copy->status = 'draft';
+            $copy->save();
+            foreach ($c->modules as $m) {
+                $nm = $copy->modules()->create(['title' => $m->title, 'sort' => $m->sort]);
+                foreach ($m->lessons as $l) {
+                    $nm->lessons()->create($l->only(['title', 'type', 'duration', 'video_url', 'description', 'is_free', 'sort']));
+                }
+            }
+        });
+
+        return $this->ok($request);
+    }
+
+    public function courseDestroy(Request $request, string $slug): JsonResponse
+    {
+        $c = $this->course($slug);
+        foreach ($c->files as $f) {
+            Storage::disk('public')->delete($f->path);
+        }
+        $c->delete();
+
+        return $this->ok($request);
+    }
+
+    /* ---------- الوحدات والدروس ---------- */
+
+    public function moduleStore(Request $request, string $slug): JsonResponse
+    {
+        $c = $this->course($slug);
+        $title = $request->validate(['t' => 'required|string|max:190'])['t'];
+        $c->modules()->create(['title' => $title, 'sort' => (int) $c->modules()->max('sort') + 1]);
+
+        return $this->ok($request);
+    }
+
+    public function moduleUpdate(Request $request, CourseModule $module): JsonResponse
+    {
+        $module->update(['title' => $request->validate(['t' => 'required|string|max:190'])['t']]);
+
+        return $this->ok($request);
+    }
+
+    public function moduleDestroy(Request $request, CourseModule $module): JsonResponse
+    {
+        $module->delete();
+
+        return $this->ok($request);
+    }
+
+    public function moduleOrder(Request $request, string $slug): JsonResponse
+    {
+        $c = $this->course($slug);
+        foreach ($request->validate(['ids' => 'required|array', 'ids.*' => 'integer'])['ids'] as $i => $id) {
+            $c->modules()->whereKey($id)->update(['sort' => $i]);
+        }
+
+        return $this->ok($request);
+    }
+
+    private function lessonData(Request $request): array
+    {
+        $d = $request->validate(['t' => 'required|string|max:190', 'ty' => 'required|in:video,text,live,quiz', 'du' => 'nullable|string|max:40',
+            'url' => 'nullable|url|max:500', 'd' => 'nullable|string', 'free' => 'nullable', 'file' => 'nullable|file|max:204800']);
+
+        return ['title' => $d['t'], 'type' => $d['ty'], 'duration' => $d['du'] ?? null, 'video_url' => $d['url'] ?? null,
+            'description' => $d['d'] ?? null, 'is_free' => $request->boolean('free')];
+    }
+
+    public function lessonStore(Request $request, CourseModule $module): JsonResponse
+    {
+        $module->lessons()->create($this->lessonData($request) + [
+            'attachment' => $this->store($request->file('file'), 'lessons'), 'sort' => (int) $module->lessons()->max('sort') + 1,
+        ]);
+
+        return $this->ok($request);
+    }
+
+    public function lessonUpdate(Request $request, Lesson $lesson): JsonResponse
+    {
+        $data = $this->lessonData($request);
+        if ($file = $request->file('file')) {
+            $data['attachment'] = $this->store($file, 'lessons');
+        }
+        $to = (int) $request->input('m');
+        if ($to && $to !== $lesson->course_module_id && CourseModule::whereKey($to)->where('course_id', $lesson->module->course_id)->exists()) {
+            $data['course_module_id'] = $to;
+            $data['sort'] = (int) Lesson::where('course_module_id', $to)->max('sort') + 1;
+        }
+        $lesson->update($data);
+
+        return $this->ok($request);
+    }
+
+    public function lessonDestroy(Request $request, Lesson $lesson): JsonResponse
+    {
+        $lesson->delete();
+
+        return $this->ok($request);
+    }
+
+    public function lessonOrder(Request $request, CourseModule $module): JsonResponse
+    {
+        foreach ($request->validate(['ids' => 'required|array', 'ids.*' => 'integer'])['ids'] as $i => $id) {
+            $module->lessons()->whereKey($id)->update(['sort' => $i]);
+        }
+
+        return $this->ok($request);
+    }
+
+    /* ---------- المهام والملفات ---------- */
+
+    private function taskData(Request $request): array
+    {
+        $d = $request->validate(['t' => 'required|string|max:190', 'd' => 'nullable|string', 'due' => 'nullable|date', 'grade' => 'nullable|integer|min:0',
+            'how' => 'nullable|string|max:20', 'late' => 'nullable', 'file' => 'nullable|file|max:204800']);
+
+        return ['title' => $d['t'], 'instructions' => $d['d'] ?? null, 'due_date' => $d['due'] ?? null, 'max_grade' => $d['grade'] ?? 10,
+            'submission_type' => $d['how'] ?? 'رفع ملف', 'allow_late' => $request->boolean('late')];
+    }
+
+    public function taskStore(Request $request, string $slug): JsonResponse
+    {
+        $this->course($slug)->tasks()->create($this->taskData($request) + ['attachment' => $this->store($request->file('file'), 'tasks')]);
+
+        return $this->ok($request);
+    }
+
+    public function taskUpdate(Request $request, CourseTask $task): JsonResponse
+    {
+        $data = $this->taskData($request);
+        if (! $request->filled('due')) {
+            unset($data['due_date']); // ما انختار تاريخ جديد: بنخلي القديم
+        }
+        if ($file = $request->file('file')) {
+            $data['attachment'] = $this->store($file, 'tasks');
+        }
+        $task->update($data);
+
+        return $this->ok($request);
+    }
+
+    public function taskDestroy(Request $request, CourseTask $task): JsonResponse
+    {
+        $task->delete();
+
+        return $this->ok($request);
+    }
+
+    public function fileStore(Request $request, string $slug): JsonResponse
+    {
+        $request->validate(['files' => 'required|array', 'files.*' => 'file|max:204800']);
+        $c = $this->course($slug);
+        foreach ($request->file('files') as $file) {
+            $c->files()->create([
+                'name' => pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME), 'path' => $this->store($file, 'files'),
+                'ext' => Str::lower(Str::limit($file->getClientOriginalExtension() ?: 'file', 8, '')), 'size' => $file->getSize(),
+            ]);
+        }
+
+        return $this->ok($request);
+    }
+
+    public function fileDestroy(Request $request, CourseFile $file): JsonResponse
+    {
+        Storage::disk('public')->delete($file->path);
+        $file->delete();
+
+        return $this->ok($request);
+    }
+
+    /* ---------- التصنيفات والمدرّبون ---------- */
+
+    public function categorySave(Request $request, ?Category $category = null): JsonResponse
+    {
+        $d = $request->validate(['t' => 'required|string|max:120', 'd' => 'nullable|string|max:190', 'ic' => 'nullable|string|max:30', 'c' => 'nullable|string|max:20']);
+        $category ??= new Category(['slug' => 'cat-'.Str::lower(Str::random(6)), 'sort' => Category::max('sort') + 1]);
+        $category->fill(['name' => $d['t'], 'description' => $d['d'] ?? null, 'icon' => $d['ic'] ?? 'grid', 'color' => $d['c'] ?? '#038d99'])->save();
+
+        return $this->ok($request);
+    }
+
+    public function categoryDestroy(Request $request, Category $category): JsonResponse
+    {
+        $category->delete();
+
+        return $this->ok($request);
+    }
+
+    public function trainerSave(Request $request, ?Trainer $trainer = null): JsonResponse
+    {
+        $d = $request->validate(['n' => 'required|string|max:120', 'r' => 'nullable|string|max:120', 'b' => 'nullable|string', 'img' => 'nullable|image|max:5120']);
+        $trainer ??= new Trainer;
+        $trainer->fill(['name' => $d['n'], 'title' => $d['r'] ?? null, 'bio' => $d['b'] ?? null]);
+        if ($request->file('img')) {
+            $trainer->photo = $this->store($request->file('img'), 'trainers');
+        }
+        $trainer->save();
+
+        return $this->ok($request);
+    }
+
+    public function trainerDestroy(Request $request, Trainer $trainer): JsonResponse
+    {
+        $trainer->delete();
+
+        return $this->ok($request);
+    }
+
+    /* ---------- الطلاب وطلبات التسجيل ---------- */
+
+    public function studentStore(Request $request): JsonResponse
+    {
+        $d = $request->validate(['n' => 'required|string|max:120', 'ph' => 'required|string|max:30', 'e' => 'nullable|email', 'c' => 'required|string', 'pay' => 'required|in:paid,due,late']);
+        $course = $this->course($d['c']);
+        DB::transaction(function () use ($d, $course) {
+            $e = Enrollment::create(['name' => $d['n'], 'phone' => $d['ph'], 'email' => $d['e'] ?? null, 'course_id' => $course->id, 'status' => 'active']);
+            Payment::create(['enrollment_id' => $e->id, 'course_id' => $course->id, 'payer_name' => $e->name, 'amount' => $course->price,
+                'status' => $d['pay'], 'paid_at' => $d['pay'] === 'paid' ? now() : null, 'method' => $d['pay'] === 'paid' ? 'نقدًا' : null, 'due_date' => now()->addDays(14)]);
+        });
+
+        return $this->ok($request);
+    }
+
+    public function studentUpdate(Request $request, Enrollment $enrollment): JsonResponse
+    {
+        $enrollment->update($request->validate(['status' => 'sometimes|in:active,suspended,graduated', 'progress' => 'sometimes|integer|min:0|max:100']));
+        if ($enrollment->status === 'graduated' && ! Certificate::where('enrollment_id', $enrollment->id)->exists()) {
+            Certificate::create(['enrollment_id' => $enrollment->id, 'course_id' => $enrollment->course_id, 'student_name' => $enrollment->name]);
+        }
+
+        return $this->ok($request);
+    }
+
+    public function requestDecide(Request $request, Enrollment $enrollment, string $decision): JsonResponse
+    {
+        abort_unless($enrollment->status === 'pending', 422, 'الطلب انحسم من قبل');
+        if ($decision === 'approve') {
+            $enrollment->update(['status' => 'active']);
+            if ($enrollment->course && ! $enrollment->payments()->exists()) {
+                Payment::create(['enrollment_id' => $enrollment->id, 'course_id' => $enrollment->course_id, 'payer_name' => $enrollment->name,
+                    'amount' => $enrollment->course->price, 'status' => 'due', 'due_date' => now()->addDays(14)]);
+            }
+        } else {
+            $enrollment->update(['status' => 'rejected']);
+        }
+
+        return $this->ok($request);
+    }
+
+    /* ---------- المدفوعات والشهادات ---------- */
+
+    public function paymentStore(Request $request): JsonResponse
+    {
+        $d = $request->validate(['eid' => 'required|integer|exists:enrollments,id', 'a' => 'required|integer|min:1', 'm' => 'required|string|max:30', 'n' => 'nullable|string|max:190']);
+        $e = Enrollment::find($d['eid']);
+        // لو عنده دفعة مستحقة أو متأخرة بنفس المبلغ بنسكّرها، وإلا بنسجّل دفعة جديدة
+        $open = $e->payments()->whereIn('status', ['due', 'late'])->where('amount', $d['a'])->first();
+        if ($open) {
+            $open->update(['status' => 'paid', 'method' => $d['m'], 'paid_at' => now(), 'note' => $d['n'] ?? $open->note]);
+        } else {
+            Payment::create(['enrollment_id' => $e->id, 'course_id' => $e->course_id, 'payer_name' => $e->name, 'amount' => $d['a'],
+                'method' => $d['m'], 'status' => 'paid', 'paid_at' => now(), 'note' => $d['n'] ?? null]);
+        }
+
+        return $this->ok($request);
+    }
+
+    public function paymentPaid(Request $request, Payment $payment): JsonResponse
+    {
+        $payment->update(['status' => 'paid', 'method' => $request->validate(['m' => 'required|string|max:30'])['m'], 'paid_at' => now()]);
+
+        return $this->ok($request);
+    }
+
+    public function certificateIssue(Request $request, Certificate $certificate): JsonResponse
+    {
+        $certificate->issue();
+
+        return $this->ok($request);
+    }
+
+    public function certificateStore(Request $request): JsonResponse
+    {
+        $d = $request->validate(['eid' => 'required|integer|exists:enrollments,id', 'c' => 'required|string']);
+        $e = Enrollment::find($d['eid']);
+        Certificate::create(['enrollment_id' => $e->id, 'course_id' => $this->course($d['c'])->id, 'student_name' => $e->name])->issue();
+
+        return $this->ok($request);
+    }
+
+    /* ---------- الرسائل ---------- */
+
+    public function messageRead(Request $request, ContactMessage $message): JsonResponse
+    {
+        $message->read_at ??= now();
+        $message->save();
+
+        return $this->ok($request);
+    }
+
+    public function messageReply(Request $request, ContactMessage $message): JsonResponse
+    {
+        $message->update(['reply' => $request->validate(['r' => 'required|string|max:5000'])['r'], 'replied_at' => now(), 'read_at' => $message->read_at ?? now()]);
+
+        return $this->ok($request);
+    }
+
+    /* ---------- الإعدادات والمشرفون ---------- */
+
+    public function settings(Request $request): JsonResponse
+    {
+        $d = $request->validate(['full_name' => 'nullable|string|max:190', 'phone' => 'nullable|string|max:40', 'whatsapp' => 'nullable|string|max:40',
+            'email' => 'nullable|email|max:190', 'address' => 'nullable|string|max:190', 'hours' => 'nullable|string|max:190', 'currency' => 'nullable|string|max:40']);
+        SiteSetting::put('academy', $d);
+
+        return $this->ok($request);
+    }
+
+    public function adminStore(Request $request): JsonResponse
+    {
+        $d = $request->validate(['n' => 'required|string|max:120', 'e' => 'required|email|unique:admins,email', 'r' => 'required|string|max:40', 'password' => 'required|string|min:8'],
+            ['e.unique' => 'هذا البريد إله حساب إدارة من قبل.', 'password.min' => 'كلمة السر 8 خانات على الأقل.']);
+        Admin::create(['name' => $d['n'], 'email' => $d['e'], 'role' => $d['r'], 'password' => $d['password']]);
+
+        return $this->ok($request);
+    }
+
+    /* ---------- محتوى الموقع ---------- */
+
+    public function contentSave(Request $request): JsonResponse
+    {
+        SiteContent::saveDraft($request->validate(['sections' => 'required|array'])['sections']);
+
+        return $this->ok($request);
+    }
+
+    public function contentPublish(Request $request): JsonResponse
+    {
+        SiteContent::publish($request->user('admin')->name);
+
+        return $this->ok($request);
+    }
+
+    public function contentRevert(Request $request): JsonResponse
+    {
+        SiteContent::revert();
+
+        return $this->ok($request);
+    }
+
+    public function contentImage(Request $request): JsonResponse
+    {
+        $request->validate(['file' => 'required|image|max:5120']);
+        $path = $this->store($request->file('file'), 'content');
+
+        return response()->json(['path' => $path, 'url' => Storage::disk('public')->url($path)]);
+    }
+}

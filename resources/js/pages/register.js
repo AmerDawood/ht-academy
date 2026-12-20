@@ -1,6 +1,8 @@
-/* صفحة إنشاء حساب: الاسم، البريد، الهاتف، الدولة، الجنس، كلمة السر */
-import { $, $$ } from '../core/dom.js';
+/* صفحة إنشاء حساب: الاسم، البريد، الهاتف، الدولة، الجنس، كلمة السر. بتبعت لـ Laravel (POST /register) */
+import { $, $$, toast } from '../core/dom.js';
 import { setErr, isMail, isPhone } from '../components/forms.js';
+import { post } from '../core/api.js';
+import { url } from '../core/data.js';
 
 const RULES = [v => v.length >= 8, v => /[A-Z]/.test(v), v => /[a-z]/.test(v), v => /\d/.test(v)];
 const strength = v => RULES.filter(f => f(v)).length;
@@ -14,7 +16,7 @@ export default function init() {
   $$("input[name=gender]").forEach(r => r.addEventListener("change", () => { gs.classList.remove("bad"); $("#rg-e").textContent = ""; }));
   ag.addEventListener("change", () => { if (ag.checked) $("#ragree-e").textContent = ""; });
 
-  $("#rform").addEventListener("submit", e => {
+  $("#rform").addEventListener("submit", async e => {
     e.preventDefault();
     const gender = $("input[name=gender]:checked");
     gs.classList.toggle("bad", !gender);
@@ -29,6 +31,17 @@ export default function init() {
       !!gender, ag.checked,
     ].every(Boolean);
     if (!ok) return;
+    const btn = $("#rbtn"); btn.disabled = true;
+    const cc = $("#rp-cc") ? $("#rp-cc").value + " " : "";
+    const r = await post(url.register(), { name: $("#rn").value.trim(), email: $("#rm").value.trim(), phone: cc + $("#rp").value.trim(), country: $("#rc").value, gender: gender.value, password: pw.value });
+    btn.disabled = false;
+    if (!r.ok) {
+      const map = { name: "#rn", email: "#rm", phone: "#rp", country: "#rc", password: "#rpw" };
+      for (const [k, sel] of Object.entries(map)) if (r.errors[k]) setErr($(sel), r.errors[k]);
+      if (r.errors.gender) { gs.classList.add("bad"); $("#rg-e").textContent = r.errors.gender; }
+      if (r.message) toast(r.message);
+      return;
+    }
     $("#rdone-name").textContent = $("#rn").value.trim().split(/\s+/)[0];
     $("#rform").hidden = true; $("#rdone").classList.add("on");
   });

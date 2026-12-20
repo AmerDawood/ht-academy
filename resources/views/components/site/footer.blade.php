@@ -1,6 +1,8 @@
 {{-- الفوتر: نبذة، روابط، بيانات التواصل --}}
 @php
-    $contact = config('academy.contact');
+    // النبذة والسوشال من «محتوى الموقع»، وبيانات التواصل من «الإعدادات» بلوحة الإدارة
+    $content = \App\Support\SiteContent::section('footer');
+    $contact = \App\Support\SiteContent::academy();
     $href = fn ($item) => route($item['route']).(isset($item['hash']) ? '#'.$item['hash'] : '');
 @endphp
 <footer class="ftr">
@@ -8,10 +10,10 @@
         <div class="cols">
             <div>
                 <img class="lg" src="{{ asset('assets/img/logo-horizontal-white.png') }}" alt="{{ config('academy.full_name') }}" width="280" height="76">
-                <p>{{ config('academy.about') }}</p>
+                <p>{{ $content['f']['about'] ?? config('academy.about') }}</p>
                 <div class="soc">
-                    @foreach (config('academy.social') as $social)
-                        <a href="{{ $social['url'] }}" aria-label="{{ $social['label'] }}"><x-icon :name="$social['icon']" /></a>
+                    @foreach ($content['l'] as $social)
+                        <a href="{{ \App\Support\SiteContent::link($social['tag'] ?? '#') }}" aria-label="{{ $social['t'] }}" target="_blank" rel="noopener"><x-icon :name="$social['ic'] ?? 'send'" /></a>
                     @endforeach
                 </div>
             </div>
@@ -35,12 +37,14 @@
                     <li><x-icon name="mail" /><span class="en">{{ $contact['email'] }}</span></li>
                     <li><x-icon name="map-pin" /><span>{{ $contact['address'] }}</span></li>
                 </ul>
-                <p class="ph-note">بيانات التواصل تجريبية وتُستبدل بالفعلية.</p>
+                @if (! empty($content['f']['note']))
+                    <p class="ph-note">{{ $content['f']['note'] }}</p>
+                @endif
             </div>
         </div>
 
         <div class="bt">
-            <span>© <span data-year>{{ date('Y') }}</span> {{ config('academy.full_name') }}. جميع الحقوق محفوظة.</span>
+            <span>© <span data-year>{{ date('Y') }}</span> {{ $contact['full_name'] }}. {{ $content['f']['rights'] ?? 'جميع الحقوق محفوظة.' }}</span>
             <nav>
                 @foreach (config('academy.legal_links') as $link)
                     <a href="{{ route($link['route']) }}">{{ $link['label'] }}</a>

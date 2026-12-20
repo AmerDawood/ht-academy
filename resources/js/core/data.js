@@ -1,6 +1,6 @@
 /*
  * البيانات والروابط اللي بيمررها Laravel للصفحة.
- * الدورات والتخصصات والأسئلة الشائعة موجودة في config/courses.php،
+ * الدورات والتخصصات من قاعدة البيانات (App\Support\Courses)، والأسئلة الشائعة من محتوى الموقع،
  * والروابط تنبني من routes/web.php (شوف resources/views/components/layouts/partials/scripts.blade.php).
  */
 const HTA = window.HTA || {};
@@ -18,12 +18,18 @@ const R = HTA.routes || {};
 const ASSET = (HTA.asset || "/assets").replace(/\/$/, "");
 
 export const asset = p => `${ASSET}/${p}`;
-export const img = (n, s) => asset(`img/photos/${n}${s ? "-s" : ""}.webp`);
+/* صورة دورة: رقم صورة جاهزة (01..10) أو رابط صورة مرفوعة من لوحة الإدارة */
+export const img = (n, s) => /^(https?:)?\/\//.test(String(n)) || String(n).startsWith("/") ? n : asset(`img/photos/${n}${s ? "-s" : ""}.webp`);
 
 export const url = {
   courses: () => R.courses || "/courses",
   course: id => (R.course || "/courses/__ID__").replace("__ID__", encodeURIComponent(id)),
   enroll: id => (R.enroll || "/enroll/__ID__").replace("__ID__", encodeURIComponent(id)),
+  enrollPost: () => R.enrollPost || "/enroll",
+  contactPost: () => R.contactPost || "/contact",
+  login: () => R.login || "/login",
+  register: () => R.register || "/register",
+  dashboard: () => R.dashboard || "/dashboard",
 };
 
 /* الدورة الحالية: من رابط الصفحة (/courses/{id}) أو من # في آخر الرابط */

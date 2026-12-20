@@ -1,16 +1,17 @@
-{{-- تسجيل دخول الإدارة (واجهة فقط: resources/js/admin-login.js). لما ينربط بالـ backend النموذج بيبعت POST والتحقق بيصير بـ Laravel --}}
+{{-- تسجيل دخول الإدارة (resources/js/admin-login.js بيبعت POST لـ /admin/login) --}}
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>دخول الإدارة — {{ config('academy.name') }}</title>
     <meta name="robots" content="noindex">
     <link rel="icon" href="{{ asset('assets/img/mark-color.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-    <script>window.HTA = { adminUrl: @json(route('admin')) };</script>
+    <script>window.HTA = { adminUrl: @json(route('admin')), loginUrl: @json(url('/admin/login')) };</script>
     @vite(['resources/css/admin.css', 'resources/js/admin-login.js'])
 </head>
 <body>

@@ -6,7 +6,14 @@
             courses: @json(route('courses.index')),
             course: @json(route('courses.show', '__ID__')),
             enroll: @json(route('enroll', '__ID__')),
+            enrollPost: @json(route('enroll.store')),
+            contactPost: @json(route('contact.store')),
+            login: @json(url('/login')),
+            register: @json(url('/register')),
+            dashboard: @json(route('dashboard')),
         },
         data: @json(\App\Support\Courses::forFrontend()),
+        {{-- الطالب المسجّل دخوله (لتعبئة النماذج تلقائيًا) --}}
+        me: @json(auth('web')->user()?->only(['name', 'email', 'phone'])),
     };
 </script>

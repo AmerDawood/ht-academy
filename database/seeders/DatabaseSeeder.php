@@ -2,24 +2,26 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Admin;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * محتوى الموقع الأساسي: التصنيفات والدورات (من config/courses.php) ومحتوى الصفحة الرئيسية.
+     * بيانات تجريبية للوحة (طلاب ومدفوعات...): php artisan db:seed --class=DemoSeeder
+     * حساب الإدارة: php artisan academy:admin  (أو ADMIN_EMAIL و ADMIN_PASSWORD بملف .env قبل الـ seed)
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $this->call(AcademySeeder::class);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        if (env('ADMIN_EMAIL') && env('ADMIN_PASSWORD')) {
+            Admin::updateOrCreate(['email' => env('ADMIN_EMAIL')], [
+                'name' => env('ADMIN_NAME', 'مدير الأكاديمية'),
+                'password' => env('ADMIN_PASSWORD'),
+                'role' => 'مدير عام',
+            ]);
+        }
     }
 }

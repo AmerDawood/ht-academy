@@ -5,7 +5,7 @@
       <svg class="ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 H380 l18 -26 16 52 22 -92 20 116 16 -50 H700 l14 -18 14 30 14 -12 H1200"/></svg>
       <div class="tx">
         <span class="tag">الأسبوع الثالث من خطتك</span>
-        <h2>أهلاً بعودتك يا أحمد،<br><mark>تقدّمك ممتاز</mark></h2>
+        <h2>أهلاً بعودتك يا {{ explode(' ', trim(auth()->user()?->name ?? ''))[0] }}،<br><mark>تقدّمك ممتاز</mark></h2>
         <p>أنهيت 68% من خطتك التدريبية. باقي درسين وبتخلّص وحدة الإنعاش القلبي الرئوي.</p>
         <div class="acts">
           <a class="btn b-m" href="#courses"><x-icon name="play" />تابع التعلّم</a>

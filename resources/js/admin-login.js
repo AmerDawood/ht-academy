@@ -1,6 +1,6 @@
 /*
- * تسجيل دخول الإدارة (واجهة فقط): تحقق بسيط من الحقول، إظهار كلمة السر، ثم الانتقال للوحة.
- * لما ينربط بالـ backend: النموذج بيبعت POST لـ Laravel والتحقق بيصير هناك.
+ * تسجيل دخول الإدارة: تحقق من الحقول، إظهار كلمة السر، وبعدين POST لـ Laravel (/admin/login).
+ * بنسخة المعاينة (بدون سيرفر) بينتقل للوحة مباشرة.
  */
 const $=s=>document.querySelector(s);
 const ADMIN=(window.HTA&&window.HTA.adminUrl)||"index.html";
@@ -15,6 +15,15 @@ $("#alf").addEventListener("submit",e=>{e.preventDefault();
   if(!m){err("ale","اكتب بريدك الإلكتروني.");ok=false}else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){err("ale","البريد الإلكتروني مش مكتوب صح.");ok=false}
   if(!p){err("alp","اكتب كلمة السر.");ok=false}else if(p.length<8){err("alp","كلمة السر 8 خانات على الأقل.");ok=false}
   if(!ok){(document.querySelector(".f.bad input")||$("#ale")).focus();return}
-  const b=$(".alog-go");b.setAttribute("aria-busy","true");b.lastChild.textContent="جاري الدخول…";
-  setTimeout(()=>{location.href=ADMIN},700);
+  const b=$(".alog-go"),label=b.lastChild.textContent;b.setAttribute("aria-busy","true");b.lastChild.textContent="جاري الدخول…";
+  const done=()=>{b.removeAttribute("aria-busy");b.lastChild.textContent=label};
+  if(!window.HTA||!window.HTA.loginUrl){setTimeout(()=>{location.href=ADMIN},700);return}
+  fetch(window.HTA.loginUrl,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Accept":"application/json","X-CSRF-TOKEN":document.querySelector('meta[name="csrf-token"]').content},body:JSON.stringify({email:m,password:p,remember:$("#alrem").checked})})
+    .then(async r=>{const j=await r.json().catch(()=>({}));
+      if(r.ok){location.href=j.redirect||ADMIN;return}
+      done();
+      if(r.status===429){err("ale","محاولات كثيرة. استنى دقيقة وجرّب.");return}
+      if(r.status===419){toast("انتهت صلاحية الصفحة، بنحدّثها.");setTimeout(()=>location.reload(),1200);return}
+      const e=j.errors||{};err("ale",(e.email||[])[0]||"");err("alp",(e.password||[])[0]||"");if(!e.email&&!e.password)toast("صار خطأ، جرّب مرة ثانية.")})
+    .catch(()=>{done();toast("ما في اتصال بالسيرفر.")});
 });

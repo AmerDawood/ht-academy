@@ -1,0 +1,17 @@
+/*
+ * إرسال نموذج لـ Laravel (JSON) مع رمز الحماية CSRF.
+ * بيرجع { ok, data, errors } : errors = { الحقل: "الرسالة" } لو السيرفر رفض البيانات.
+ */
+export async function post(url, body) {
+  const token = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  try {
+    const r = await fetch(url, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-CSRF-TOKEN": token, "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify(body) });
+    const data = await r.json().catch(() => ({}));
+    if (r.ok) return { ok: true, data, errors: {} };
+    const errors = Object.fromEntries(Object.entries(data.errors || {}).map(([k, v]) => [k, v[0]]));
+    const message = r.status === 429 ? "محاولات كثيرة، استنى دقيقة وجرّب." : r.status === 419 ? "انتهت صلاحية الصفحة، حدّثها وجرّب." : (data.message && !data.errors && r.status < 500 ? data.message : "صار خطأ، جرّب مرة ثانية.");
+    return { ok: false, data, errors, message: Object.keys(errors).length ? "" : message };
+  } catch {
+    return { ok: false, data: {}, errors: {}, message: "ما في اتصال بالإنترنت، جرّب مرة ثانية." };
+  }
+}

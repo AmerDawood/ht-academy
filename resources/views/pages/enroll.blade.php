@@ -37,8 +37,8 @@
                     </div>
                 </form>
 
-                <x-success-message id="edone" title="تم تجهيز طلب التسجيل">
-                    في النسخة النهائية بيوصل الطلب لفريق الأكاديمية، وبيتواصلوا معك لتأكيد المقعد وطريقة الدفع. هذه النسخة تجريبية ولم يُرسل الطلب.
+                <x-success-message id="edone" title="وصلنا طلب تسجيلك">
+                    فريق الأكاديمية بيتواصل معك قريبًا لتأكيد المقعد وطريقة الدفع.
                     <x-slot:actions><x-button :href="route('register')" style="margin-top:16px">أنشئ حسابك لمتابعة الطلب</x-button></x-slot:actions>
                 </x-success-message>
             </div>

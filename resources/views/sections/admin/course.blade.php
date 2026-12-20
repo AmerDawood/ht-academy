@@ -31,7 +31,7 @@
           <div class="ch"><h3><x-icon name="eye" />النشر</h3></div>
           <div class="tg"><div><p>منشورة على الموقع</p><small>تظهر بصفحة الدورات</small></div><input class="sw" type="checkbox" id="cePub" aria-label="منشورة"></div>
           <div class="tg"><div><p>التسجيل مفتوح</p><small>يقدر الطلاب يسجلوا</small></div><input class="sw" type="checkbox" id="ceOpen" aria-label="التسجيل مفتوح" checked></div>
-          <div class="tg"><div><p>دورة مميّزة</p><small>تظهر بالدورات الرائجة</small></div><input class="sw" type="checkbox" aria-label="مميّزة"></div>
+          <div class="tg"><div><p>دورة مميّزة</p><small>تظهر بقسم «الأكثر طلبًا»</small></div><input class="sw" type="checkbox" id="ceHot" aria-label="مميّزة"></div>
         </div>
         <div class="card">
           <div class="ch"><h3><x-icon name="image" />صورة الدورة</h3></div>

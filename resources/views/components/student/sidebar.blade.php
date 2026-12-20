@@ -12,8 +12,9 @@
     <a class="btn b-m b-s" href="#support"><x-icon name="chat" />تواصل معنا</a>
   </div>
   <div class="me">
-    <span class="av">أح</span>
-    <span><b>أحمد خالد</b><small>رقم الطالب <span class="en">HT-24017</span></small></span>
-    <button aria-label="تسجيل الخروج" data-toast="هذا نموذج للعرض، تسجيل الخروج غير مفعّل."><x-icon name="logout" /></button>
+    @php $student = auth()->user(); @endphp
+    <span class="av">{{ \App\Support\AdminData::initials($student?->name ?? '') }}</span>
+    <span><b>{{ $student?->name }}</b><small class="en" style="direction:ltr">{{ $student?->email }}</small></span>
+    <form method="post" action="{{ route('logout') }}" style="margin-inline-start:auto">@csrf<button type="submit" aria-label="تسجيل الخروج" title="تسجيل الخروج"><x-icon name="logout" /></button></form>
   </div>
 </aside>

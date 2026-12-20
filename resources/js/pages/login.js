@@ -1,16 +1,25 @@
-/* صفحة تسجيل الدخول: بريد + كلمة سر */
+/* صفحة تسجيل الدخول: بريد + كلمة سر، وبتبعت لـ Laravel (POST /login) */
 import { $, toast } from '../core/dom.js';
 import { setErr, isMail } from '../components/forms.js';
+import { post } from '../core/api.js';
+import { url } from '../core/data.js';
 
 export default function init() {
-  $("#lform").addEventListener("submit", e => {
+  const f = $("#lform"), btn = $("button[type=submit]", f);
+  f.addEventListener("submit", async e => {
     e.preventDefault();
     const ok = [
       setErr($("#lm"), !isMail($("#lm").value) ? "البريد الإلكتروني غير صحيح" : ""),
-      setErr($("#lpw"), $("#lpw").value.length < 8 ? "كلمة السر 8 أحرف على الأقل" : ""),
+      setErr($("#lpw"), !$("#lpw").value ? "اكتب كلمة السر" : ""),
     ].every(Boolean);
     if (!ok) return;
-    $("#lform").hidden = true; $("#ldone").classList.add("on");
+    btn.disabled = true;
+    const r = await post(url.login(), { email: $("#lm").value.trim(), password: $("#lpw").value, remember: $("#lrem").checked });
+    btn.disabled = false;
+    if (r.ok) { f.hidden = true; $("#ldone").classList.add("on"); location.href = r.data.redirect || url.dashboard(); return; }
+    setErr($("#lm"), r.errors.email || "");
+    setErr($("#lpw"), r.errors.password || "");
+    if (r.message) toast(r.message);
   });
-  $("#forgot").addEventListener("click", e => { e.preventDefault(); toast("استعادة كلمة السر تُفعَّل مع ربط الموقع بالنظام"); });
+  $("#forgot").addEventListener("click", e => { e.preventDefault(); toast("تواصل مع الأكاديمية عشان نعيد تعيين كلمة السر"); });
 }

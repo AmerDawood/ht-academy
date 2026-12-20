@@ -91,7 +91,7 @@ addEventListener("hashchange",show);
 
 /* greeting */
 const hr=new Date().getHours();
-$("#greet").textContent=(hr<12?"صباح الخير":"مساء الخير")+"، أحمد";
+$("#greet").textContent=(hr<12?"صباح الخير":"مساء الخير")+($("#greet").dataset.name?"، "+$("#greet").dataset.name:"");
 
 /* sidebar drawer */
 const sb=$("#sb"),sc=$("#scrim");

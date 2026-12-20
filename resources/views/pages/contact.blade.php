@@ -1,5 +1,5 @@
 {{-- تواصل معنا (resources/js/pages/contact.js) --}}
-@php($contact = config('academy.contact'))
+@php($contact = \App\Support\SiteContent::academy())
 <x-layouts.app title="تواصل معنا" page="contact" :fab="false">
     <x-page-hero title="تواصل معنا" text="عندك استفسار عن دورة أو التسجيل أو الشراكات؟ اكتب لنا ومنرد عليك خلال يوم عمل." :crumbs="[['label' => 'تواصل معنا']]" :photos="['07', '01', '04', '08']" />
 
@@ -38,8 +38,8 @@
                     <p class="hint">هذه نسخة تجريبية من الموقع، والرسائل لا تُرسل فعليًا بعد.</p>
                 </form>
 
-                <x-success-message id="cdone" title="تم تجهيز رسالتك">
-                    في النسخة النهائية بتوصل الرسالة لفريق الأكاديمية ومنرد عليك خلال يوم عمل. هذه النسخة تجريبية ولم تُرسل الرسالة.
+                <x-success-message id="cdone" title="وصلتنا رسالتك">
+                    منرد عليك خلال يوم عمل.
                     <x-slot:actions><x-button variant="o" id="cagain" style="margin-top:16px">رسالة جديدة</x-button></x-slot:actions>
                 </x-success-message>
             </div>

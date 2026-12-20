@@ -3,10 +3,10 @@
     <div class="wrap">
         <div class="cta rv">
             <img class="wm" src="{{ asset('assets/img/mark-white.png') }}" alt="">
-            <div style="position:relative"><h2>جاهز تبدأ رحلتك الطبية؟</h2><p>أنشئ حسابك خلال دقيقة، واختر دورتك الأولى.</p></div>
+            <div style="position:relative"><h2>{{ $c['f']['title'] }}</h2>@if ($c['f']['sub'])<p>{{ $c['f']['sub'] }}</p>@endif</div>
             <div class="b">
-                <x-button variant="w" :href="route('register')" arrow>أنشئ حسابك</x-button>
-                <x-button variant="g" :href="route('courses.index')">تصفّح الدورات</x-button>
+                @if ($c['f']['b1'])<x-button variant="w" :href="\App\Support\SiteContent::link($c['f']['b1l'])" arrow>{{ $c['f']['b1'] }}</x-button>@endif
+                @if ($c['f']['b2'])<x-button variant="g" :href="\App\Support\SiteContent::link($c['f']['b2l'])">{{ $c['f']['b2'] }}</x-button>@endif
             </div>
         </div>
     </div>

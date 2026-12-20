@@ -1,12 +1,16 @@
-/* صفحة التسجيل في دورة (3 خطوات) */
+/* صفحة التسجيل في دورة (3 خطوات). الطلب بينحفظ (POST /enroll) وبيظهر بلوحة الإدارة → طلبات التسجيل */
 import { $, $$, esc, toast } from '../core/dom.js';
 import { C, MODES, catName, img, currentCourseId } from '../core/data.js';
 import { setErr, isMail, isPhone } from '../components/forms.js';
+import { post } from '../core/api.js';
+import { url } from '../core/data.js';
 
 export default function init() {
   const sel = $("#ecourse");
   sel.innerHTML = C.map(c => `<option value="${c.id}">${esc(c.t)}</option>`).join("");
   const pre = C.find(c => c.id === currentCourseId()); if (pre) sel.value = pre.id;
+  const me = (window.HTA || {}).me; // الطالب المسجّل: نعبّي اسمه وبريده
+  if (me) { if (!$("#en").value) $("#en").value = me.name || ""; if (!$("#em").value) $("#em").value = me.email || ""; }
   let step = 0;
   const cohorts = () => { const d = new Date(); const out = []; for (let i = 1; i <= 3; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1 + ((7 - new Date(d.getFullYear(), d.getMonth() + i, 1).getDay()) % 7)); out.push(x.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" })); } return out; };
   $("#ecoh").innerHTML = cohorts().map((d, i) => `<label class="opt"><input type="radio" name="coh" id="coh${i}" value="${d}" ${i === 0 ? "checked" : ""}><span><b>${d}</b><small>${["الفترة الصباحية", "الفترة المسائية", "أيام السبت فقط"][i]}</small></span></label>`).join("");
@@ -36,9 +40,19 @@ export default function init() {
     $("#eform").scrollIntoView({ behavior: "smooth", block: "start" });
   };
   $$("[data-go]").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
-  $("#eform").addEventListener("submit", e => {
+  $("#eform").addEventListener("submit", async e => {
     e.preventDefault();
     if (!$("#eagree").checked) { toast("يلزم الموافقة على الشروط والأحكام وسياسة الخصوصية"); return; }
+    const { c, mode, coh } = sum(), btn = $("#eform button[type=submit]");
+    if (btn) btn.disabled = true;
+    const r = await post(url.enrollPost(), { course: c.id, name: $("#en").value.trim(), phone: $("#ecc").value + " " + $("#ep").value.trim(), email: $("#em").value.trim() || null, qualification: $("#eq").value, mode, cohort: coh, note: ($("#enote") || {}).value || null });
+    if (btn) btn.disabled = false;
+    if (!r.ok) {
+      const first = Object.values(r.errors)[0];
+      if (r.errors.name || r.errors.phone || r.errors.email) go(1);
+      toast(first || r.message || "صار خطأ، جرّب مرة ثانية.");
+      return;
+    }
     $("#eform").hidden = true; $(".steps-h").hidden = true; $("#edone").classList.add("on");
   });
 }

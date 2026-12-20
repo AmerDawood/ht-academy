@@ -1,14 +1,14 @@
-{{-- شريط تنبيه: دورة التسجيل فيها بيسكّر قريبًا (الإعدادات في config/academy.php → announcement) --}}
+{{-- شريط تنبيه: دورة التسجيل فيها مفتوح (من «محتوى الموقع» → شريط الإعلان) --}}
 @php
-    $cfg = config('academy.announcement');
-    $course = $cfg ? \App\Support\Courses::find($cfg['course']) : null;
+    $ann = \App\Support\SiteContent::section('ann');
+    $course = $ann['on'] ? \App\Support\Courses::find($ann['f']['course'] ?? '') : null;
 @endphp
-@if ($course)
+@if ($course && empty($course['closed']))
     <a class="announce rv" href="{{ route('enroll', $course['id']) }}">
         <span class="announce-tx">
-            <span class="announce-pill"><x-icon name="clock" /> {{ $cfg['deadline'] }}</span>
-            <b>{{ $cfg['title'] }}</b>
-            <small>احجز مقعدك في دورة «{{ $course['t'] }}» قبل ما تكتمل الدفعة.</small>
+            @if ($ann['f']['deadline'])<span class="announce-pill"><x-icon name="clock" /> {{ $ann['f']['deadline'] }}</span>@endif
+            <b>{{ $ann['f']['title'] }}</b>
+            <small>{{ str_replace(':course', $course['t'], $ann['f']['text']) }}</small>
         </span>
         <span class="announce-go" aria-hidden="true"><x-icon name="arrow-l" /></span>
     </a>

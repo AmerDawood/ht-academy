@@ -2,17 +2,16 @@
 <section class="view" id="v-settings">
   <div class="ph"><div><h2>الإعدادات</h2><p>بيانات الأكاديمية والتواصل والمشرفين</p></div></div>
   <div class="g">
-    <form class="card s7 fm" data-save>
-      <div class="ch full" style="margin:0"><h3><x-icon name="info" />بيانات الأكاديمية</h3></div>
-      <label class="f full">اسم الأكاديمية<input value="أكاديمية حسن الطهراوي للتدريب والتأهيل الطبي"></label>
-      <label class="f">رقم الهاتف<input class="en" value="+970 59 000 0000" dir="ltr"></label>
-      <label class="f">واتساب<input class="en" value="+970 59 000 0000" dir="ltr"></label>
-      <label class="f">البريد الإلكتروني<input class="en" value="info@htacademy.ps" dir="ltr"></label>
-      <label class="f">العنوان<input value="غزة، فلسطين"></label>
-      <label class="f full">ساعات الدوام<input value="السبت إلى الخميس، 9:00 ص حتى 5:00 م"></label>
-      <label class="f">العملة<select><option>شيكل (₪)</option><option>دولار ($)</option><option>دينار (JD)</option></select></label>
-      <label class="f">لغة الموقع<select><option>العربية</option></select></label>
-      <div class="full" style="display:flex;justify-content:flex-end"><button class="btn b-p"><x-icon name="check" />حفظ</button></div>
+    <form class="card s7 fm" id="setForm" data-save>
+      <div class="ch full" style="margin:0"><h3><x-icon name="info" />بيانات الأكاديمية والتواصل</h3><small class="muted" style="font-size:12.5px">بتظهر بالفوتر وصفحة تواصل معنا</small></div>
+      <label class="f full">اسم الأكاديمية<input name="full_name" value="أكاديمية حسن الطهراوي للتدريب والتأهيل الطبي"></label>
+      <label class="f">رقم الهاتف<input name="phone" class="en" value="+970 59 000 0000" dir="ltr"></label>
+      <label class="f">واتساب<input name="whatsapp" class="en" value="+970 59 000 0000" dir="ltr"></label>
+      <label class="f">البريد الإلكتروني<input name="email" type="email" class="en" value="info@htacademy.ps" dir="ltr"></label>
+      <label class="f">العنوان<input name="address" value="غزة، فلسطين"></label>
+      <label class="f full">ساعات الدوام<input name="hours" value="السبت إلى الخميس، 9:00 ص حتى 5:00 م"></label>
+      <label class="f">العملة<select name="currency"><option>شيكل (₪)</option></select></label>
+            <div class="full" style="display:flex;justify-content:flex-end"><button class="btn b-p"><x-icon name="check" />حفظ</button></div>
     </form>
     <div class="s5" style="display:flex;flex-direction:column;gap:18px">
       <div class="card">

@@ -1,11 +1,16 @@
 <?php
 
+use App\Http\Controllers\Admin\ApiController as A;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Auth\AdminAuthController;
+use App\Http\Controllers\Auth\StudentAuthController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\FormController;
 use App\Http\Controllers\PageController;
 use Illuminate\Support\Facades\Route;
 
 /*
-| واجهات الموقع (UI فقط): ما في تسجيل دخول ولا قاعدة بيانات لسا.
+| الموقع العام: الدورات والمحتوى من قاعدة البيانات (بتديرها لوحة الإدارة).
 */
 
 Route::get('/', [PageController::class, 'home'])->name('home');
@@ -13,16 +18,79 @@ Route::get('/', [PageController::class, 'home'])->name('home');
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
 Route::get('/enroll/{course?}', [CourseController::class, 'enroll'])->name('enroll');
+Route::post('/enroll', [FormController::class, 'enroll'])->middleware('throttle:10,1')->name('enroll.store');
 
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
-Route::get('/login', [PageController::class, 'login'])->name('login');
-Route::get('/register', [PageController::class, 'register'])->name('register');
+Route::post('/contact', [FormController::class, 'contact'])->middleware('throttle:10,1')->name('contact.store');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
-// لوحة الطالب (واجهة فقط، بدون تسجيل دخول لسا)
-Route::view('/dashboard', 'pages.student.dashboard')->name('dashboard');
+// حسابات الطلاب
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [PageController::class, 'login'])->name('login');
+    Route::post('/login', [StudentAuthController::class, 'login'])->middleware('throttle:6,1');
+    Route::get('/register', [PageController::class, 'register'])->name('register');
+    Route::post('/register', [StudentAuthController::class, 'register'])->middleware('throttle:6,1');
+});
+Route::post('/logout', [StudentAuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// لوحة الإدارة (واجهة فقط ببيانات تجريبية، بدون تسجيل دخول لسا)
-Route::view('/admin', 'pages.admin.dashboard')->name('admin');
-Route::view('/admin/login', 'pages.admin.login')->name('admin.login');
+// لوحة الطالب (لازم تسجيل دخول)
+Route::view('/dashboard', 'pages.student.dashboard')->middleware('auth')->name('dashboard');
+
+// دخول الإدارة (حسابات منفصلة: guard admin)
+Route::middleware('guest:admin')->group(function () {
+    Route::get('/admin/login', [AdminAuthController::class, 'show'])->name('admin.login');
+    Route::post('/admin/login', [AdminAuthController::class, 'login'])->middleware('throttle:6,1');
+});
+
+// لوحة الإدارة وكل تعديلاتها
+Route::middleware('auth:admin')->prefix('admin')->group(function () {
+    Route::get('/', DashboardController::class)->name('admin');
+    Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
+
+    Route::prefix('api')->group(function () {
+        Route::post('/courses', [A::class, 'courseStore']);
+        Route::put('/courses/{slug}', [A::class, 'courseUpdate']);
+        Route::delete('/courses/{slug}', [A::class, 'courseDestroy']);
+        Route::post('/courses/{slug}/image', [A::class, 'courseImage']);
+        Route::post('/courses/{slug}/duplicate', [A::class, 'courseDuplicate']);
+        Route::post('/courses/{slug}/modules', [A::class, 'moduleStore']);
+        Route::post('/courses/{slug}/modules/order', [A::class, 'moduleOrder']);
+        Route::post('/courses/{slug}/tasks', [A::class, 'taskStore']);
+        Route::post('/courses/{slug}/files', [A::class, 'fileStore']);
+
+        Route::put('/modules/{module}', [A::class, 'moduleUpdate']);
+        Route::delete('/modules/{module}', [A::class, 'moduleDestroy']);
+        Route::post('/modules/{module}/lessons', [A::class, 'lessonStore']);
+        Route::post('/modules/{module}/lessons/order', [A::class, 'lessonOrder']);
+        Route::post('/lessons/{lesson}', [A::class, 'lessonUpdate']); // POST عشان المرفقات
+        Route::delete('/lessons/{lesson}', [A::class, 'lessonDestroy']);
+        Route::post('/tasks/{task}', [A::class, 'taskUpdate']);
+        Route::delete('/tasks/{task}', [A::class, 'taskDestroy']);
+        Route::delete('/files/{file}', [A::class, 'fileDestroy']);
+
+        Route::post('/categories', [A::class, 'categorySave']);
+        Route::put('/categories/{category}', [A::class, 'categorySave']);
+        Route::delete('/categories/{category}', [A::class, 'categoryDestroy']);
+        Route::post('/trainers', [A::class, 'trainerSave']);
+        Route::post('/trainers/{trainer}', [A::class, 'trainerSave']);
+        Route::delete('/trainers/{trainer}', [A::class, 'trainerDestroy']);
+
+        Route::post('/students', [A::class, 'studentStore']);
+        Route::put('/students/{enrollment}', [A::class, 'studentUpdate']);
+        Route::post('/requests/{enrollment}/{decision}', [A::class, 'requestDecide'])->whereIn('decision', ['approve', 'reject']);
+        Route::post('/payments', [A::class, 'paymentStore']);
+        Route::post('/payments/{payment}/paid', [A::class, 'paymentPaid']);
+        Route::post('/certificates', [A::class, 'certificateStore']);
+        Route::post('/certificates/{certificate}/issue', [A::class, 'certificateIssue']);
+        Route::post('/messages/{message}/read', [A::class, 'messageRead']);
+        Route::post('/messages/{message}/reply', [A::class, 'messageReply']);
+
+        Route::put('/settings', [A::class, 'settings']);
+        Route::post('/admins', [A::class, 'adminStore']);
+        Route::put('/content', [A::class, 'contentSave']);
+        Route::post('/content/publish', [A::class, 'contentPublish']);
+        Route::post('/content/revert', [A::class, 'contentRevert']);
+        Route::post('/content/image', [A::class, 'contentImage']);
+    });
+});

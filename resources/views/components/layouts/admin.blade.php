@@ -1,17 +1,18 @@
 {{-- قالب لوحة الإدارة: قائمة جانبية + شريط علوي + الأقسام. ستايل وسكربت خاصين (resources/css/admin.css و resources/js/admin.js) --}}
-@props(['title' => 'لوحة الإدارة'])
+@props(['title' => 'لوحة الإدارة', 'boot' => []])
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title }} — {{ config('academy.name') }}</title>
     <meta name="robots" content="noindex">
     <link rel="icon" href="{{ asset('assets/img/mark-color.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-    <script>window.HTA = { asset: @json(asset('assets')) };</script>
+    <script>window.HTA = { asset: @json(asset('assets')) }; window.ADMIN = @json($boot);</script>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
 <body>
@@ -22,7 +23,6 @@
 
 <div class="main">
     <x-admin.topbar />
-    <p class="demo"><x-icon name="info" />نموذج للعرض: الأسماء والأرقام كلها تجريبية، والتغييرات ما بتنحفظ.</p>
 
     {{ $slot }}
 </div>

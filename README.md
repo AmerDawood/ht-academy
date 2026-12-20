@@ -1,7 +1,7 @@
 # أكاديمية حسن الطهراوي: موقع Laravel
 
 واجهات موقع أكاديمية حسن الطهراوي للتدريب والتأهيل الطبي (النسخة الثانية من التصميم) داخل مشروع Laravel.
-هذه المرحلة **واجهة فقط (UI)**: ما في تسجيل دخول ولا قاعدة بيانات، والنماذج بتتحقق من البيانات بالمتصفح وبتعرض رسالة نجاح تجريبية.
+الموقع شغّال على **قاعدة بيانات**: الطلاب بيسجّلوا وبيدخلوا فعليًا، طلبات التسجيل بالدورات ورسائل التواصل بتنحفظ، ولوحة الإدارة (`/admin`) بتتحكم بالدورات ومحتوى الصفحة الرئيسية والطلاب والمدفوعات، وكل إشي بتغيّره بيظهر بالموقع.
 
 ## التشغيل
 
@@ -11,12 +11,19 @@
 composer install
 cp .env.example .env
 php artisan key:generate
+php artisan migrate --seed       # الجداول + التخصصات والدورات ومحتوى الصفحة الرئيسية
+php artisan storage:link         # عشان تظهر الصور والملفات اللي بتنرفع من لوحة الإدارة
+php artisan academy:admin        # إنشاء حساب إدارة (بيسألك عن البريد والاسم وكلمة السر)
 npm install
 npm run build        # أو: npm run dev أثناء التطوير
 php artisan serve
 ```
 
-بعدها افتح http://127.0.0.1:8000
+بعدها افتح http://127.0.0.1:8000 ، ولوحة الإدارة على http://127.0.0.1:8000/admin
+
+- **بيانات تجريبية (اختياري):** `php artisan db:seed --class=DemoSeeder` بيضيف طلاب ومدفوعات وطلبات ورسائل وهمية عشان تجرّب اللوحة. لا تشغّله على الموقع الحقيقي.
+- **حساب الإدارة من ملف `.env` (اختياري):** لو حطيت `ADMIN_EMAIL` و`ADMIN_PASSWORD` (و`ADMIN_NAME`) بيتعمل الحساب مع `php artisan migrate --seed`.
+- **الاختبارات:** `php artisan test`
 
 > ملاحظة: لازم `npm run build` (أو `npm run dev` شغّال) قبل فتح الموقع، لأن الستايل والـ JavaScript بينبنوا عبر Vite.
 
@@ -35,7 +42,7 @@ php artisan serve
 | `/privacy` | سياسة الخصوصية | `resources/views/pages/legal/privacy.blade.php` |
 | `/dashboard` | لوحة الطالب (أقسامها: `#courses`، `#schedule`...) | `resources/views/pages/student/dashboard.blade.php` |
 | `/admin` | لوحة الإدارة (أقسامها: `#courses`، `#content`، `#students`، `#payments`، `#reports`... وإدارة دورة: `#course-bls`) | `resources/views/pages/admin/dashboard.blade.php` |
-| `/admin/login` | تسجيل دخول الإدارة (واجهة فقط، ما بيحمي `/admin` لسا) | `resources/views/pages/admin/login.blade.php` |
+| `/admin/login` | تسجيل دخول الإدارة (حساب منفصل عن حسابات الطلاب) | `resources/views/pages/admin/login.blade.php` |
 
 ## ترتيب الملفات
 
@@ -81,15 +88,25 @@ resources/js/
 public/assets/img/       الشعارات والصور
 ```
 
+## كيف بتشتغل البيانات
+
+- **الحسابات:** الطلاب بجدول `users` (الاسم، البريد، الهاتف، الدولة، الجنس). الإدارة بجدول `admins` وبتدخل من `/admin/login` بحارس (guard) منفصل اسمه `admin`، فحساب الطالب ما بيفتح اللوحة.
+- **الدورات:** جداول `categories`، `trainers`، `courses`، `course_modules`، `lessons`، `course_tasks`، `course_files`. الموقع بيقرأ منها عبر `App\Support\Courses` (وإذا الجداول مش موجودة بيرجع لـ `config/courses.php`).
+- **الطلاب والتسجيل:** `enrollments` (حالة الطلب: بانتظار، فعّال، موقوف، متخرّج، مرفوض)، `payments`، `certificates`. لما تقبل طلب من اللوحة بتنعمل دفعة مستحقة بسعر الدورة.
+- **محتوى الصفحة الرئيسية:** بجدول `site_settings` كمسودة ونسخة منشورة (`App\Support\SiteContent`). التعديل بيتحفظ كمسودة، وما بيظهر بالموقع إلا بعد "نشر".
+- **بيانات الأكاديمية (تواصل، سوشال):** من الإعدادات باللوحة، وإذا فاضية من `config/academy.php`.
+- **رفع الملفات والصور:** على قرص `public` (`storage/app/public/uploads`)، لهيك لازم `php artisan storage:link`.
+- **مسارات اللوحة:** كل التعديلات بتمر على `/admin/api/*` (`App\Http\Controllers\Admin\ApiController`)، وكل رد بيرجع بيانات اللوحة كاملة (`App\Support\AdminData`).
+
 ## تعديل المحتوى
 
-- **الدورات والأسعار والأسئلة الشائعة:** `config/courses.php`
-- **بيانات التواصل والقوائم وروابط السوشال:** `config/academy.php`
+- **الدورات ونصوص الصفحة الرئيسية وبيانات التواصل:** من لوحة الإدارة (`/admin`).
+- **البيانات الأولية** اللي بتنزل مع `migrate --seed`: `config/courses.php` و`config/academy.php`.
 - **الألوان والخطوط:** `resources/css/base/base.css` (المتغيرات في `:root`)
 
 ## الخطوات الجاية
 
-- قاعدة بيانات للدورات والطلاب بدل `config/courses.php`
-- تسجيل الدخول وإنشاء الحساب فعليًا (مثلاً Laravel Breeze/Fortify)
-- استقبال نماذج التواصل والتسجيل في دورة
-- لوحة الطالب ولوحة الإدارة
+- استعادة كلمة السر للطلاب (بدها إعداد بريد)
+- إرسال رد الرسائل بالبريد (حاليًا الرد بينحفظ باللوحة بس)
+- ملفات PDF للشهادات والفواتير
+- ربط محتوى لوحة الطالب (الدروس والتقدّم والمواعيد) بقاعدة البيانات

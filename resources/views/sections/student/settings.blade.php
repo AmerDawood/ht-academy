@@ -3,11 +3,11 @@
   <div class="g">
     <div class="card s7">
       <div class="ch"><h3><x-icon name="user" />بياناتي</h3></div>
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px"><span class="av" style="width:64px;height:64px;font-size:20px">أح</span><div><b style="color:var(--head)">أحمد خالد</b><p class="muted" style="font-size:13px">طالب منذ أكتوبر 2026</p></div><button class="btn b-o b-s" style="margin-inline-start:auto" data-toast="تغيير الصورة غير مفعّل في النموذج.">تغيير الصورة</button></div>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">@php($me = auth()->user())<span class="av" style="width:64px;height:64px;font-size:20px">{{ \App\Support\AdminData::initials($me?->name ?? '') }}</span><div><b style="color:var(--head)">{{ $me?->name }}</b><p class="muted" style="font-size:13px">طالب منذ {{ $me?->created_at ? \App\Support\AdminData::date($me->created_at) : "" }}</p></div><button class="btn b-o b-s" style="margin-inline-start:auto" data-toast="تغيير الصورة غير مفعّل في النموذج.">تغيير الصورة</button></div>
       <form class="fm" id="setForm">
-        <label class="f">الاسم الكامل<input id="sName" value="أحمد خالد"></label>
-        <label class="f">رقم الجوال<input id="sPhone" class="en" style="text-align:right" value="059 000 0000" inputmode="tel"></label>
-        <label class="f">البريد الإلكتروني<input id="sMail" class="en" style="text-align:right" value="student@example.com" type="email"></label>
+        <label class="f">الاسم الكامل<input id="sName" value="{{ $me?->name }}"></label>
+        <label class="f">رقم الجوال<input id="sPhone" class="en" style="text-align:right" value="{{ $me?->phone }}" inputmode="tel"></label>
+        <label class="f">البريد الإلكتروني<input id="sMail" class="en" style="text-align:right" value="{{ $me?->email }}" type="email"></label>
         <label class="f">المدينة<select id="sCity"><option>غزة</option><option>خانيونس</option><option>رفح</option><option>دير البلح</option><option>جباليا</option></select></label>
         <div class="full"><button class="btn b-p" type="submit">حفظ التغييرات</button></div>
       </form>
