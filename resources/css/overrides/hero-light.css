@@ -1,0 +1,32 @@
+/* الهيرو: خلفية أفتح، كلام أقل، زرين مرتبين، بحث مختصر، وموجة بآخر القسم */
+.hero3 .ov{background:
+  radial-gradient(48% 42% at 50% 46%,rgba(8,44,58,.42),transparent 78%),
+  linear-gradient(180deg,rgba(14,61,82,.62) 0,rgba(3,141,153,.26) 34%,rgba(3,141,153,.24) 66%,rgba(14,61,82,.42) 100%)}
+.hero3 .ov::after{display:none}
+.hero3 .hero-in{padding:150px 0 clamp(170px,16vw,230px)}
+.hero3 h1,.hero3 .sub{text-shadow:0 2px 22px rgba(4,30,40,.45)}
+.hero3 .sub{color:#fff;font-weight:600;font-size:clamp(19px,2.1vw,25px);opacity:.95}
+
+.hero-cta{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:34px}
+.hbtn{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:62px;min-width:200px;padding:0 34px;border-radius:999px;font-size:18px;font-weight:700;transition:transform .25s,background .25s,box-shadow .25s,border-color .25s}
+.hbtn .ic{width:22px;height:22px}
+.hbtn-p{background:#a6e6d7;color:#0e3d52;box-shadow:0 0 0 6px rgba(166,230,215,.22),0 18px 40px -18px rgba(4,30,40,.6)}
+.hbtn-p:hover{background:#fff;transform:translateY(-2px)}
+.hbtn-o{color:#fff;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.5);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.hbtn-o:hover{background:rgba(255,255,255,.22);border-color:#fff;transform:translateY(-2px)}
+
+.hero3 .hsearch{margin:26px auto 0;max-width:540px;flex-wrap:nowrap;align-items:center;gap:6px;padding:6px;border-radius:999px;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);transition:border-color .2s,background .2s}
+.hero3 .hsearch:focus-within{border-color:#a6e6d7;background:rgba(255,255,255,.2)}
+.hero3 .hsearch label{flex:1;min-width:0;min-height:46px;padding:0 14px;border:0;border-radius:999px;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.hero3 .hsearch label:focus-within{box-shadow:none}
+.hero3 .hsearch input{font-size:15px;min-width:0}
+.hs-go{flex:none;min-height:46px;padding:0 24px;border:0;border-radius:999px;background:#fff;color:#0e3d52;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:background .2s}
+.hs-go:hover{background:#a6e6d7}
+
+.hero-wave{position:absolute;inset-inline:0;bottom:-1px;width:100%;height:clamp(60px,9vw,140px);z-index:1;fill:var(--bg);pointer-events:none}
+
+@media(max-width:520px){
+  .hero-cta{gap:12px}
+  .hbtn{flex:1 1 100%;min-height:56px;font-size:17px}
+  .hs-go{padding:0 18px}
+}

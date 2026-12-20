@@ -1,4 +1,4 @@
-{{-- الهيرو: أعمدة صور متحركة بالخلفية + العنوان + البحث --}}
+{{-- الهيرو: أعمدة صور متحركة بالخلفية + العنوان + زرين + البحث، وآخره موجة --}}
 @php
     // كل عمود صور بيتكرر مرتين عشان الحركة تكون متصلة
     $columns = [
@@ -9,12 +9,6 @@
         ['04', '10', '02', '06', '09'],
         ['09', '01', '05', '07', '03'],
         ['08', '04', '06', '10', '02'],
-    ];
-    $trust = [
-        ['shield', 'شهادات بتحقق إلكتروني QR'],
-        ['flask', 'مختبر مهارات ومحاكيات'],
-        ['users', 'مجموعات صغيرة'],
-        ['map-pin', 'حضوري · أونلاين · مدمج'],
     ];
 @endphp
 <section class="hero hero3">
@@ -33,18 +27,18 @@
         <span class="pill hp"><x-icon name="heart" /> تدريب طبي عملي، نظري وتطبيقي</span>
         <h1>مهارتك الطبية<br><span class="hl">تبدأ بخطوة</span></h1>
         <p class="sub">تعلّم، تدرّب، واحصل على شهادتك.</p>
-        <p class="lead">دورات في الإسعاف والتمريض والمختبرات بإشراف مدرّبين مختصين، حضوريًا وأونلاين، مع تدريب عملي في مختبر المهارات.</p>
-        <p class="ask">جاهز تبدأ؟ ابحث عن الدورة اللي بتناسبك.</p>
+
+        <div class="hero-cta">
+            <a class="hbtn hbtn-p" href="{{ route('register') }}">سجّل الآن <x-icon name="arrow-l" /></a>
+            <a class="hbtn hbtn-o" href="#courses">اكتشف الدورات</a>
+        </div>
 
         <form class="hsearch" id="hsearch" role="search">
-            <label for="hq"><x-icon name="search" /><input id="hq" type="search" placeholder="مثلاً: الإسعافات الأولية، سحب الدم، ECG" autocomplete="off"></label>
-            <x-button variant="a" type="submit" icon="arrow-l">ابدأ الآن</x-button>
+            <label for="hq"><x-icon name="search" /><input id="hq" type="search" placeholder="ابحث عن دورة: الإسعافات الأولية، سحب الدم، ECG" autocomplete="off"></label>
+            <button class="hs-go" type="submit">ابحث</button>
         </form>
-
-        <div class="trust">
-            @foreach ($trust as [$icon, $label])
-                <span><x-icon :name="$icon" /> {{ $label }}</span>
-            @endforeach
-        </div>
     </div>
+
+    {{-- نهاية القسم: موجة بلون خلفية الصفحة --}}
+    <svg class="hero-wave" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true"><path d="M0 104C170 132 330 124 490 98 650 72 770 42 905 40 1065 38 1195 80 1315 100 1375 110 1415 110 1440 106V160H0Z"/></svg>
 </section>
