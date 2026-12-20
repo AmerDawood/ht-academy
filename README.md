@@ -35,6 +35,7 @@ php artisan serve
 | `/privacy` | سياسة الخصوصية | `resources/views/pages/legal/privacy.blade.php` |
 | `/dashboard` | لوحة الطالب (أقسامها: `#courses`، `#schedule`...) | `resources/views/pages/student/dashboard.blade.php` |
 | `/admin` | لوحة الإدارة (أقسامها: `#courses`، `#content`، `#students`، `#payments`، `#reports`... وإدارة دورة: `#course-bls`) | `resources/views/pages/admin/dashboard.blade.php` |
+| `/admin/login` | تسجيل دخول الإدارة (واجهة فقط، ما بيحمي `/admin` لسا) | `resources/views/pages/admin/login.blade.php` |
 
 ## ترتيب الملفات
 

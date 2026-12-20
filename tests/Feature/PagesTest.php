@@ -14,7 +14,7 @@ class PagesTest extends TestCase
 
     public function test_all_pages_render(): void
     {
-        foreach (['/', '/courses', '/courses/bls', '/enroll', '/enroll/bls', '/contact', '/login', '/register', '/terms', '/privacy', '/dashboard', '/admin'] as $url) {
+        foreach (['/', '/courses', '/courses/bls', '/enroll', '/enroll/bls', '/contact', '/login', '/register', '/terms', '/privacy', '/dashboard', '/admin', '/admin/login'] as $url) {
             $this->get($url)->assertOk();
         }
     }

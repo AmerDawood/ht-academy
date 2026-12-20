@@ -11,6 +11,6 @@
   <div class="me">
     <span class="av">حط</span>
     <span><b>حسن الطهراوي</b><small>مدير عام</small></span>
-    <button aria-label="تسجيل الخروج" data-toast="هذا نموذج للعرض، تسجيل الخروج غير مفعّل."><x-icon name="logout" /></button>
+    <a class="out" href="{{ route('admin.login') }}" aria-label="تسجيل الخروج" title="تسجيل الخروج"><x-icon name="logout" /></a>
   </div>
 </aside>

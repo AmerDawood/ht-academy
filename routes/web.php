@@ -25,3 +25,4 @@ Route::view('/dashboard', 'pages.student.dashboard')->name('dashboard');
 
 // لوحة الإدارة (واجهة فقط ببيانات تجريبية، بدون تسجيل دخول لسا)
 Route::view('/admin', 'pages.admin.dashboard')->name('admin');
+Route::view('/admin/login', 'pages.admin.login')->name('admin.login');
