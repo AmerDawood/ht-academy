@@ -33,6 +33,7 @@ php artisan serve
 | `/register` | إنشاء حساب | `resources/views/pages/auth/register.blade.php` |
 | `/terms` | الشروط والأحكام | `resources/views/pages/legal/terms.blade.php` |
 | `/privacy` | سياسة الخصوصية | `resources/views/pages/legal/privacy.blade.php` |
+| `/dashboard` | لوحة الطالب (أقسامها: `#courses`، `#schedule`...) | `resources/views/pages/student/dashboard.blade.php` |
 
 ## ترتيب الملفات
 
@@ -57,16 +58,20 @@ resources/views/
     journey-step · panel-block · contact-card
   sections/home/         أقسام الرئيسية: hero, trending, courses, dashboard, journey, why, faq, cta
   sections/course/       أجزاء صفحة الدورة: sidebar, reviews
+  sections/student/      أقسام لوحة الطالب: overview, courses, schedule, materials, exams, attendance, certificates, payments, support, settings
+  components/student/    sidebar · topbar للوحة الطالب، وقالبها components/layouts/dashboard
   pages/                 الصفحات نفسها
   partials/frontend-data البيانات والروابط اللي بيقرأها الـ JavaScript
 resources/css/
   app.css                بيستورد باقي الملفات بالترتيب (الترتيب مهم)
+  dashboard.css          ستايل لوحة الطالب (منفصل)
   base/ layout/ components/ sections/ pages/ utilities/ overrides/
 resources/js/
   app.js                 نقطة الدخول، بتشغّل كود الصفحة حسب data-page
   core/                  dom (أدوات مشتركة) · data (الدورات والروابط من Laravel)
   components/            header, reveal, faq, forms, slides, toc, course-card
   pages/                 home, courses, course, enroll, contact, login, register
+  dashboard.js + dashboard/   لوحة الطالب: data.js (بيانات تجريبية) · app.js (التنقل والرسوم)
 public/assets/img/       الشعارات والصور
 ```
 

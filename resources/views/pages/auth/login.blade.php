@@ -24,6 +24,6 @@
 
     <x-success-message id="ldone" title="تم التحقق من البيانات">
         في النسخة النهائية بتنتقل مباشرة للوحة الطالب.
-        <x-slot:actions><x-button :href="route('courses.index')" style="margin-top:16px">تصفّح الدورات</x-button></x-slot:actions>
+        <x-slot:actions><x-button :href="route('dashboard')" style="margin-top:16px">شوف شكل لوحة الطالب</x-button></x-slot:actions>
     </x-success-message>
 </x-layouts.auth>
