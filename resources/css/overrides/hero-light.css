@@ -26,7 +26,8 @@
 .hs-go{flex:none;min-height:46px;padding:0 24px;border:0;border-radius:999px;background:#fff;color:#0e3d52;font:inherit;font-weight:700;font-size:15px;cursor:pointer;transition:background .2s}
 .hs-go:hover{background:#a6e6d7}
 
-.hero-wave{position:absolute;inset-inline:0;bottom:-1px;width:100%;height:clamp(60px,9vw,140px);z-index:1;fill:var(--bg);pointer-events:none}
+.hero-wave{position:absolute;inset-inline:0;bottom:-1px;width:100%;height:clamp(56px,8vw,120px);z-index:1;fill:var(--bg);pointer-events:none}
+.hero-wave .w2{fill:var(--bg);opacity:.28}
 
 @media(max-height:780px){.hero3 .sub{margin-top:10px}.hero-cta{margin-top:22px}.hero3 .hsearch{margin-top:16px}.hbtn{min-height:54px}}
 @media(max-width:520px){
