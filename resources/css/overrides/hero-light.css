@@ -8,6 +8,7 @@
 .hero3 .hero-in{padding:96px 0 clamp(80px,9vw,150px)}
 .hero3 h1{font-size:clamp(36px,min(6vw,8.4svh),74px)}
 .hero3 h1,.hero3 .sub{text-shadow:0 2px 22px rgba(4,30,40,.45)}
+.hero3 h1 .hl{background:linear-gradient(120deg,var(--teal),var(--bright));color:#fff;text-shadow:none;box-shadow:0 18px 40px -20px rgba(4,30,40,.7)}
 .hero3 .sub{color:#fff;font-weight:600;font-size:clamp(19px,2.1vw,25px);opacity:.95}
 
 .hero-cta{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:34px}
