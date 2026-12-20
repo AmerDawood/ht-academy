@@ -34,6 +34,7 @@ php artisan serve
 | `/terms` | الشروط والأحكام | `resources/views/pages/legal/terms.blade.php` |
 | `/privacy` | سياسة الخصوصية | `resources/views/pages/legal/privacy.blade.php` |
 | `/dashboard` | لوحة الطالب (أقسامها: `#courses`، `#schedule`...) | `resources/views/pages/student/dashboard.blade.php` |
+| `/admin` | لوحة الإدارة (أقسامها: `#courses`، `#content`، `#students`، `#payments`، `#reports`... وإدارة دورة: `#course-bls`) | `resources/views/pages/admin/dashboard.blade.php` |
 
 ## ترتيب الملفات
 
@@ -60,11 +61,14 @@ resources/views/
   sections/course/       أجزاء صفحة الدورة: sidebar, reviews
   sections/student/      أقسام لوحة الطالب: overview, courses, schedule, materials, exams, attendance, certificates, payments, support, settings
   components/student/    sidebar · topbar للوحة الطالب، وقالبها components/layouts/dashboard
+  sections/admin/        أقسام لوحة الإدارة: overview, courses, course (دروس/مهام/ملفات), categories, content (محتوى الموقع), trainers, students, requests, certificates, payments, reports, messages, settings
+  components/admin/      sidebar · topbar · overlays (النوافذ المنبثقة) للوحة الإدارة، وقالبها components/layouts/admin
   pages/                 الصفحات نفسها
   partials/frontend-data البيانات والروابط اللي بيقرأها الـ JavaScript
 resources/css/
   app.css                بيستورد باقي الملفات بالترتيب (الترتيب مهم)
   dashboard.css          ستايل لوحة الطالب (منفصل)
+  admin.css              ستايل لوحة الإدارة (بيستورد dashboard.css ويزيد عليه)
   base/ layout/ components/ sections/ pages/ utilities/ overrides/
 resources/js/
   app.js                 نقطة الدخول، بتشغّل كود الصفحة حسب data-page
@@ -72,6 +76,7 @@ resources/js/
   components/            header, reveal, faq, forms, slides, toc, course-card
   pages/                 home, courses, course, enroll, contact, login, register
   dashboard.js + dashboard/   لوحة الطالب: data.js (بيانات تجريبية) · app.js (التنقل والرسوم)
+  admin.js + admin/      لوحة الإدارة: data.js (بيانات تجريبية) · app.js (التنقل، الشارتات، محرر المحتوى، الدروس والمهام والملفات)
 public/assets/img/       الشعارات والصور
 ```
 

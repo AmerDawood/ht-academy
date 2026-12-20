@@ -14,8 +14,16 @@ class PagesTest extends TestCase
 
     public function test_all_pages_render(): void
     {
-        foreach (['/', '/courses', '/courses/bls', '/enroll', '/enroll/bls', '/contact', '/login', '/register', '/terms', '/privacy', '/dashboard'] as $url) {
+        foreach (['/', '/courses', '/courses/bls', '/enroll', '/enroll/bls', '/contact', '/login', '/register', '/terms', '/privacy', '/dashboard', '/admin'] as $url) {
             $this->get($url)->assertOk();
+        }
+    }
+
+    public function test_admin_dashboard_has_all_sections(): void
+    {
+        $response = $this->get('/admin')->assertOk();
+        foreach (['overview', 'courses', 'course', 'categories', 'content', 'trainers', 'students', 'requests', 'certificates', 'payments', 'reports', 'messages', 'settings'] as $section) {
+            $response->assertSee('id="v-'.$section.'"', false);
         }
     }
 

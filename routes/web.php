@@ -22,3 +22,6 @@ Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
 // لوحة الطالب (واجهة فقط، بدون تسجيل دخول لسا)
 Route::view('/dashboard', 'pages.student.dashboard')->name('dashboard');
+
+// لوحة الإدارة (واجهة فقط ببيانات تجريبية، بدون تسجيل دخول لسا)
+Route::view('/admin', 'pages.admin.dashboard')->name('admin');
