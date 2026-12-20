@@ -1,4 +1,8 @@
-/* شريط التمرير على اليمين وبشكل مميز */
+/*
+ * شريط التمرير: بعض المتصفحات بتحط الشريط الأصلي على اليسار بالصفحات العربية،
+ * فبنخفي شريط الصفحة الأصلي وبنرسم شريط خاص ثابت على اليمين (resources/js/components/scrollbar.js).
+ * على شاشات اللمس بيضل الشريط الأصلي.
+ */
 html{direction:ltr;scrollbar-width:thin;scrollbar-color:#2f8f9d light-dark(#e6eef3,#0a2530)}
 body{direction:rtl}
 ::-webkit-scrollbar{width:12px;height:12px}
@@ -7,3 +11,14 @@ body{direction:rtl}
 ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c3f1e6,#03a9b2 45%,#185369)}
 ::-webkit-scrollbar-corner{background:transparent}
 .rowx::-webkit-scrollbar{display:none}
+
+html.has-sbar{scrollbar-width:none}
+html.has-sbar::-webkit-scrollbar{display:none;width:0;height:0}
+.sbar{position:fixed;top:0;bottom:0;right:0;width:14px;z-index:95;direction:ltr}
+.sbar.off{display:none}
+.sbar::before{content:"";position:absolute;inset:0;background:light-dark(rgba(238,244,247,.75),rgba(10,37,48,.6));opacity:0;transition:opacity .2s}
+.sbar:hover::before,.sbar.drag::before{opacity:1}
+.sbar-thumb{position:absolute;top:0;right:3px;width:8px;min-height:40px;border-radius:99px;background:linear-gradient(180deg,#a6e6d7,#2f8f9d 45%,#0e3d52);box-shadow:0 0 0 1px rgba(255,255,255,.35);cursor:grab;transition:width .15s,right .15s}
+.sbar:hover .sbar-thumb,.sbar.drag .sbar-thumb{width:10px;right:2px}
+.sbar.drag .sbar-thumb{cursor:grabbing;background:linear-gradient(180deg,#c3f1e6,#03a9b2 45%,#185369)}
+.sbar.drag{user-select:none}

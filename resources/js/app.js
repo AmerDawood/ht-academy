@@ -7,6 +7,7 @@ import initFaq from './components/faq.js';
 import { initPasswordToggles } from './components/forms.js';
 import initSlides from './components/slides.js';
 import initToc from './components/toc.js';
+import initScrollbar from './components/scrollbar.js';
 import { watch } from './components/reveal.js';
 import { $$ } from './core/dom.js';
 
@@ -30,6 +31,7 @@ pages[page]?.();
 
 initSlides();
 initToc();
+initScrollbar();
 
 $$("[data-year]").forEach(y => y.textContent = new Date().getFullYear());
 watch();
