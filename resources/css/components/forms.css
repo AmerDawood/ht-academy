@@ -56,3 +56,12 @@
 .auth .foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .auth .foot a:hover{color:var(--accent)}
 @media(max-width:960px){.auth{grid-template-columns:1fr}.auth .vis{order:2}}
+
+/* اختيار الجنس في إنشاء الحساب */
+.gsel{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gsel label{position:relative}
+.gsel input{position:absolute;opacity:0;inset:0;margin:0}
+.gsel span{display:flex;align-items:center;justify-content:center;min-height:50px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);font-weight:600;color:var(--muted);cursor:pointer;transition:.2s}
+.gsel input:checked+span{border-color:var(--teal);color:var(--brand);background:color-mix(in srgb,var(--aqua) 10%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--aqua) 22%,transparent)}
+.gsel input:focus-visible+span{outline:3px solid var(--aqua)}
+.gsel.bad span{border-color:var(--bad)}

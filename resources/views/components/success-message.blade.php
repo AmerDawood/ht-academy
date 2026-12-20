@@ -3,6 +3,6 @@
 <div {{ $attributes->class(['done']) }} role="status">
     <x-icon name="check-c" />
     <h3>{{ $title }}</h3>
-    <p>{{ $slot }}</p>
+    @if ($slot->isNotEmpty())<p>{{ $slot }}</p>@endif
     {{ $actions ?? '' }}
 </div>
