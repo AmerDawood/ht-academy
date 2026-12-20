@@ -64,7 +64,7 @@
         </div>
 
         <div class="wrap" style="margin-top:30px">
-            <div class="head s"><h2 style="font-size:32px">دورات قد تهمك</h2></div>
+            <div class="head"><h2 style="font-size:32px">دورات قد تهمك</h2></div>
             <div class="grid" id="c-related"></div>
         </div>
     </section>

@@ -8,12 +8,13 @@
 @import './layout/header.css';
 @import './sections/hero.css';
 @import './sections/trending.css';
+@import './components/announcement.css';
 @import './layout/sections.css';
 @import './components/course-card.css';
 @import './sections/dashboard.css';
 @import './sections/journey.css';
 @import './components/certificate.css';
-@import './sections/why.css';
+@import './sections/about.css';
 @import './sections/faq.css';
 @import './sections/cta.css';
 @import './layout/footer.css';

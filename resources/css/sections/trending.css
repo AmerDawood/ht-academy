@@ -15,3 +15,4 @@
 .rnav button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--brand);cursor:pointer;display:grid;place-items:center}
 .rnav button:hover{background:var(--teal);color:#fff;border-color:var(--teal)}
 .trend .top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.trend .rnav{justify-content:center}

@@ -33,11 +33,18 @@ return [
         ['label' => 'يوتيوب', 'icon' => 'yt', 'url' => '#'],
     ],
 
+    // شريط التنبيه تحت «الأكثر طلبًا» (بيانات تجريبية): دورة التسجيل فيها بيسكّر قريبًا
+    'announcement' => [
+        'course' => 'bls',
+        'title' => 'باب التسجيل مفتوح الآن!',
+        'deadline' => 'يُغلق التسجيل خلال هذا الشهر',
+    ],
+
     // القائمة الرئيسية (الهيدر وقائمة الجوال)
     'nav' => [
         ['label' => 'الرئيسية', 'route' => 'home'],
         ['label' => 'الدورات', 'route' => 'courses.index'],
-        ['label' => 'لوحة الطالب', 'route' => 'home', 'hash' => 'dashboard'],
+        ['label' => 'من نحن', 'route' => 'home', 'hash' => 'about'],
         ['label' => 'رحلة التعلّم', 'route' => 'home', 'hash' => 'journey'],
         ['label' => 'تواصل معنا', 'route' => 'contact'],
     ],
@@ -46,7 +53,7 @@ return [
     'footer' => [
         'استكشف' => [
             ['label' => 'كل الدورات', 'route' => 'courses.index'],
-            ['label' => 'لوحة الطالب', 'route' => 'home', 'hash' => 'dashboard'],
+            ['label' => 'من نحن', 'route' => 'home', 'hash' => 'about'],
             ['label' => 'رحلة التعلّم', 'route' => 'home', 'hash' => 'journey'],
             ['label' => 'الأسئلة الشائعة', 'route' => 'home', 'hash' => 'faq'],
             ['label' => 'التسجيل في دورة', 'route' => 'enroll'],

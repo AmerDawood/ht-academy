@@ -18,13 +18,6 @@ export default function init() {
 
   $("#hsearch").addEventListener("submit", e => { e.preventDefault(); store.set("q", $("#hq").value.trim()); location.href = url.courses(); });
 
-  // dashboard tabs
-  const tabs = $$("[data-tab]");
-  tabs.forEach(t => t.addEventListener("click", () => {
-    tabs.forEach(x => x.setAttribute("aria-selected", x.dataset.tab === t.dataset.tab));
-    $$(".app .pane").forEach(p => p.classList.toggle("on", p.id === "p-" + t.dataset.tab));
-  }));
-
   // timeline progress
   const tl = $(".tl"), fill = $(".tl .fill"), sts = $$(".st");
   const prog = () => {
