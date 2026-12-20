@@ -1,0 +1,9 @@
+/* شريط التمرير على اليمين وبشكل مميز */
+html{direction:ltr;scrollbar-width:thin;scrollbar-color:#2f8f9d light-dark(#e6eef3,#0a2530)}
+body{direction:rtl}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:light-dark(#eef4f7,#0a2530)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#a6e6d7,#2f8f9d 45%,#0e3d52);border-radius:99px;border:3px solid light-dark(#eef4f7,#0a2530)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c3f1e6,#03a9b2 45%,#185369)}
+::-webkit-scrollbar-corner{background:transparent}
+.rowx::-webkit-scrollbar{display:none}

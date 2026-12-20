@@ -1,0 +1,17 @@
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;border:1.5px solid transparent;font-weight:600;font-size:15.5px;cursor:pointer;transition:.2s;white-space:nowrap}
+.btn-p{background:var(--teal);color:#fff}
+.btn-p:hover{background:var(--pd)}
+.btn-a{background:linear-gradient(135deg,var(--bright),var(--teal));color:#fff;box-shadow:0 10px 30px -12px rgba(3,169,178,.8)}
+.btn-a:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn-o{border-color:var(--brand);color:var(--brand);background:transparent}
+.btn-o:hover{background:var(--brand);color:var(--bg)}
+.btn-w{background:#fff;color:var(--pd)}
+.btn-w:hover{background:var(--mint)}
+.btn-g{border-color:rgba(255,255,255,.45);color:#fff}
+.btn-g:hover{background:rgba(255,255,255,.12)}
+.btn .dot{width:32px;height:32px;border-radius:50%;background:#fff;color:var(--teal);display:grid;place-items:center;margin-inline-end:-14px}
+.btn .dot .ic{width:16px;height:16px}
+.btn-w .dot{background:var(--teal);color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn-block{width:100%}

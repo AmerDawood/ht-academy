@@ -1,0 +1,22 @@
+/* course cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:24px}
+.cc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:.25s}
+.cc:hover{transform:translateY(-4px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.cc .im{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--navy)}
+.cc .im img{width:100%;height:100%;object-fit:cover;transition:.5s}
+.cc:hover .im img{transform:scale(1.05)}
+.cc .im::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(1,51,72,.15),transparent 40%,rgba(1,51,72,.55))}
+.cc .bdg{position:absolute;top:14px;inset-inline:14px;display:flex;justify-content:space-between;z-index:1;gap:8px}
+.cc .im .mark{position:absolute;bottom:12px;inset-inline-start:14px;z-index:1;width:30px;height:auto;opacity:.95}
+.cc .bd{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.cc .cat{font-size:13px;font-weight:600;color:var(--accent)}
+.cc h3{font-size:19px;color:var(--brand)}
+.cc .meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13.5px;color:var(--muted)}
+.cc .meta span{display:inline-flex;align-items:center;gap:6px}
+.cc .meta .ic{width:16px;height:16px}
+.cc .ft{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.price b{font-size:20px;color:var(--brand)}
+.price small{display:block;font-size:12px;color:var(--muted);line-height:1.2}
+.more{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--brand);color:var(--brand);font-weight:600;font-size:14.5px;transition:.2s}
+.cc:hover .more{background:var(--brand);color:var(--bg)}
+.sample{font-size:13px;color:var(--muted);text-align:center;margin-top:18px}

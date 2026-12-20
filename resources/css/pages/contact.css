@@ -1,0 +1,13 @@
+/* contact */
+.ct-lay{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:32px;align-items:start}
+.ccards{display:grid;gap:14px}
+.ccard{display:flex;gap:14px;align-items:center;padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
+.ccard .i{width:52px;height:52px;border-radius:16px;background:var(--chip);color:var(--accent);display:grid;place-items:center;flex:none}
+.ccard small{color:var(--muted);display:block;font-size:13px}
+.ccard b{color:var(--brand);font-size:16px}
+.map{border-radius:22px;overflow:hidden;border:1px solid var(--line);position:relative;aspect-ratio:16/10;background:var(--soft)}
+.map svg{width:100%;height:100%}
+.map .pin{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;display:flex;flex-direction:column;align-items:center;gap:6px}
+.map .pin span{background:var(--teal);color:#fff;border-radius:12px;padding:6px 12px;font-size:13px;font-weight:600}
+.map .pin i{width:20px;height:20px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 10px color-mix(in srgb,var(--aqua) 30%,transparent)}
+@media(max-width:900px){.ct-lay{grid-template-columns:1fr}}

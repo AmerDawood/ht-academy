@@ -1,0 +1,13 @@
+/* faq */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px;align-items:start}
+.faq .head{margin:0;text-align:start;position:sticky;top:110px}
+.qa{border:1px solid var(--line);border-radius:18px;margin-bottom:14px;background:var(--card);overflow:hidden}
+.qa button{width:100%;display:flex;align-items:center;gap:16px;padding:20px 22px;background:none;border:0;cursor:pointer;text-align:start;font-weight:700;font-size:16.5px;color:var(--brand)}
+.qa button .n{font:500 15px var(--fl);color:var(--muted)}
+.qa button .pm{margin-inline-start:auto;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;flex:none;transition:.3s}
+.qa[open-q] .pm{transform:rotate(45deg);background:var(--teal);color:#fff;border-color:var(--teal)}
+.qa .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s}
+.qa[open-q] .ans{grid-template-rows:1fr}
+.qa .ans>div{overflow:hidden}
+.qa .ans p{padding:0 22px 22px;color:var(--muted)}
+@media(max-width:860px){.faq{grid-template-columns:1fr}.faq .head{position:static}}

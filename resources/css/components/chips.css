@@ -1,0 +1,9 @@
+/* chips & tags */
+.tag{display:inline-block;background:#a6e6d7;color:#0e3d52;font-weight:700;font-size:13px;padding:3px 14px;border-radius:8px;transform:rotate(-2deg)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;background:var(--chip);color:var(--accent)}
+.pill.w{background:#fff;color:var(--navy)}
+.pill.d{background:rgba(1,51,72,.72);color:#fff;backdrop-filter:blur(6px)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;padding:0 20px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:500;transition:.2s}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}

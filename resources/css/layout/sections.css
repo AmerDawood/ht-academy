@@ -1,0 +1,8 @@
+/* sections */
+.sec{padding:96px 0}
+.sec.soft{background:var(--soft)}
+.head{text-align:center;max-width:720px;margin:0 auto 44px}
+.head h2{font-size:clamp(30px,4vw,48px);margin-top:14px;color:var(--brand)}
+.head p{color:var(--muted);margin-top:10px;font-size:17px}
+.head.s{text-align:start;margin-inline:0}
+.center{text-align:center;margin-top:40px}

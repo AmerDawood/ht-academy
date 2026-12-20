@@ -1,0 +1,6 @@
+/* cta */
+.cta{background:linear-gradient(120deg,var(--teal),var(--bright));border-radius:32px;color:#fff;padding:clamp(30px,5vw,60px);display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;position:relative;overflow:hidden}
+.cta img.wm{position:absolute;width:300px;inset-inline-start:-40px;bottom:-90px;opacity:.14}
+.cta h2{font-size:clamp(28px,3.6vw,42px)}
+.cta p{opacity:.9;margin-top:6px}
+.cta .b{display:flex;gap:12px;flex-wrap:wrap;position:relative}

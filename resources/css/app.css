@@ -1,0 +1,31 @@
+/*
+ * أكاديمية حسن الطهراوي: ملف الستايل الرئيسي.
+ * الترتيب مهم: الملفات اللي تحت بتعدّل على اللي فوق (نفس ترتيب الملف الأصلي).
+ */
+@import './base/base.css';
+@import './components/buttons.css';
+@import './components/chips.css';
+@import './layout/header.css';
+@import './sections/hero.css';
+@import './sections/trending.css';
+@import './layout/sections.css';
+@import './components/course-card.css';
+@import './sections/dashboard.css';
+@import './sections/journey.css';
+@import './components/certificate.css';
+@import './sections/why.css';
+@import './sections/faq.css';
+@import './sections/cta.css';
+@import './layout/footer.css';
+@import './layout/page-hero.css';
+@import './pages/courses.css';
+@import './pages/course.css';
+@import './components/forms.css';
+@import './pages/contact.css';
+@import './pages/enroll.css';
+@import './pages/legal.css';
+@import './utilities/reveal.css';
+@import './overrides/v2-hero-header.css';
+@import './overrides/dec-20.css';
+@import './components/scrollbar.css';
+@import './components/floating-contact.css';

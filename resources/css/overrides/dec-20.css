@@ -1,0 +1,81 @@
+/* ---- تعديلات 20 ديسمبر: الكاروسيل، لوحة الطالب، الحركة ---- */
+.hero3 .arc{display:none}
+.hero3 .ov::after{content:"";position:absolute;inset-inline:0;bottom:0;height:140px;background:linear-gradient(180deg,transparent,rgba(14,61,82,.6))}
+/* الأكثر طلبًا */
+.trend .top{margin-bottom:6px}
+.rowx{scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;scroll-behavior:smooth;scroll-snap-type:x mandatory;padding:14px 4px 10px}
+.rowx::-webkit-scrollbar{display:none}
+.rk{scroll-snap-align:start;scroll-snap-stop:normal}
+.rk .p{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}
+.rk:hover .p{transform:translateY(-6px);box-shadow:0 22px 40px -22px rgba(14,61,82,.55)}
+.rnav{justify-content:center;margin-top:18px;gap:12px}
+.rnav button{width:48px;height:48px;transition:background .25s,color .25s,border-color .25s}
+.rnav button:hover{background:#0e3d52;border-color:#0e3d52;color:#fff}
+.rk .n{-webkit-text-stroke:3px #346887}
+/* لوحة الطالب: خلفية مميزة وأقصر */
+.dash{background:
+  radial-gradient(40% 60% at 100% 0,rgba(166,230,215,.28),transparent 70%),
+  radial-gradient(45% 70% at 0 100%,rgba(143,185,209,.3),transparent 70%),
+  radial-gradient(circle at 1px 1px,rgba(255,255,255,.09) 1px,transparent 1.5px) 0 0/22px 22px,
+  linear-gradient(135deg,#0e3d52 0%,#185369 50%,#2f6f8a 100%);
+  padding:clamp(24px,3.6vw,46px);gap:40px}
+.dash::after{width:460px;height:460px;background:none;border:46px solid rgba(166,230,215,.08);inset-inline-start:-150px;bottom:-230px}
+.dash .ecg{position:absolute;inset-inline:0;bottom:18px;width:100%;height:90px;fill:none;stroke:#a6e6d7;stroke-width:2.5;opacity:.28;pointer-events:none;stroke-dasharray:1600;stroke-dashoffset:1600;transition:stroke-dashoffset 2.6s ease-out}
+.dash.in .ecg{stroke-dashoffset:0}
+.dash h2{font-size:clamp(28px,3.4vw,42px)}
+.dash h2 mark{background:#a6e6d7;color:#0e3d52}
+.dash>div>p{font-size:16px;margin-top:12px}
+.svc{gap:10px;margin:20px 0 24px}
+.svc div{padding:10px 12px;border-radius:12px;align-items:center}
+.svc b{font-size:14.5px}
+.svc small{font-size:12.5px;line-height:1.45}
+.svc .ic{margin-top:0;color:#a6e6d7}
+.app{min-height:380px}
+.app .main{gap:11px;padding:16px}
+.app .side{background:#0e3d52}
+/* الحركة: ظهور مرتب عند التمرير */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:var(--d,0ms)}
+.rv.in{opacity:1;transform:none}
+.st.rv{transform:translateY(34px)}
+.st.rv.in{transform:none}
+.st .vis{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.st .vis:hover{transform:translateY(-4px)}
+/* الحركة عند فتح الصفحة */
+@keyframes rise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.hero3 .hero-in>*{opacity:0;animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+.hero3 .hero-in>*:nth-child(1){animation-delay:.1s}
+.hero3 .hero-in>*:nth-child(2){animation-delay:.22s}
+.hero3 .hero-in>*:nth-child(3){animation-delay:.36s}
+.hero3 .hero-in>*:nth-child(4){animation-delay:.48s}
+.hero3 .hero-in>*:nth-child(5){animation-delay:.6s}
+.hero3 .hero-in>*:nth-child(6){animation-delay:.72s}
+.hero3 .hero-in>*:nth-child(7){animation-delay:.84s}
+.hero3 .mosaic{animation:fadein 1.6s ease-out both}
+.ph-hero .wrap>*{opacity:0;animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards}
+.ph-hero .wrap>*:nth-child(2){animation-delay:.12s}
+.ph-hero .wrap>*:nth-child(3){animation-delay:.24s}
+.ph-hero .wrap>*:nth-child(4){animation-delay:.36s}
+.auth .vis>*,.auth .box{opacity:0;animation:rise .9s cubic-bezier(.2,.7,.2,1) forwards}
+.auth .box{animation-delay:.15s}
+.btn{transition:background .25s,color .25s,transform .25s,box-shadow .25s,border-color .25s}
+.btn:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.hero3 .hero-in>*,.ph-hero .wrap>*,.auth .vis>*,.auth .box{opacity:1;animation:none}.dash .ecg{stroke-dashoffset:0}.rv{opacity:1;transform:none}}
+/* الأكثر طلبًا: تمرير بالعرض بس، والسكرول الطولي يروح للصفحة */
+.rowx{overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:auto;overscroll-behavior-y:auto;touch-action:pan-x pan-y;scroll-snap-type:x proximity;padding:16px 4px 22px}
+.rk .n{bottom:-6px}
+.rowx{padding:34px 6px 30px;margin-block:-18px -8px}
+.rk{padding-top:4px}
+.rowx{padding:34px 6px 44px;margin-block:-18px -22px}
+/* مسافات أقل بين الأقسام */
+.sec{padding:64px 0}
+.head{margin-bottom:32px}
+.center{margin-top:28px}
+.trend{padding:40px 0 36px}
+.ph-hero{padding:44px 0 50px}
+.blk{margin-bottom:36px}
+.ftr{padding-top:56px}
+.ftr .bt{margin-top:40px}
+@media(max-width:700px){.sec{padding:46px 0}.head{margin-bottom:24px}.trend{padding:30px 0 26px}.ph-hero{padding:34px 0 40px}.blk{margin-bottom:28px}}
+.st{margin-bottom:48px}
+@media(max-width:700px){.st{margin-bottom:34px}}
