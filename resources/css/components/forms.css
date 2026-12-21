@@ -72,7 +72,7 @@
 .reg-mdl .reg-box{background:#fff;border-radius:26px;padding:34px 28px 26px;width:min(440px,100%);box-shadow:0 40px 80px -30px rgba(0,0,0,.55);transform:translateY(14px) scale(.97);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .reg-mdl.on .reg-box{transform:none}
 .reg-bar{display:block;height:4px;border-radius:99px;background:#e3eef2;margin-top:18px;overflow:hidden}
-.reg-bar i{display:block;height:100%;width:0;background:linear-gradient(270deg,#03a9b2,#0e3d52);border-radius:inherit}
+.reg-bar i{display:block;height:100%;width:0;background:linear-gradient(270deg,#03a9b2,#013348);border-radius:inherit}
 .reg-mdl.on .reg-bar i{animation:regfill 2.6s linear forwards}
 @keyframes regfill{to{width:100%}}
 .reg-mdl[hidden]{display:none}

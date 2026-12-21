@@ -6,7 +6,7 @@ body.learn{background:var(--bg)}
 
 /* الشريط العلوي */
 .lh{position:sticky;top:0;z-index:50;height:var(--lhh);display:flex;align-items:center;gap:14px;padding:0 clamp(14px,2.4vw,28px);color:#fff;
-  background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(90deg,#0e3d52,#185369)}
+  background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(90deg,#013348,#0a4a63)}
 .lh .back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px 0 12px;border-radius:99px;background:rgba(255,255,255,.1);font-weight:600;font-size:14px;flex:none;transition:background .25s}
 .lh .back:hover{background:rgba(255,255,255,.18)}
 .lh .back .ic{transform:scaleX(-1);width:18px;height:18px}
@@ -58,8 +58,8 @@ button.ck:hover{border-color:var(--acc)}
 .media{position:relative;aspect-ratio:16/9;background:#061a22}
 .media iframe,.media video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#061a22}
 .banner{display:flex;align-items:center;gap:16px;padding:clamp(20px,3vw,30px);color:#fff;position:relative;overflow:hidden;
-  background:radial-gradient(45% 90% at 100% 0,rgba(166,230,215,.28),transparent 70%),radial-gradient(circle at 1px 1px,rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(135deg,#0e3d52,#2f6f8a)}
-.banner.t-task{background:radial-gradient(45% 90% at 100% 0,rgba(242,195,122,.3),transparent 70%),radial-gradient(circle at 1px 1px,rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(135deg,#0e3d52,#185369)}
+  background:radial-gradient(45% 90% at 100% 0,rgba(166,230,215,.28),transparent 70%),radial-gradient(circle at 1px 1px,rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(135deg,#013348,#0a628e)}
+.banner.t-task{background:radial-gradient(45% 90% at 100% 0,rgba(242,195,122,.3),transparent 70%),radial-gradient(circle at 1px 1px,rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(135deg,#013348,#0a4a63)}
 .banner>div{flex:1;min-width:0}
 .banner small{display:block;color:var(--mint);font-size:13px}
 .banner b{display:block;font-size:clamp(17px,2vw,22px)}

@@ -1,5 +1,5 @@
 /* النسخة الثانية: تصميم الواجهة الأول (صور مائلة بكل الخلفية) بالألوان الجديدة */
-.hero3{display:grid;place-items:center;background:#0e3d52;color:#fff}
+.hero3{display:grid;place-items:center;background:#013348;color:#fff}
 .hero3::before,.hero3::after{display:none}
 .hero3 .mosaic{position:absolute;inset:-30% -25%;height:auto;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:16px;z-index:-2;overflow:visible;-webkit-mask-image:none;mask-image:none;transform:perspective(1400px) rotateX(18deg) rotateZ(-9deg) scale(1.05)}
 .hero3 .mosaic .col{gap:16px;animation:up 70s linear infinite}
@@ -8,11 +8,11 @@
 .hero3 .mosaic img{aspect-ratio:16/11;border:0;border-radius:12px;box-shadow:none}
 .hero3 .mosaic .col:nth-child(2) img:nth-child(3n+1){aspect-ratio:16/11}
 .hero3 .ov{position:absolute;inset:0;z-index:-1;background:
-  radial-gradient(65% 60% at 50% 46%,rgba(14,61,82,.55),rgba(14,61,82,.78) 80%),
-  linear-gradient(180deg,rgba(14,61,82,.82) 0,rgba(52,104,135,.35) 32%,rgba(52,104,135,.45) 68%,rgba(14,61,82,.9) 100%)}
+  radial-gradient(65% 60% at 50% 46%,rgba(1,51,72,.55),rgba(1,51,72,.78) 80%),
+  linear-gradient(180deg,rgba(1,51,72,.82) 0,rgba(52,104,135,.35) 32%,rgba(52,104,135,.45) 68%,rgba(1,51,72,.9) 100%)}
 .hero3 .hero-in{text-align:center;max-width:900px;padding:150px 0 150px;position:relative}
 .hero3 h1{color:#fff;font-size:clamp(40px,6vw,74px)}
-.hero3 h1 .hl{background:#a6e6d7;color:#0e3d52}
+.hero3 h1 .hl{background:#a6e6d7;color:#013348}
 .hero3 .sub{color:#a6e6d7}
 .hero3 .lead{color:rgba(255,255,255,.92);margin-inline:auto}
 .hero3 .ask{color:rgba(255,255,255,.85)}
@@ -22,7 +22,7 @@
 .hero3 .hsearch input{color:#fff}
 .hero3 .hsearch input::placeholder{color:rgba(255,255,255,.75)}
 .hero3 .hsearch .ic{color:#a6e6d7}
-.hero3 .hsearch .btn{background:#a6e6d7;color:#0e3d52;box-shadow:none}
+.hero3 .hsearch .btn{background:#a6e6d7;color:#013348;box-shadow:none}
 .hero3 .hsearch .btn:hover{background:#fff}
 .hero3 .trust{justify-content:center;color:#fff}
 .hero3 .trust span{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}
@@ -32,11 +32,11 @@
 /* header over the hero: white text like the first design */
 .hdr.over .brand b{color:#fff}.hdr.over .brand small{color:#a6e6d7}
 .hdr.over .nav a{color:rgba(255,255,255,.85)}.hdr.over .nav a:hover,.hdr.over .nav a[aria-current=page]{color:#fff}
-.hdr.over .btn-o{border-color:rgba(255,255,255,.6);color:#fff}.hdr.over .btn-o:hover{background:#fff;color:#0e3d52}
-.hdr.over .btn-p{background:#fff;color:#0e3d52}.hdr.over .btn-p .dot{background:#0e3d52;color:#fff}
+.hdr.over .btn-o{border-color:rgba(255,255,255,.6);color:#fff}.hdr.over .btn-o:hover{background:#fff;color:#013348}
+.hdr.over .btn-p{background:#fff;color:#013348}.hdr.over .btn-p .dot{background:#013348;color:#fff}
 .hdr.over .burger{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.3);color:#fff}
 .hdr.over .brand .c{display:none}.hdr.over .brand .w{display:block}
-.hdr.over.solid{background:rgba(14,61,82,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(255,255,255,.08)}
+.hdr.over.solid{background:rgba(1,51,72,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-color:rgba(255,255,255,.08)}
 @media(max-width:900px){.hero3 .mosaic{grid-template-columns:repeat(4,minmax(0,1fr))}.hero3 .mosaic .col:nth-child(n+5){display:none}.hero3 .hero-in{padding:120px 0 120px}}
 @media(max-width:700px){.hero3 .arc::before{inset-inline:-90%}}
-.hero3 .hsearch .btn .ic{color:#0e3d52}
+.hero3 .hsearch .btn .ic{color:#013348}

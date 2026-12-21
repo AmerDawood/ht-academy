@@ -7,8 +7,8 @@ html{direction:ltr;scrollbar-width:thin;scrollbar-color:#2f8f9d light-dark(#e6ee
 body{direction:rtl}
 ::-webkit-scrollbar{width:12px;height:12px}
 ::-webkit-scrollbar-track{background:light-dark(#eef4f7,#0a2530)}
-::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#a6e6d7,#2f8f9d 45%,#0e3d52);border-radius:99px;border:3px solid light-dark(#eef4f7,#0a2530)}
-::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c3f1e6,#03a9b2 45%,#185369)}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#a6e6d7,#2f8f9d 45%,#013348);border-radius:99px;border:3px solid light-dark(#eef4f7,#0a2530)}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#c3f1e6,#03a9b2 45%,#0a4a63)}
 ::-webkit-scrollbar-corner{background:transparent}
 .rowx::-webkit-scrollbar{display:none}
 
@@ -18,7 +18,7 @@ html.has-sbar::-webkit-scrollbar{display:none;width:0;height:0}
 .sbar.off{display:none}
 .sbar::before{content:"";position:absolute;inset:0;background:light-dark(rgba(238,244,247,.75),rgba(10,37,48,.6));opacity:0;transition:opacity .2s}
 .sbar:hover::before,.sbar.drag::before{opacity:1}
-.sbar-thumb{position:absolute;top:0;right:3px;width:8px;min-height:40px;border-radius:99px;background:linear-gradient(180deg,#a6e6d7,#2f8f9d 45%,#0e3d52);box-shadow:0 0 0 1px rgba(255,255,255,.35);cursor:grab;transition:width .15s,right .15s}
+.sbar-thumb{position:absolute;top:0;right:3px;width:8px;min-height:40px;border-radius:99px;background:linear-gradient(180deg,#a6e6d7,#2f8f9d 45%,#013348);box-shadow:0 0 0 1px rgba(255,255,255,.35);cursor:grab;transition:width .15s,right .15s}
 .sbar:hover .sbar-thumb,.sbar.drag .sbar-thumb{width:10px;right:2px}
-.sbar.drag .sbar-thumb{cursor:grabbing;background:linear-gradient(180deg,#c3f1e6,#03a9b2 45%,#185369)}
+.sbar.drag .sbar-thumb{cursor:grabbing;background:linear-gradient(180deg,#c3f1e6,#03a9b2 45%,#0a4a63)}
 .sbar.drag{user-select:none}

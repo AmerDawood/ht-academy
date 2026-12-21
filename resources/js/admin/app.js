@@ -14,7 +14,7 @@ const N=n=>Number(n).toLocaleString("en-US");
 const SH=n=>`<span class="en">${N(n)}</span> ₪`;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const course=id=>COURSES.find(c=>c.id===id)||{t:"—",img:"01"};
-const cat=id=>CATS.find(c=>c.id===id)||{t:"—",c:"#2f6f8a",ic:"grid"};
+const cat=id=>CATS.find(c=>c.id===id)||{t:"—",c:"#0a628e",ic:"grid"};
 const trn=id=>TRAINERS.find(t=>t.id===id)||{n:"—"};
 const pill=(a)=>a?`<span class="pill ${a[1]}">${a[0]}</span>`:"";
 const ini=n=>n.replace(/^(أ\.|د\.|م\.)\s*/,"").split(" ").slice(0,2).map(w=>w[0]).join("");
@@ -269,7 +269,7 @@ document.addEventListener("change",async e=>{const i=e.target.closest("input[dat
   $("#"+i.dataset.img).src=URL.createObjectURL(i.files[0]);toast("تغيّرت الصورة (بالمعاينة فقط).")});
 
 /* ---------- categories & trainers ---------- */
-const COLORS=["#d64545","#038d99","#6a4ce2","#1d8a52","#c77a0a","#2f6f8a","#e0782e","#0e3d52"],ICONS=[["heart","قلب"],["steth","سماعة"],["flask","مختبر"],["shield","درع"],["star","نجمة"],["users","أشخاص"],["book","كتاب"],["grid","مربعات"]];
+const COLORS=["#d64545","#038d99","#6a4ce2","#1d8a52","#c77a0a","#0a628e","#e0782e","#013348"],ICONS=[["heart","قلب"],["steth","سماعة"],["flask","مختبر"],["shield","درع"],["star","نجمة"],["users","أشخاص"],["book","كتاب"],["grid","مربعات"]];
 function drawCats(){$("#cats").innerHTML=CATS.map((c,i)=>{const n=COURSES.filter(x=>x.cat===c.id).length;return `<div class="card cat" style="--d:${i*60}ms"><div class="top"><span class="ico" style="background:${esc(c.c)}">${I(c.ic)}</span><div><h4>${esc(c.t)}</h4><small>${esc(c.d)}</small></div></div><div class="ft"><span class="pill"><span class="en">${n}</span> دورات</span><div class="rowacts"><button class="ia" data-ed-cat="${i}" aria-label="تعديل">${I("edit")}</button><button class="ia del" data-del-cat="${i}" aria-label="حذف">${I("trash")}</button></div></div></div>`}).join("")||'<div class="empty">ما في تصنيفات لسا.</div>'}
 function catModal(i){const c=i!=null?CATS[i]:{t:"",d:"",c:COLORS[0],ic:"heart"};
   openModal(i!=null?"تعديل التصنيف":"تصنيف جديد",fld("اسم التصنيف","t","text",c.t,{full:1,req:1})+fld("وصف قصير","d","text",c.d,{full:1})+fld("الأيقونة","ic","select",c.ic,{opts:ICONS})+`<div class="f"><span style="font-size:13.5px;font-weight:600;color:var(--head)">اللون</span><div class="swatches">${COLORS.map(x=>`<label><input type="radio" name="c" value="${x}"${x===c.c?" checked":""} aria-label="${x}"><span style="background:${x}"></span></label>`).join("")}</div></div>`,
