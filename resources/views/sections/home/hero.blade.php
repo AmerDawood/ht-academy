@@ -1,22 +1,12 @@
-{{-- الهيرو: أعمدة صور متحركة بالخلفية + العنوان + زرين + البحث، وآخره موجة --}}
+{{-- الهيرو: صورة وحدة بالخلفية تحت طبقة كحلي + العنوان + زرين + البحث، وآخره موجة --}}
 @php
-    // النصوص والصور من «محتوى الموقع». 7 أعمدة بخمس صور، كل عمود بيبدأ من مكان مختلف بالقائمة،
-    // وكل عمود بيتكرر مرتين عشان الحركة تكون متصلة
+    // النصوص من «محتوى الموقع». الخلفية صورة وحدة ثابتة (21 ديسمبر) بدل أعمدة الصور المتحركة
     $f = $c['f'];
-    $photos = array_column($c['l'], 'img') ?: ['03', '07', '01', '09', '05'];
-    $n = count($photos);
-    $columns = array_map(fn ($i) => array_map(fn ($k) => $photos[($i * 3 + $k) % $n], range(0, 4)), range(0, 6));
 @endphp
 <section class="hero hero3">
     <div class="ov"></div>
-    <div class="mosaic" aria-hidden="true">
-        @foreach ($columns as $column)
-            <div class="col">
-                @foreach ([...$column, ...$column] as $photo)
-                    <img src="{{ \App\Support\SiteContent::image($photo) }}" alt="">
-                @endforeach
-            </div>
-        @endforeach
+    <div class="hero-photo" aria-hidden="true">
+        <img src="{{ asset('assets/img/photos/04.webp') }}" alt="" width="1600" height="900" fetchpriority="high">
     </div>
 
     <div class="wrap hero-in">
