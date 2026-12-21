@@ -19,6 +19,7 @@ use App\Models\TaskSubmission;
 use App\Models\Trainer;
 use App\Support\AdminData;
 use App\Support\Learning;
+use App\Support\Quiz;
 use App\Support\SiteContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -128,26 +129,41 @@ class ApiController extends Controller
         return $this->ok($request);
     }
 
+    /** حذف الصورة المرفوعة: الدورة بترجع للصورة الافتراضية */
+    public function courseImageReset(Request $request, string $slug): JsonResponse
+    {
+        $c = $this->course($slug);
+        if (str_starts_with((string) $c->image, 'uploads/')) {
+            Storage::disk('public')->delete($c->image);
+        }
+        $c->update(['image' => '04']);
+
+        return $this->ok($request);
+    }
+
     public function courseDuplicate(Request $request, string $slug): JsonResponse
     {
-        $c = $this->course($slug)->load('modules.lessons', 'tasks');
+        $c = $this->course($slug)->load('modules.lessons', 'tasks.questions');
         DB::transaction(function () use ($c) {
             $copy = $c->replicate(['featured_rank']);
             $copy->slug = $c->slug.'-copy-'.Str::lower(Str::random(4));
             $copy->title = $c->title.' (نسخة)';
             $copy->status = 'draft';
             $copy->save();
-            $map = [];
+            $map = $lmap = [];
             foreach ($c->modules as $m) {
                 $nm = $copy->modules()->create(['title' => $m->title, 'sort' => $m->sort]);
                 $map[$m->id] = $nm->id;
                 foreach ($m->lessons as $l) {
-                    $nm->lessons()->create($l->only(['title', 'type', 'duration', 'starts_at', 'location', 'video_url', 'description', 'attachment', 'is_free', 'sort']));
+                    $lmap[$l->id] = $nm->lessons()->create($l->only(['title', 'type', 'duration', 'starts_at', 'location', 'video_url', 'description', 'attachment', 'is_free', 'sort']))->id;
                 }
             }
             foreach ($c->tasks as $t) {
-                $copy->tasks()->create($t->only(['title', 'instructions', 'due_date', 'max_grade', 'submission_type', 'allow_late', 'attachment', 'sort'])
-                    + ['course_module_id' => $map[$t->course_module_id] ?? null]);
+                $nt = $copy->tasks()->create($t->only(['title', 'instructions', 'due_date', 'max_grade', 'submission_type', 'allow_late', 'time_limit', 'show_answers', 'attachment', 'sort'])
+                    + ['course_module_id' => $map[$t->course_module_id] ?? null, 'lesson_id' => $lmap[$t->lesson_id] ?? null]);
+                foreach ($t->questions as $q) {
+                    $nt->questions()->create($q->only(['sort', 'type', 'text', 'options', 'correct', 'points']));
+                }
             }
         });
 
@@ -296,30 +312,64 @@ class ApiController extends Controller
 
     private function taskData(Request $request): array
     {
-        $d = $request->validate(['t' => 'required|string|max:190', 'd' => 'nullable|string', 'due' => 'nullable|date', 'grade' => 'nullable|integer|min:0',
-            'how' => 'nullable|string|max:20', 'late' => 'nullable', 'file' => 'nullable|file|max:204800', 'm' => 'nullable|integer']);
+        $d = $request->validate(['t' => 'required|string|max:190', 'd' => 'nullable|string', 'due' => 'nullable|date', 'grade' => 'nullable|integer|min:0|max:1000',
+            'how' => 'nullable|in:'.implode(',', array_keys(CourseTask::KINDS)), 'late' => 'nullable', 'file' => 'nullable|file|max:204800', 'm' => 'nullable|integer',
+            'pos' => 'nullable|string|max:20', 'tl' => 'nullable|integer|min:0|max:600', 'sa' => 'nullable', 'qs' => 'nullable|string', 'rmfile' => 'nullable']);
+        $kind = $d['how'] ?? 'file';
 
         return ['title' => $d['t'], 'instructions' => $d['d'] ?? null, 'due_date' => $d['due'] ?? null, 'max_grade' => $d['grade'] ?? 10,
-            'submission_type' => $d['how'] ?? 'رفع ملف', 'allow_late' => $request->boolean('late')];
+            'submission_type' => $kind, 'allow_late' => $request->boolean('late'),
+            'time_limit' => $kind === 'quiz' && ! empty($d['tl']) ? (int) $d['tl'] : null,
+            'show_answers' => $kind === 'quiz' ? $request->boolean('sa') : true];
     }
 
-    /** الوحدة اللي بتنحط فيها المهمة كخطوة (لازم تكون من نفس الدورة)، أو بدون وحدة */
-    private function taskModule(Request $request, int $courseId): ?CourseModule
+    /**
+     * مكان المهمة بخطوات الدورة: pos = "l12" بعد الدرس 12، "m3" آخر الوحدة 3، فاضي = قسم «مهام الدورة».
+     * (m لحاله مقبول كمان للطلبات القديمة). بيرجع [الوحدة، الدرس].
+     */
+    private function taskPlace(Request $request, int $courseId): array
     {
-        $m = (int) $request->input('m');
+        $pos = (string) $request->input('pos', $request->filled('m') ? 'm'.(int) $request->input('m') : '');
+        if (preg_match('/^l(\d+)$/', $pos, $x)) {
+            $lesson = Lesson::with('module')->find($x[1]);
+            if ($lesson && $lesson->module?->course_id === $courseId) {
+                return [$lesson->module, $lesson];
+            }
+        }
+        if (preg_match('/^m(\d+)$/', $pos, $x)) {
+            return [CourseModule::whereKey($x[1])->where('course_id', $courseId)->first(), null];
+        }
 
-        return $m ? CourseModule::whereKey($m)->where('course_id', $courseId)->first() : null;
+        return [null, null];
+    }
+
+    /** بيحط المهمة بمكانها: بعد الدرس مباشرة (وبيزيح اللي بعده)، آخر الوحدة، أو آخر قسم «مهام الدورة» */
+    private function placeTask(CourseTask $task, ?CourseModule $module, ?Lesson $lesson): void
+    {
+        if ($lesson) {
+            $after = $lesson->sort;
+            $module->lessons()->where('sort', '>', $after)->increment('sort');
+            CourseTask::where('course_module_id', $module->id)->whereKeyNot($task->id)->where('sort', '>', $after)->increment('sort');
+            $task->forceFill(['course_module_id' => $module->id, 'lesson_id' => $lesson->id, 'sort' => $after + 1])->save();
+
+            return;
+        }
+        $task->forceFill(['course_module_id' => $module?->id, 'lesson_id' => null,
+            'sort' => $module ? $module->nextSort() : (int) CourseTask::where('course_id', $task->course_id)->whereNull('course_module_id')->whereKeyNot($task->id)->max('sort') + 1])->save();
     }
 
     public function taskStore(Request $request, string $slug): JsonResponse
     {
         $c = $this->course($slug);
         $data = $this->taskData($request);
-        $module = $this->taskModule($request, $c->id);
-        $c->tasks()->create($data + [
-            'attachment' => $this->store($request->file('file'), 'tasks'),
-            'course_module_id' => $module?->id, 'sort' => $module ? $module->nextSort() : (int) $c->tasks()->whereNull('course_module_id')->max('sort') + 1,
-        ]);
+        [$module, $lesson] = $this->taskPlace($request, $c->id);
+        DB::transaction(function () use ($c, $data, $request, $module, $lesson) {
+            $task = $c->tasks()->create($data + ['attachment' => $this->store($request->file('file'), 'tasks')]);
+            if ($task->isQuiz()) {
+                $task->update(['max_grade' => Quiz::save($task, $request->input('qs'))]);
+            }
+            $this->placeTask($task, $module, $lesson);
+        });
         Learning::syncCourse($c);
 
         return $this->ok($request);
@@ -331,17 +381,26 @@ class ApiController extends Controller
         if (! $request->filled('due')) {
             unset($data['due_date']); // ما انختار تاريخ جديد: بنخلي القديم
         }
+        if ($request->boolean('rmfile')) {
+            $data['attachment'] = null;
+        }
         if ($file = $request->file('file')) {
             $data['attachment'] = $this->store($file, 'tasks');
         }
-        if ($request->has('m')) {
-            $module = $this->taskModule($request, $task->course_id);
-            if ($module?->id !== $task->course_module_id) {
-                $data['course_module_id'] = $module?->id;
-                $data['sort'] = $module ? $module->nextSort() : (int) CourseTask::where('course_id', $task->course_id)->whereNull('course_module_id')->max('sort') + 1;
+        DB::transaction(function () use ($task, $data, $request) {
+            $task->update($data);
+            if ($task->isQuiz()) {
+                $task->update(['max_grade' => Quiz::save($task, $request->input('qs'))]);
+            } else {
+                $task->questions()->delete();
             }
-        }
-        $task->update($data);
+            if ($request->has('pos') || $request->has('m')) {
+                [$module, $lesson] = $this->taskPlace($request, $task->course_id);
+                if ($module?->id !== $task->course_module_id || $lesson?->id !== $task->lesson_id) {
+                    $this->placeTask($task, $module, $lesson);
+                }
+            }
+        });
         Learning::syncCourse($task->course);
 
         return $this->ok($request);

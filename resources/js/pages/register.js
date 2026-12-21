@@ -39,7 +39,7 @@ export default function init() {
       const map = { name: "#rn", email: "#rm", phone: "#rp", country: "#rc", password: "#rpw" };
       for (const [k, sel] of Object.entries(map)) if (r.errors[k]) setErr($(sel), r.errors[k]);
       if (r.errors.gender) { gs.classList.add("bad"); $("#rg-e").textContent = r.errors.gender; }
-      if (r.message) toast(r.message);
+      if (r.message) toast(r.message, "error");
       return;
     }
     // نافذة ترحيب، وبعد ثواني بننقله على لوحة الطالب (أو فورًا لو ضغط الزر)

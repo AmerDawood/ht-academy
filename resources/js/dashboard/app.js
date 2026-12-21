@@ -3,6 +3,7 @@
  * التقديم على دورة، الدعم، والإعدادات. المحتوى نفسه جاي من Laravel (resources/views/sections/student).
  */
 import { send, $, $$, toast, showErrors } from './api.js';
+import { confirmBox } from '../components/alert.js';
 import { initPhones, phoneValue } from '../components/phone.js';
 
 initPhones();
@@ -89,8 +90,8 @@ $("#q").addEventListener("keydown", e => {
   });
   $$(".chips .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.f === "all"));
   if (!q) return;
-  if (hit && ids.includes(hit)) { location.hash = hit; toast(`نتائج البحث عن «${q}»`); }
-  else toast(`ما لقينا شي باسم «${q}»`);
+  if (hit && ids.includes(hit)) { location.hash = hit; toast(`نتائج البحث عن «${q}»`, "info"); }
+  else toast(`ما لقينا شي باسم «${q}»`, "info");
 });
 
 /* apply modal: التقديم على دورة */
@@ -106,7 +107,7 @@ document.addEventListener("click", e => {
     $("#apImg").src = b.dataset.img; $("#apT").textContent = b.dataset.title; $("#apMeta").textContent = b.dataset.meta;
     $("#apPrice").textContent = b.dataset.price; $("#apUrl").href = b.dataset.url;
     const f = $("#applyForm"); f.course.value = b.dataset.apply; f.note.value = ""; f.receipt.value = "";
-    $("#apDrop").classList.remove("has", "bad"); $("#apDrop b").textContent = "ارفع صورة إشعار الدفع"; showErrors(f, {});
+    f.receipt._up?.reset(); f.receipt.closest(".up")?.classList.remove("bad"); showErrors(f, {});
     mdl.hidden = false; requestAnimationFrame(() => mdl.classList.add("on"));
     document.body.style.overflow = "hidden";
     setTimeout(() => $("#apBtn").focus(), 60);
@@ -117,31 +118,23 @@ document.addEventListener("click", e => {
 $("#applyForm")?.addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, btn = $("#apBtn"); btn.disabled = true;
-  if (!f.receipt.files.length) { showErrors(f, { receipt: "ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك" }); $("#apDrop").classList.add("bad"); btn.disabled = false; return; }
+  if (!f.receipt.files.length) { showErrors(f, { receipt: "ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك" }); f.receipt.closest(".up")?.classList.add("bad"); btn.disabled = false; return; }
   const r = await send("POST", R.apply, new FormData(f));
   btn.disabled = false;
-  if (!r.ok) { showErrors(f, r.errors); if (!Object.keys(r.errors).length) toast(r.message || "ما قدرنا نبعت الطلب."); return; }
+  if (!r.ok) { showErrors(f, r.errors); if (!Object.keys(r.errors).length) toast(r.message || "ما قدرنا نبعت الطلب.", "error"); return; }
   closeModal(); toast("وصل طلبك! الإدارة بتراجعه وبتبلغك.");
   setTimeout(() => { location.hash = "overview"; location.reload(); }, 900);
 });
 
-$("#apRcpt")?.addEventListener("change", e => {
-  const f = e.target.files[0], d = $("#apDrop");
-  d.classList.toggle("has", !!f); d.classList.remove("bad"); $("b", d).textContent = f ? f.name : "ارفع صورة إشعار الدفع";
-  showErrors($("#applyForm"), {});
-});
+$("#apRcpt")?.addEventListener("change", e => { e.target.closest(".up")?.classList.remove("bad"); showErrors($("#applyForm"), {}); });
 
-/* إلغاء طلب قيد المراجعة: الضغطة الأولى بتسأل، الثانية بتلغي */
+/* إلغاء طلب قيد المراجعة: بنتأكد بنافذة قبل الإلغاء */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-cancel]"); if (!b) return;
-  if (!b.dataset.sure) {
-    b.dataset.sure = 1; b.textContent = "أكيد؟ اضغط مرة ثانية";
-    setTimeout(() => { delete b.dataset.sure; b.textContent = "إلغاء الطلب"; }, 4000);
-    return;
-  }
+  if (!(await confirmBox({ title: "تلغي طلب التسجيل؟", text: `طلبك لدورة «${b.dataset.title}» رح ينلغى، وبتقدر تقدّم من جديد بعدين.`, confirm: "إلغاء الطلب", cancel: "رجوع", icon: "warning", danger: true }))) return;
   b.disabled = true;
   const r = await send("POST", `${R.cancel}/${b.dataset.cancel}/cancel`);
-  if (!r.ok) { b.disabled = false; toast(r.message); return; }
+  if (!r.ok) { b.disabled = false; toast(r.message, "error"); return; }
   toast(`انلغى طلبك لدورة «${b.dataset.title}».`);
   setTimeout(() => location.reload(), 700);
 });
@@ -149,7 +142,7 @@ document.addEventListener("click", async e => {
 /* نسخ رقم الشهادة */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-copy]"); if (!b) return;
-  try { await navigator.clipboard.writeText(b.dataset.copy); toast("انسخ رقم الشهادة."); } catch { toast(b.dataset.copy); }
+  try { await navigator.clipboard.writeText(b.dataset.copy); toast("انسخ رقم الشهادة."); } catch { toast(b.dataset.copy, "info"); }
 });
 
 /* forms */
@@ -163,7 +156,7 @@ function form(id, method, url, done) {
     const r = await send(method, url, body);
     btn.disabled = false;
     showErrors(f, r.errors);
-    if (!r.ok) { if (r.message) toast(r.message); return; }
+    if (!r.ok) { if (r.message) toast(r.message, "error"); return; }
     done(f, r.data);
   });
 }
@@ -182,7 +175,7 @@ if (pw) {
     const f = e.target, btn = $("button[type=submit]", f); btn.disabled = true;
     const r = await send("POST", R.setPassword, Object.fromEntries(new FormData(f)));
     btn.disabled = false; showErrors(f, r.errors);
-    if (!r.ok) { if (r.message && !Object.keys(r.errors).length) toast(r.message); return; }
+    if (!r.ok) { if (r.message && !Object.keys(r.errors).length) toast(r.message, "error"); return; }
     pw.classList.remove("on"); document.body.style.overflow = "";
     setTimeout(() => pw.remove(), 250);
     toast("تمام، صار لحسابك كلمة سر. بتدخل فيها مع بريدك.");

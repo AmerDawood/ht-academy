@@ -1,14 +1,15 @@
+import { notify } from "./components/alert.js";
 /*
  * تسجيل دخول الإدارة: تحقق من الحقول، إظهار كلمة السر، وبعدين POST لـ Laravel (/admin/login).
  * بنسخة المعاينة (بدون سيرفر) بينتقل للوحة مباشرة.
  */
 const $=s=>document.querySelector(s);
 const ADMIN=(window.HTA&&window.HTA.adminUrl)||"index.html";
-const toast=m=>{const t=$("#toast");t.querySelector("span").textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2800)};
+const toast=(m,k)=>notify(m,k);
 const err=(id,m)=>{$("#"+id+"-e").textContent=m;$("#"+id).closest(".f").classList.toggle("bad",!!m)};
 $("#aleye").addEventListener("click",e=>{const p=$("#alp"),show=p.type==="password";p.type=show?"text":"password";
   e.currentTarget.setAttribute("aria-label",show?"إخفاء كلمة السر":"إظهار كلمة السر");e.currentTarget.querySelector("use").setAttribute("href",show?"#i-eye-off":"#i-eye")});
-$("#alforgot").addEventListener("click",()=>toast("تواصل مع المدير العام ليعيد تعيين كلمة السر."));
+$("#alforgot").addEventListener("click",()=>toast("تواصل مع المدير العام ليعيد تعيين كلمة السر.","info"));
 ["ale","alp"].forEach(id=>$("#"+id).addEventListener("input",()=>err(id,"")));
 $("#alf").addEventListener("submit",e=>{e.preventDefault();
   const m=$("#ale").value.trim(),p=$("#alp").value;let ok=true;
@@ -25,5 +26,5 @@ $("#alf").addEventListener("submit",e=>{e.preventDefault();
       if(r.status===429){err("ale","محاولات كثيرة. استنى دقيقة وجرّب.");return}
       if(r.status===419){toast("انتهت صلاحية الصفحة، بنحدّثها.");setTimeout(()=>location.reload(),1200);return}
       const e=j.errors||{};err("ale",(e.email||[])[0]||"");err("alp",(e.password||[])[0]||"");if(!e.email&&!e.password)toast("صار خطأ، جرّب مرة ثانية.")})
-    .catch(()=>{done();toast("ما في اتصال بالسيرفر.")});
+    .catch(()=>{done();toast("ما في اتصال بالسيرفر.","error")});
 });

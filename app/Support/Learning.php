@@ -27,7 +27,7 @@ class Learning
 
     public static function load(Course $course): Course
     {
-        return $course->loadMissing(['modules.lessons', 'modules.tasks', 'tasks', 'trainer', 'category', 'files']);
+        return $course->loadMissing(['modules.lessons', 'modules.tasks.questions', 'modules.tasks.lesson', 'tasks.questions', 'tasks.lesson', 'trainer', 'category', 'files']);
     }
 
     /**

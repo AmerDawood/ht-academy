@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\AcademySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
 class PagesTest extends TestCase
@@ -57,8 +58,8 @@ class PagesTest extends TestCase
     public function test_pages_still_render_without_database_tables(): void
     {
         // قبل ما ينعمل migrate: الموقع بيرجع للبيانات التجريبية بـ config/courses.php
-        \Illuminate\Support\Facades\Schema::drop('courses');
-        \Illuminate\Support\Facades\Schema::drop('site_settings');
+        Schema::drop('courses');
+        Schema::drop('site_settings');
         $this->get('/')->assertOk()->assertSee('مهارتك الطبية');
         $this->get('/courses/bls')->assertOk();
     }

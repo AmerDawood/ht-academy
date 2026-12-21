@@ -15,6 +15,7 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
-        "intl-tel-input": "^29.5.13"
+        "intl-tel-input": "^29.5.13",
+        "sweetalert2": "^11.26.28"
     }
 }

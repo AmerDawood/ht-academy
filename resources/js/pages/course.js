@@ -59,6 +59,6 @@ export default function init() {
   };
   $("#c-mods").addEventListener("click", e => { const p = e.target.closest("li[data-pv]"); if (p) return preview(p); const b = e.target.closest(".mod>button"); if (!b) return; const m = b.parentElement; m.classList.toggle("open"); b.setAttribute("aria-expanded", m.classList.contains("open")); });
   $("#c-mods").addEventListener("keydown", e => { const p = e.target.closest("li[data-pv]"); if (p && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); preview(p); } });
-  $(".play").addEventListener("click", () => toast("الفيديو التعريفي يُضاف عند توفره"));
+  $(".play").addEventListener("click", () => toast("الفيديو التعريفي يُضاف عند توفره", "info"));
   addEventListener("hashchange", show); show();
 }

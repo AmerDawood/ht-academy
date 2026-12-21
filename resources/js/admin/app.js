@@ -3,6 +3,8 @@
  * بمشروع Laravel (LIVE): كل تعديل بينبعت لـ /admin/api/... وبيرجع السيرفر البيانات كاملة، فبنحدّث الشاشة منها.
  * بنسخة المعاينة: التعديلات بالذاكرة فقط.
  */
+import { notify, confirmBox, success, loading, closeAlert } from '../components/alert.js';
+import '../components/upload.js';
 import { ADM, LIVE, VIEWS, GROUPS, CATS, TRAINERS, COURSES, CST, S_CURRICULUM, DEF_CURR, LTYPE, TASKS, FILES, STUDENTS, SST, PST, REQUESTS, PAYMENTS, INV, MONTHS, REV, ENR, REV_W, CERTS, MSGS, ADMINS, NOTES, SECTIONS, STATS, METHODS, ACADEMY, ME } from './data.js';
 
 const ASSET = ((ADM && ADM.asset) || (window.HTA && window.HTA.asset) || 'assets').replace(/\/$/, '');
@@ -26,7 +28,7 @@ const imgSrc=(v,small=true)=>{v=String(v||"");if(v.startsWith("blob:"))return v;
 const cimg=c=>c.imgUrl||imgSrc(c.img);
 
 /* ---------- toast ---------- */
-const toast=m=>{const t=$("#toast");t.querySelector("span").textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2800)};
+const toast=(m,k)=>notify(m,k);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-toast]");if(b){e.preventDefault();toast(b.dataset.toast)}});
 
 /* ---------- السيرفر ---------- */
@@ -44,16 +46,18 @@ const csrf=document.querySelector('meta[name="csrf-token"]')?.content||"";
 /* طلب للسيرفر. بيرجع الرد (أو null بنسخة المعاينة، أو false لو فشل) */
 async function api(method,path,body,withContent=false){
   if(!LIVE)return null;
-  const isF=body instanceof FormData;
+  const isF=body instanceof FormData,up=isF&&[...body.values()].some(v=>v instanceof File&&v.size);
+  if(up)loading("جاري رفع الملف…");
   try{
     const r=await fetch(ADM.api+path,{method,credentials:"same-origin",headers:{"Accept":"application/json","X-CSRF-TOKEN":csrf,"X-Requested-With":"XMLHttpRequest",...(body&&!isF?{"Content-Type":"application/json"}:{})},body:isF?body:(body?JSON.stringify(body):undefined)});
     const j=await r.json().catch(()=>({}));
     if(!r.ok){
-      if(r.status===401||r.status===419){toast("انتهت الجلسة، سجّل دخولك من جديد.");setTimeout(()=>location.reload(),1600);return false}
-      toast(j.errors?Object.values(j.errors)[0][0]:(r.status===413?"الملف أكبر من المسموح.":(j.message&&!/server error/i.test(j.message)?j.message:"صار خطأ، جرّب مرة ثانية.")));return false}
+      if(r.status===401||r.status===419){toast("انتهت الجلسة، سجّل دخولك من جديد.","error");setTimeout(()=>location.reload(),1600);return false}
+      closeAlert();toast(j.errors?Object.values(j.errors)[0][0]:(r.status===413?"الملف أكبر من المسموح.":(j.message&&!/server error/i.test(j.message)?j.message:"صار خطأ، جرّب مرة ثانية.")),"error");return false}
+    if(up)closeAlert();
     if(j.courses)applyBoot(j,withContent);
     return j;
-  }catch{toast("ما في اتصال بالسيرفر، جرّب مرة ثانية.");return false}
+  }catch{toast("ما في اتصال بالسيرفر، جرّب مرة ثانية.","error");return false}
 }
 const fd=(form,extra={})=>{const f=new FormData(form);$$("input[type=checkbox]",form).forEach(c=>{f.delete(c.name);if(c.checked)f.append(c.name,"1")});$$("input[type=file]",form).forEach(c=>{if(!c.files.length)f.delete(c.name)});for(const[k,v]of Object.entries(extra)){f.delete(k);f.append(k,v)}return f};
 
@@ -69,7 +73,8 @@ const fld=(l,n,t="text",v="",o={})=>{
   if(t==="select")return `<label class="${cls}">${l}<select name="${n}">${o.opts.map(x=>{const[val,lab]=Array.isArray(x)?x:[x,x];return `<option value="${esc(val)}"${val==v?" selected":""}>${esc(lab)}</option>`}).join("")}</select></label>`;
   if(t==="textarea")return `<label class="${cls}">${l}<textarea name="${n}"${req}>${esc(v)}</textarea></label>`;
   if(t==="check")return `<div class="tg ${o.full?"full":""}"><div><p>${l}</p>${o.hint?`<small>${o.hint}</small>`:""}</div><input class="sw" type="checkbox" name="${n}" aria-label="${l}"${v?" checked":""}></div>`;
-  if(t==="file")return `<label class="${cls}">${l}<input type="file" name="${n}"${o.accept?` accept="${o.accept}"`:""}></label>`;
+  // ملف: حقل رفع بمعاينة (components/upload.js). cur رابط الملف الحالي، cn اسمه، rm حقل الحذف، hint، max بالميغا
+  if(t==="file"){const a=(k,v)=>v!=null&&v!==""?` ${k}="${esc(v)}"`:"";return `<label class="${cls}">${l}<input type="file" name="${n}" data-up${a("accept",o.accept)}${a("data-up-current",o.cur)}${a("data-up-name",o.cn)}${a("data-up-rm",o.rm)}${a("data-up-hint",o.hint)}${a("data-up-max",o.max)}${o.nodel?" data-up-nodel":""}${o.big?" data-up-big":""}${req}></label>`}
   return `<label class="${cls}">${l}<input name="${n}" type="${t}" value="${esc(v)}"${req}${dir}${t==="number"?' inputmode="numeric" min="0"':""}${t==="password"?' autocomplete="new-password" minlength="8"':""}></label>`};
 let mdDone=null;
 function openModal(title,body,onSave,btn="حفظ",danger=false){
@@ -81,7 +86,7 @@ const closeModal=()=>{md.classList.remove("on");mdDone=null};
 mdF.addEventListener("submit",async e=>{e.preventDefault();if(!mdDone)return;const d=Object.fromEntries(new FormData(mdF));$$("input[type=checkbox]",mdF).forEach(c=>d[c.name]=c.checked);
   const b=mdF.querySelector("[type=submit]");b.disabled=true;const r=await mdDone(d,mdF);b.disabled=false;if(r!==false)closeModal()});
 md.addEventListener("click",e=>{if(e.target===md||e.target.closest("[data-close]"))closeModal()});
-const confirmDel=(what,fn)=>openModal("تأكيد الحذف",`<p class="full muted">متأكد إنك بدك تحذف <b style="color:var(--head)">${esc(what)}</b>؟</p>`,async()=>{const r=await fn();if(r===false)return false;toast("انحذف بنجاح.")},"حذف",true);
+const confirmDel=async(what,fn)=>{if(!(await confirmBox({title:"متأكد من الحذف؟",html:`رح ينحذف <b>${esc(what)}</b>، وما بنقدر نرجّعه.`,confirm:"حذف",icon:"warning",danger:true})))return;loading("جاري الحذف…");const r=await fn();if(r===false)return;success("انحذف بنجاح.")};
 
 /* ---------- drawer ---------- */
 const dw=$("#dw"),dwS=$("#dwS");
@@ -190,7 +195,7 @@ function openCourse(id){
     <div class="acts">${LIVE&&cur.st!=="draft"?`<a class="btn b-o" href="${ADM.site.replace(/\/$/,"")}/courses/${encodeURIComponent(cur.id)}" target="_blank" rel="noopener">${I("eye")}معاينة</a>`:`<button class="btn b-o" data-toast="${cur.st==="draft"?"الدورة مسودة، انشرها عشان تشوفها بالموقع.":"فتح صفحة الدورة بالموقع (نموذج للعرض)."}">${I("eye")}معاينة</button>`}<button class="btn b-p" id="ceSave">${I(cur.st==="draft"?"send":"check")}${cur.st==="draft"?"نشر الدورة":"حفظ"}</button></div>`;
   const f=$("#ceForm");["t","cat","tr","lvl","mode","hours","price"].forEach(k=>f.elements[k].value=cur[k]??"");
   if(cur.d!=null)f.elements.d.value=cur.d;if(cur.learn!=null)f.elements.learn.value=cur.learn;
-  $("#cePub").checked=cur.st!=="draft";$("#ceOpen").checked=cur.st!=="closed";$("#ceHot").checked=!!cur.hot;$("#ceImg").src=cimg(cur);
+  $("#cePub").checked=cur.st!=="draft";$("#ceOpen").checked=cur.st!=="closed";$("#ceHot").checked=!!cur.hot;$("#ceImgIn")._up?.set(cimg(cur),String(cur.img).startsWith("uploads/")?"صورة مرفوعة":"صورة افتراضية");
   setTab(cTab);drawCurr();drawTasks();drawFiles();
   drawCStu();
 }
@@ -211,8 +216,8 @@ function drawCurr(){
   const s=cstate(cur.id),n=s.curr.reduce((a,m)=>a+m.les.length,0);$("#nLes").textContent=n;
   const isT=l=>l[8]==="t";
   $("#curr").innerHTML=s.curr.map((m,mi)=>`<div class="mod" data-i="${mi}"><header><button class="grip" aria-label="اسحب لترتيب الوحدة">${GRIP}</button><b>الوحدة ${mi+1}: ${esc(m.t)}</b><small><span class="en">${m.les.length}</span> خطوات</small><button class="ia" data-ed-mod="${mi}" aria-label="تعديل الوحدة">${I("edit")}</button><button class="ia del" data-del-mod="${mi}" aria-label="حذف الوحدة">${I("trash")}</button></header>
-    <div class="lessons" data-m="${mi}">${m.les.map((l,li)=>`<div class="les${isT(l)?" is-task":""}" data-i="${li}"><button class="grip" aria-label="اسحب لترتيب الخطوة">${GRIP}</button><span class="ico">${I((LTYPE[l[1]]||LTYPE.video)[0])}</span><div class="bd"><p>${esc(l[0])}</p><small>${(LTYPE[l[1]]||LTYPE.video)[1]}${l[9]?` · <span>${esc(fmtAt(l[9]))}</span>`:""}${l[10]?` · <span>${esc(l[10])}</span>`:""}${l[2]?` · <span>${esc(l[2])}</span>`:""}${l[7]?` · <a class="lnk" href="${esc(l[7])}" target="_blank" rel="noopener">مرفق</a>`:""}</small></div>${l[3]?'<span class="pill ok">معاينة مجانية</span>':""}${isT(l)?`<button class="ia" data-ed-task-id="${l[4]}" aria-label="تعديل المهمة">${I("edit")}</button><button class="ia del" data-del-task-id="${l[4]}" aria-label="حذف المهمة">${I("trash")}</button>`:`<button class="ia" data-ed-les="${mi}-${li}" aria-label="تعديل الدرس">${I("edit")}</button><button class="ia del" data-del-les="${mi}-${li}" aria-label="حذف الدرس">${I("trash")}</button>`}</div>`).join("")||'<p class="muted" style="padding:10px 4px;font-size:14px">ما في خطوات بهالوحدة لسا.</p>'}</div>
-    <div class="add"><button class="addrow" data-add-les="${mi}">${I("plus")}إضافة درس</button>${LIVE?`<button class="addrow" data-add-task-m="${mi}">${I("edit")}إضافة مهمة لهالوحدة</button>`:""}</div></div>`).join("")||`<div class="empty">ابدأ بإضافة وحدة للدورة.</div>`;
+    <div class="lessons" data-m="${mi}">${m.les.map((l,li)=>`<div class="les${isT(l)?" is-task":""}" data-i="${li}"><button class="grip" aria-label="اسحب لترتيب الخطوة">${GRIP}</button><span class="ico">${I(isT(l)&&l[9]==="اختبار"?"quiz":(LTYPE[l[1]]||LTYPE.video)[0])}</span><div class="bd"><p>${esc(l[0])}</p><small>${isT(l)&&l[9]?(l[9]==="اختبار"?"اختبار":"مهمة · "+esc(l[9])):(LTYPE[l[1]]||LTYPE.video)[1]}${isT(l)&&l[10]?" · تابعة للدرس اللي قبلها":""}${!isT(l)&&l[9]?` · <span>${esc(fmtAt(l[9]))}</span>`:""}${!isT(l)&&l[10]?` · <span>${esc(l[10])}</span>`:""}${l[2]?` · <span>${esc(l[2])}</span>`:""}${l[7]?` · <a class="lnk" href="${esc(l[7])}" target="_blank" rel="noopener">مرفق</a>`:""}</small></div>${l[3]?'<span class="pill ok">معاينة مجانية</span>':""}${isT(l)?`<button class="ia" data-ed-task-id="${l[4]}" aria-label="تعديل المهمة">${I("edit")}</button><button class="ia del" data-del-task-id="${l[4]}" aria-label="حذف المهمة">${I("trash")}</button>`:`${LIVE?`<button class="ia" data-add-task-l="${mi}|${l[4]}" aria-label="إضافة مهمة أو اختبار لهالدرس" title="مهمة أو اختبار لهالدرس">${I("plus")}</button>`:""}<button class="ia" data-ed-les="${mi}-${li}" aria-label="تعديل الدرس">${I("edit")}</button><button class="ia del" data-del-les="${mi}-${li}" aria-label="حذف الدرس">${I("trash")}</button>`}</div>`).join("")||'<p class="muted" style="padding:10px 4px;font-size:14px">ما في خطوات بهالوحدة لسا.</p>'}</div>
+    <div class="add"><button class="addrow" data-add-les="${mi}">${I("plus")}إضافة درس</button>${LIVE?`<button class="addrow" data-add-task-m="${mi}">${I("edit")}إضافة مهمة أو اختبار</button>`:""}</div></div>`).join("")||`<div class="empty">ابدأ بإضافة وحدة للدورة.</div>`;
   sortable($("#curr"),".mod",async idx=>{const ids=idx.map(i=>s.curr[i].id);reorder(s.curr,idx);drawCurr();if(LIVE&&await api("POST",`/courses/${cur.id}/modules/order`,{ids}))drawCurr()});
   $$("#curr .lessons").forEach(b=>sortable(b,".les",async idx=>{const m=s.curr[+b.dataset.m],ids=idx.map(i=>(isT(m.les[i])?"t":"l")+m.les[i][4]);reorder(m.les,idx);drawCurr();if(LIVE&&await api("POST",`/modules/${m.id}/lessons/order`,{ids}))drawCurr()}));
 }
@@ -223,26 +228,26 @@ const LF={
   live:{show:"at loc du url d file",hint:"جلسة مع المدرّب بالقاعة أو أونلاين. الطالب بيشوف الموعد والمكان، وزر الانضمام لو في رابط.",lab:{at:"موعد الجلسة",loc:"المكان (القاعة أو العنوان)",du:"مدة الجلسة",url:"رابط الانضمام (إذا الجلسة أونلاين)",d:"ملاحظات للطلاب (اختياري)",file:"مرفق للجلسة (اختياري)"},ph:{loc:"مثال: مختبر المهارات، الطابق الثاني",du:"مثال: ساعتين",url:"https://meet.google.com/…",d:"شو لازم يحضّروا أو يجيبوا معهم"}},
   quiz:{show:"du url d",hint:"اختبار على رابط خارجي (Google Forms أو غيره). الطالب بيفتحه بزر «ابدأ الاختبار».",lab:{du:"مدة الاختبار",url:"رابط الاختبار",d:"تعليمات الاختبار (اختياري)"},ph:{du:"مثال: 20 دقيقة",url:"https://forms.gle/…",d:"عدد الأسئلة، علامة النجاح، أي ملاحظة"},req:"url"},
   file:{show:"d file free",hint:"ملف بيحمّله الطالب (PDF، عرض، صور…).",lab:{d:"وصف الملف (اختياري)",file:"الملف للتحميل"},req:"file"}};
-const LKEYS=["at","loc","du","url","d","file","rmfile","free"];
-const lessonForm=(l=["","video","",0],mi=0)=>fld("عنوان الدرس","t","text",l[0],{full:1,req:1})+fld("الوحدة","m","select",mi,{opts:cstate(cur.id).curr.map((m,i)=>[i,`الوحدة ${i+1}: ${m.t}`])})+fld("نوع الدرس","ty","select",l[1],{opts:Object.entries(LTYPE).filter(([k])=>k!=="task").map(([k,v])=>[k,v[1]])})
-  +`<p class="full muted lhint" id="lHint"></p>`+fld("موعد الجلسة","at","datetime-local",l[9]||"",{ltr:1})+fld("المكان","loc","text",l[10]||"")+fld("المدة","du","text",l[2])+fld("الرابط","url","url",l[5]||"",{ltr:1})+fld("الوصف","d","textarea",l[6]||"",{full:1})+fld("مرفق","file","file","",{full:1})
-  +(l[7]?fld("شيل المرفق الحالي","rmfile","check",0,{full:1,hint:`المرفق الحالي: ${esc(l[11]||"ملف")}`}):"")+fld("معاينة مجانية للزوار","free","check",l[3],{full:1,hint:"الدرس بيظهر بصفحة الدورة ويقدر الزائر يفتحه بدون تسجيل"});
+const LKEYS=["at","loc","du","url","d","file","free"];
+const lessonForm=(l=["","video","",0],mi=0)=>fld("عنوان الدرس","t","text",l[0],{full:1,req:1})+fld("الوحدة","m","select",mi,{opts:cstate(cur.id).curr.map((m,i)=>[i,`الوحدة ${i+1}: ${m.t}`])})+fld("نوع الدرس","ty","select",l[1],{opts:Object.entries(LTYPE).filter(([k])=>k!=="task"&&(k!=="quiz"||l[1]==="quiz")).map(([k,v])=>[k,k==="quiz"?"اختبار برابط خارجي (قديم)":v[1]])})
+  +`<p class="full muted lhint" id="lHint"></p>`+fld("موعد الجلسة","at","datetime-local",l[9]||"",{ltr:1})+fld("المكان","loc","text",l[10]||"")+fld("المدة","du","text",l[2])+fld("الرابط","url","url",l[5]||"",{ltr:1})+fld("الوصف","d","textarea",l[6]||"",{full:1})+fld("مرفق","file","file","",{full:1,cur:l[7]||"",cn:l[7]?`الملف المرفوع (${String(l[11]||"").split(".").pop().toUpperCase()})`:"",rm:"rmfile",hint:"حتى 200 ميغا"})+fld("معاينة مجانية للزوار","free","check",l[3],{full:1,hint:"الدرس بيظهر بصفحة الدورة ويقدر الزائر يفتحه بدون تسجيل"});
 /* بيطبّق حقول النوع المختار على نافذة الدرس */
 function lessonUI(form,l){
   const had=!!(l&&l[7]),box=k=>form.elements[k]?.closest("label,.tg");
   const apply=()=>{const ty=form.elements.ty.value,c=LF[ty]||LF.video,show=c.show.split(" ");
     form.querySelector("#lHint").textContent=c.hint;
     LKEYS.forEach(k=>{const el=form.elements[k],b=box(k);if(!el||!b)return;
-      const on=k==="rmfile"?show.includes("file")&&ty!=="file"&&had:show.includes(k);
-      b.style.display=on?"":"none";el.disabled=!on;if(!on&&k==="rmfile")el.checked=false;
-      if(b.tagName==="LABEL"&&b.firstChild.nodeType===3){let t=c.lab[k]||b.firstChild.nodeValue;if(k==="file"&&had)t=ty==="file"?"تغيير الملف (اختياري)":"تغيير المرفق (اختياري)";b.firstChild.nodeValue=t}
+      const on=show.includes(k);
+      b.style.display=on?"":"none";el.disabled=!on;
+      if(b.tagName==="LABEL"&&b.firstChild.nodeType===3)b.firstChild.nodeValue=c.lab[k]||b.firstChild.nodeValue;
       if(el.tagName!=="SELECT"&&el.type!=="checkbox"&&el.type!=="file")el.placeholder=c.ph?.[k]||"";
-      el.required=on&&c.req===k&&!(k==="file"&&had)});
+      el.required=on&&c.req===k&&!(k==="file"&&had&&!removed())});
     form.elements.d.rows=c.rows||4;form.elements.file.accept=ty==="video"?c.accept:"";
     vReq()};
   // الفيديو: الرابط مطلوب إلا لو في ملف فيديو مرفوع أو مختار
-  const vReq=()=>{if(form.elements.ty.value!=="video")return;const f=form.elements.file,rm=form.elements.rmfile;form.elements.url.required=!(f.files.length||(had&&!(rm&&rm.checked)))};
-  form.elements.ty.addEventListener("change",apply);form.elements.file.addEventListener("change",vReq);form.elements.rmfile?.addEventListener("change",vReq);apply()}
+  const removed=()=>!!form.querySelector('input[type=hidden][name=rmfile]');
+  const vReq=()=>{const f=form.elements.file;if(LF[form.elements.ty.value]?.req==="file")f.required=!(had&&!removed());if(form.elements.ty.value!=="video")return;form.elements.url.required=!(f.files.length||(had&&!removed()))};
+  form.elements.ty.addEventListener("change",apply);form.elements.file.addEventListener("change",vReq);apply()}
 const fmtAt=v=>{const d=new Date(v);return isNaN(d)?"":d.toLocaleString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})};
 function lessonModal(mi,li){const s=cstate(cur.id),ed=li!=null,l=ed?s.curr[mi].les[li]:undefined;
   if(!s.curr.length){toast("أضف وحدة للدورة أول.");return}
@@ -251,20 +256,71 @@ function lessonModal(mi,li){const s=cstate(cur.id),ed=li!=null,l=ed?s.curr[mi].l
       const j=ed?await api("POST",`/lessons/${l[4]}`,f):await api("POST",`/modules/${to.id}/lessons`,f);if(!j)return false;drawCurr();toast(ed?"انحفظ الدرس.":"انضاف الدرس.");return}
     const nl=[d.t,d.ty,d.du||"",d.free?1:0];if(ed)s.curr[mi].les.splice(li,1);if(ed&&+d.m===mi)s.curr[mi].les.splice(li,0,nl);else s.curr[+d.m].les.push(nl);drawCurr();toast(ed?"انحفظ الدرس.":"انضاف الدرس.")},ed?"حفظ":"إضافة الدرس");
   lessonUI(mdF,l)}
-function taskModal(i,mi){const s=cstate(cur.id),t=i!=null?s.tasks[i]:{t:"",d:"",due:"",grade:10,m:mi!=null&&s.curr[mi]?s.curr[mi].id:0};
-  const modF=LIVE?fld("مكانها بخطوات الدورة","m","select",t.m||"",{full:1,opts:[["","بدون وحدة (بقسم «مهام الدورة» آخر الدورة)"],...s.curr.map((m,k)=>[m.id,`ضمن الوحدة ${k+1}: ${m.t}`])]}):"";
-  openModal(i!=null?"تعديل المهمة":"مهمة جديدة",fld("عنوان المهمة","t","text",t.t,{full:1,req:1})+modF+fld("التعليمات","d","textarea",t.d,{full:1})+fld("موعد التسليم","due","date",t.dueRaw||"")+fld("العلامة","grade","number",t.grade)+fld("طريقة التسليم","how","select",t.how||"رفع ملف",{opts:["رفع ملف","نص مكتوب","رابط"]})+fld(t.file?"تغيير الملف المرفق":"ملف مرفق (اختياري)","file","file","")+fld("السماح بالتسليم المتأخر","late","check",t.late,{full:1}),
-  async(d,form)=>{
-    if(LIVE){const j=i!=null?await api("POST",`/tasks/${t.id}`,fd(form)):await api("POST",`/courses/${cur.id}/tasks`,fd(form));if(!j)return false;drawTasks();drawCurr();toast(i!=null?"انحفظت المهمة.":"انضافت المهمة وبتظهر للطلاب كخطوة.");return}
-    const due=d.due?new Date(d.due).toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"}):t.due||"بدون موعد";const nt={t:d.t,d:d.d,due,grade:+d.grade||0,sub:t.sub||0,of:cur.stu||t.of||0};if(i!=null)s.tasks[i]=nt;else s.tasks.unshift(nt);drawTasks();toast(i!=null?"انحفظت المهمة.":"انضافت المهمة وبتظهر للطلاب.")},i!=null?"حفظ":"إضافة المهمة")}
+/* أنواع المهام: نفس فكرة الدروس، كل نوع إله حقوله. الاختبار بينبني جوّا المنصة بأسئلة وإجابات وعلامات */
+const TKIND={file:["upload","رفع ملف"],video:["play","تسليم فيديو"],text:["edit","إجابة مكتوبة"],link:["globe","رابط"],quiz:["quiz","اختبار"]};
+const TF={
+  file:{show:"grade due file late",hint:"الطالب بيرفع ملف (PDF، Word، صور…) وإنت بتصحّحه وبتحط العلامة.",lab:{d:"التعليمات",file:"ملف من المدرّب للطالب (اختياري)"}},
+  video:{show:"grade due file late",hint:"الطالب بيرفع فيديو (حتى 200 ميغا) أو بيحط رابطه، مثلًا فيديو تطبيق عملي.",lab:{d:"شو المطلوب يصوّر",file:"فيديو أو ملف توضيحي (اختياري)"}},
+  text:{show:"grade due file late",hint:"الطالب بيكتب إجابته بصفحة المهمة.",lab:{d:"السؤال أو المطلوب",file:"ملف مرفق (اختياري)"}},
+  link:{show:"grade due file late",hint:"الطالب بيحط رابط (درايف، يوتيوب، موقع…).",lab:{d:"التعليمات",file:"ملف مرفق (اختياري)"}},
+  quiz:{show:"due tl late sa qb",hint:"اختبار بينحل جوّا المنصة. الأسئلة الموضوعية بتتصحح لحالها، والإجابات القصيرة بتصحّحها إنت.",lab:{d:"تعليمات الاختبار (اختياري)",due:"متاح لحد (اختياري)",late:"السماح بحلّه بعد الموعد"}}};
+const TKEYS=["grade","due","tl","file","late","sa","qb"];
+const QTYPE={single:"خيار واحد",multi:"أكثر من خيار",tf:"صح أو خطأ",short:"إجابة قصيرة"};
+const newQ=()=>({type:"single",text:"",options:["",""],correct:[0],points:1});
+/* مكان المهمة: بعد درس، آخر وحدة، أو قسم «مهام الدورة» */
+const posOpts=s=>[["","قسم «مهام الدورة» آخر الدورة"],...s.curr.flatMap((m,k)=>[["m"+m.id,`آخر الوحدة ${k+1}: ${m.t}`],...m.les.filter(l=>l[8]!=="t").map(l=>["l"+l[4],`   بعد درس: ${l[0]}`])])];
+function taskModal(i,mi,lessonId){const s=cstate(cur.id),ed=i!=null,t=ed?s.tasks[i]:{t:"",d:"",due:"",grade:10,how:"file",pos:lessonId?"l"+lessonId:(mi!=null&&s.curr[mi]?"m"+s.curr[mi].id:""),qs:[newQ()],sa:true};
+  const qs=clone(t.qs&&t.qs.length?t.qs:[newQ()]);
+  const body=fld("عنوان المهمة","t","text",t.t,{full:1,req:1})+fld("نوع المهمة","how","select",t.how||"file",{opts:Object.entries(TKIND).map(([k,v])=>[k,v[1]])})
+    +(LIVE?fld("مكانها بخطوات الدورة","pos","select",t.pos||"",{opts:posOpts(s)}):"")+`<p class="full muted lhint" id="tHint"></p>`
+    +fld("التعليمات","d","textarea",t.d,{full:1})+fld("موعد التسليم","due","date",t.dueRaw||"")+fld("العلامة","grade","number",t.grade)+fld("وقت الاختبار بالدقائق (فاضي = بدون وقت)","tl","number",t.tl||"")
+    +fld("ملف","file","file","",{full:1,cur:t.file||"",cn:t.file?`الملف المرفوع (${t.file.split(".").pop().toUpperCase()})`:"",rm:"rmfile",hint:"حتى 200 ميغا"})
+    +fld("السماح بالتسليم المتأخر","late","check",t.late,{full:1})+fld("بعد التسليم الطالب بيشوف الإجابات الصحيحة","sa","check",t.sa!==false,{full:1,hint:"للأسئلة الموضوعية، بعد ما يسلّم"})
+    +`<div class="qb full" id="qb"></div><input type="hidden" name="qs">`;
+  openModal(ed?"تعديل المهمة":"مهمة جديدة",body,async(d,form)=>{
+    const isQ=form.elements.how.value==="quiz";
+    if(isQ){const bad=qs.findIndex(q=>!q.text.trim()||(q.type!=="short"&&(!q.correct.length||(q.type!=="tf"&&q.options.filter(o=>o.trim()).length<2))));
+      if(bad>-1){toast(`كمّل السؤال رقم ${bad+1}: نصه، خياراته، والإجابة الصحيحة.`,"warning");return false}
+      form.elements.qs.value=JSON.stringify(qs.map(q=>({...q,options:q.type==="tf"||q.type==="short"?[]:q.options})))}
+    if(LIVE){const f=fd(form);if(!isQ)f.delete("qs");const j=ed?await api("POST",`/tasks/${t.id}`,f):await api("POST",`/courses/${cur.id}/tasks`,f);if(!j)return false;drawTasks();drawCurr();toast(ed?"انحفظت المهمة.":isQ?"انضاف الاختبار وبيظهر للطلاب كخطوة.":"انضافت المهمة وبتظهر للطلاب كخطوة.");return}
+    const due=d.due?new Date(d.due).toLocaleDateString("ar-EG-u-nu-latn",{day:"numeric",month:"long"}):t.due||"بدون موعد";const nt={t:d.t,d:d.d,due,grade:isQ?qs.reduce((a,q)=>a+(+q.points||1),0):+d.grade||0,how:d.how,qs,sub:t.sub||0,of:cur.stu||t.of||0};if(ed)s.tasks[i]=nt;else s.tasks.unshift(nt);drawTasks();toast(ed?"انحفظت المهمة.":"انضافت المهمة وبتظهر للطلاب.")},ed?"حفظ":"إضافة المهمة");
+  const form=mdF,box=k=>k==="qb"?$("#qb"):form.elements[k]?.closest("label,.tg");
+  const drawQ=()=>{$("#qb").innerHTML=`<div class="qb-h"><b>${I("quiz")}أسئلة الاختبار</b><span>المجموع <b class="en">${qs.reduce((a,q)=>a+(+q.points||1),0)}</b> علامة</span></div>`
+    +qs.map((q,qi)=>`<div class="qb-q" data-q="${qi}"><div class="qb-top"><span class="n en">${qi+1}</span><select data-k="type" aria-label="نوع السؤال">${Object.entries(QTYPE).map(([k,v])=>`<option value="${k}"${k===q.type?" selected":""}>${v}</option>`).join("")}</select><label class="qb-pt">العلامة<input type="number" min="1" max="100" inputmode="numeric" data-k="points" value="${+q.points||1}"></label>${qs.length>1?`<button type="button" class="ia del" data-qdel aria-label="حذف السؤال">${I("trash")}</button>`:""}</div>
+      <textarea data-k="text" rows="2" placeholder="اكتب السؤال">${esc(q.text)}</textarea>
+      ${q.type==="short"?`<input data-k="model" value="${esc(q.correct[0]||"")}" placeholder="إجابة نموذجية تساعدك بالتصحيح (اختياري)">`
+        :`<div class="qb-os">${(q.type==="tf"?["صح","خطأ"]:q.options).map((o,oi)=>`<div class="qb-o"><label class="qb-c" title="الإجابة الصحيحة"><input type="${q.type==="multi"?"checkbox":"radio"}" name="qc${qi}" data-k="correct" value="${oi}"${q.correct.includes(oi)?" checked":""}><span>${I("check")}</span></label>${q.type==="tf"?`<b>${o}</b>`:`<input data-k="opt" data-o="${oi}" value="${esc(o)}" placeholder="الخيار ${oi+1}">${q.options.length>2?`<button type="button" class="ia" data-odel="${oi}" aria-label="حذف الخيار">${I("x")}</button>`:""}`}</div>`).join("")}</div>
+        <div class="qb-f">${q.type!=="tf"?`<button type="button" class="lnk" data-oadd>${I("plus","sm")}إضافة خيار</button>`:"<span></span>"}<small class="muted">${q.type==="multi"?"علّم كل الإجابات الصحيحة":"علّم الإجابة الصحيحة"}</small></div>`}</div>`).join("")
+    +`<button type="button" class="addrow" data-qadd>${I("plus")}إضافة سؤال</button>`};
+  const qbEl=$("#qb");
+  qbEl.addEventListener("input",e=>{const w=e.target.closest(".qb-q");if(!w)return;const q=qs[+w.dataset.q],k=e.target.dataset.k;
+    if(k==="text")q.text=e.target.value;else if(k==="opt")q.options[+e.target.dataset.o]=e.target.value;else if(k==="model")q.correct=e.target.value.trim()?[e.target.value]:[];
+    else if(k==="points"){q.points=Math.max(1,+e.target.value||1);$(".qb-h span b").textContent=qs.reduce((a,q)=>a+(+q.points||1),0)}});
+  qbEl.addEventListener("change",e=>{const w=e.target.closest(".qb-q");if(!w)return;const q=qs[+w.dataset.q],k=e.target.dataset.k;
+    if(k==="type"){const ty=e.target.value;q.type=ty;q.correct=ty==="short"?[]:[0];if(ty!=="tf"&&ty!=="short"&&q.options.length<2)q.options=["",""];drawQ()}
+    else if(k==="correct"){q.correct=$$(`input[data-k=correct]`,w).filter(x=>x.checked).map(x=>+x.value)}});
+  qbEl.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const w=b.closest(".qb-q"),q=w?qs[+w.dataset.q]:null;
+    if(b.dataset.qadd!=null){qs.push(newQ());drawQ();$$(".qb-q textarea",qbEl).pop()?.focus()}
+    else if(b.dataset.qdel!=null){qs.splice(+w.dataset.q,1);drawQ()}
+    else if(b.dataset.oadd!=null){q.options.push("");drawQ();$$(`.qb-q[data-q="${w.dataset.q}"] input[data-k=opt]`,qbEl).pop()?.focus()}
+    else if(b.dataset.odel!=null){const oi=+b.dataset.odel;q.options.splice(oi,1);q.correct=q.correct.filter(c=>c!==oi).map(c=>c>oi?c-1:c);if(!q.correct.length)q.correct=[0];drawQ()}});
+  const apply=()=>{const k=form.elements.how.value,c=TF[k]||TF.file,show=c.show.split(" ");$("#tHint").textContent=c.hint;
+    TKEYS.forEach(n=>{const b=box(n);if(!b)return;const on=show.includes(n);b.style.display=on?"":"none";if(form.elements[n])form.elements[n].disabled=!on});
+    const dl=form.elements.d.closest("label");dl.firstChild.nodeValue=c.lab.d||"التعليمات";
+    const due=form.elements.due.closest("label");due.firstChild.nodeValue=c.lab.due||"موعد التسليم";
+    const fl=form.elements.file.closest("label");fl.firstChild.nodeValue=c.lab.file||"ملف";
+    const lt=box("late");if(lt)$("p",lt).textContent=c.lab.late||"السماح بالتسليم المتأخر";
+    form.elements.qs.disabled=k!=="quiz";if(k==="quiz")drawQ()};
+  form.elements.how.addEventListener("change",apply);apply()}
 function drawTasks(){const s=cstate(cur.id);$("#nTask").textContent=s.tasks.length;
-  $("#tasks").innerHTML=s.tasks.map((t,i)=>`<div class="task"><div><h4>${esc(t.t)}</h4><p class="muted" style="font-size:13.5px;margin-top:2px">${esc(t.d)}</p><div class="meta"><span>${I("calendar")}التسليم: ${esc(t.due)}</span><span>${I("award")}العلامة: <span class="en">${t.grade}</span></span>${t.file?`<a class="lnk" href="${esc(t.file)}" target="_blank" rel="noopener">${I("doc","sm")}الملف المرفق</a>`:""}</div></div>
+  $("#tasks").innerHTML=s.tasks.map((t,i)=>`<div class="task"><div><h4>${esc(t.t)}</h4><p class="muted" style="font-size:13.5px;margin-top:2px">${esc(t.d)}</p><div class="meta"><span class="pill">${I((TKIND[t.how]||TKIND.file)[0])}${(TKIND[t.how]||TKIND.file)[1]}${t.how==="quiz"&&t.qs?` · <span class="en">${t.qs.length}</span> سؤال`:""}</span><span>${I("calendar")}${t.how==="quiz"?"متاح لحد":"التسليم"}: ${esc(t.due)}</span><span>${I("award")}العلامة: <span class="en">${t.grade}</span></span>${t.lt?`<span>${I("book")}بعد درس: ${esc(t.lt)}</span>`:""}${t.file?`<a class="lnk" href="${esc(t.file)}" target="_blank" rel="noopener">${I("doc","sm")}الملف المرفق</a>`:""}</div></div>
   <div class="rowacts"><button class="ia" data-ed-task="${i}" aria-label="تعديل">${I("edit")}</button><button class="ia del" data-del-task="${i}" aria-label="حذف">${I("trash")}</button></div>
   ${LIVE?`<div class="sub">${t.mt?`<span class="pill nv">ضمن: ${esc(t.mt)}</span>`:'<span class="pill nv">قسم مهام الدورة</span>'} سلّم <b class="en" style="color:var(--head)">${t.sub}/${t.of}</b><div class="bar"><i data-w="${t.of?Math.min(100,t.sub/t.of*100):0}"></i></div>${t.sub?`<button class="lnk" data-subs="${i}">التسليمات والتصحيح${(t.subs||[]).some(x=>!x.ok)?` <span class="pill wr">${t.subs.filter(x=>!x.ok).length} بدون علامة</span>`:""}</button>`:`<small class="muted">${t.how?esc(t.how)+" · ":""}${t.late?"التسليم المتأخر مسموح":"بدون تسليم متأخر"}</small>`}</div>`:`<div class="sub">سلّم <b class="en" style="color:var(--head)">${t.sub}/${t.of}</b><div class="bar"><i data-w="${t.of?t.sub/t.of*100:0}"></i></div><button class="lnk" data-toast="فتح تسليمات الطلاب للتصحيح (نموذج للعرض).">عرض التسليمات</button></div>`}</div>`).join("")||`<div class="empty">ما في مهام لسا.</div>`;anim()}
 /* تسليمات الطلاب على مهمة: قراءة التسليم وتحميل الملف ووضع العلامة والملاحظة */
 function subsModal(t){if(!t)return;
-  const body=(t.subs||[]).map(x=>`<div class="sbm full"><div class="sbh"><b>${esc(x.n)}</b><small class="muted">${esc(x.w)}</small>${x.ok?'<span class="pill ok">مصحّحة</span>':'<span class="pill wr">بدون علامة</span>'}</div>${x.b?`<p class="sbt">${esc(x.b)}</p>`:""}${x.f?`<a class="lnk" href="${esc(x.f)}">${I("download","sm")}${esc(x.fn||"الملف المرفوع")}</a>`:""}
-    <div class="sbg"><label class="f">العلامة من <span class="en">${t.grade}</span><input name="g_${x.id}" type="number" inputmode="numeric" min="0" max="${t.grade}" value="${x.g??""}"></label><label class="f">ملاحظة للطالب<input name="fb_${x.id}" value="${esc(x.fb)}"></label></div></div>`).join("")||'<p class="full muted">ما في تسليمات لسا.</p>';
+  const body=(t.subs||[]).map(x=>`<div class="sbm full"><div class="sbh"><b>${esc(x.n)}</b><small class="muted">${esc(x.w)}</small>${x.ok?'<span class="pill ok">مصحّحة</span>':'<span class="pill wr">بدون علامة</span>'}</div>${x.b?`<p class="sbt">${esc(x.b)}</p>`:""}${x.ln?`<a class="lnk en" href="${esc(x.ln)}" target="_blank" rel="noopener">${I("globe","sm")}${esc(x.ln.length>60?x.ln.slice(0,60)+"…":x.ln)}</a>`:""}${x.f?`<a class="lnk" href="${esc(x.f)}">${I("download","sm")}${esc(x.fn||"الملف المرفوع")}</a>`:""}
+    ${x.qa&&x.qa.length?`<div class="qa"><p class="muted" style="font-size:13px">التصحيح التلقائي: <b class="en" style="color:var(--head)">${x.auto??0}</b> من <span class="en">${t.grade}</span>${x.qa.some(q=>q.ok===null)?" · في إجابات قصيرة بدها تصحيحك":""}</p><ol>${x.qa.map(q=>`<li class="${q.ok===true?"ok":q.ok===false?"no":"wait"}"><b>${esc(q.text)}</b> <small class="en">(${q.points})</small><span>إجابته: ${esc(q.given||"بدون إجابة")}</span>${q.ok!==true&&q.right?`<span class="muted">${q.ok===null?"الإجابة النموذجية":"الصح"}: ${esc(q.right)}</span>`:""}</li>`).join("")}</ol></div>`:""}
+    <div class="sbg"><label class="f">العلامة من <span class="en">${t.grade}</span><input name="g_${x.id}" type="number" inputmode="numeric" min="0" max="${t.grade}" value="${x.g??(x.qa&&x.qa.length?x.auto??"":"")}"></label><label class="f">ملاحظة للطالب<input name="fb_${x.id}" value="${esc(x.fb)}"></label></div></div>`).join("")||'<p class="full muted">ما في تسليمات لسا.</p>';
   openModal(`تسليمات: ${t.t}`,body,async d=>{
     let n=0;for(const x of t.subs||[]){const g=d["g_"+x.id],fb=d["fb_"+x.id]||"";if(g===""||g==null)continue;if(String(x.g)===String(g)&&x.fb===fb)continue;
       if(!(await api("POST",`/submissions/${x.id}/grade`,{grade:+g,feedback:fb})))return false;n++}
@@ -272,7 +328,7 @@ function subsModal(t){if(!t)return;
 function drawFiles(){const s=cstate(cur.id);$("#nFile").textContent=s.files.length;
   $("#files").innerHTML=s.files.map((f,i)=>`<div class="fi"><span class="ext ${esc(f[1])}">${esc(String(f[1]).toUpperCase())}</span><div class="bd"><p title="${esc(f[0])}">${esc(f[0])}</p><small class="en">${f[2]}</small></div>${f[4]?`<a class="ia" href="${esc(f[4])}" target="_blank" rel="noopener" aria-label="تحميل">${I("download")}</a>`:`<button class="ia" data-toast="تحميل الملف (نموذج للعرض)." aria-label="تحميل">${I("download")}</button>`}<button class="ia del" data-del-file="${i}" aria-label="حذف">${I("trash")}</button></div>`).join("")||'<p class="muted" style="font-size:14px">ما في ملفات لسا.</p>'}
 const addFiles=async list=>{const s=cstate(cur.id);
-  if(LIVE){const f=new FormData();[...list].forEach(x=>f.append("files[]",x));toast("جاري رفع الملفات…");if(await api("POST",`/courses/${cur.id}/files`,f)){drawFiles();toast(`انرفع ${list.length} ملف.`)}return}
+  if(LIVE){const f=new FormData();[...list].forEach(x=>f.append("files[]",x));if(await api("POST",`/courses/${cur.id}/files`,f)){drawFiles();toast(`انرفع ${list.length} ملف.`)}return}
   [...list].forEach(f=>{const ext=(f.name.split(".").pop()||"file").toLowerCase().slice(0,4),kb=f.size/1024;s.files.unshift([f.name.replace(/\.[^.]+$/,""),ext,kb>1024?(kb/1024).toFixed(1)+" MB":Math.max(1,Math.round(kb))+" KB"])});drawFiles();toast(`انرفع ${list.length} ملف (بالمعاينة فقط).`)};
 $("#fileIn").addEventListener("change",e=>{if(e.target.files.length)addFiles([...e.target.files]);e.target.value=""});
 const drop=$("#drop");["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("ov")}));["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("ov")}));drop.addEventListener("drop",e=>{if(e.dataTransfer.files.length)addFiles([...e.dataTransfer.files])});
@@ -288,15 +344,21 @@ $("#v-course").addEventListener("click",e=>{
   else if(D.delMod){const m=s.curr[+D.delMod];confirmDel(m.t+" وكل دروسها",async()=>{if(LIVE){const j=await api("DELETE",`/modules/${m.id}`);if(j)drawCurr();return j}s.curr.splice(+D.delMod,1);drawCurr()})}
   else if(D.edTask)taskModal(+D.edTask);
   else if(D.addTaskM)taskModal(null,+D.addTaskM);
+  else if(D.addTaskL){const[a,b]=D.addTaskL.split("|");taskModal(null,+a,+b)}
   else if(D.edTaskId)taskModal(s.tasks.findIndex(x=>x.id==D.edTaskId));
   else if(D.subs)subsModal(s.tasks[+D.subs]);
   else if(D.delTask||D.delTaskId){const tk=D.delTaskId?s.tasks.find(x=>x.id==D.delTaskId):s.tasks[+D.delTask];confirmDel(tk.t+(tk.sub?" وتسليمات الطلاب عليها":""),async()=>{if(LIVE){const j=await api("DELETE",`/tasks/${tk.id}`);if(j){drawTasks();drawCurr()}return j}s.tasks.splice(+D.delTask,1);drawTasks()})}
   else if(D.delFile){const f=s.files[+D.delFile];confirmDel(f[0],async()=>{if(LIVE){const j=await api("DELETE",`/files/${f[3]}`);if(j)drawFiles();return j}s.files.splice(+D.delFile,1);drawFiles()})}
 });
 document.addEventListener("change",async e=>{const i=e.target.closest("input[data-img]");if(!i||!i.files[0])return;
-  if(i.dataset.img==="ceImg"&&LIVE){const f=new FormData();f.append("file",i.files[0]);i.value="";if(await api("POST",`/courses/${cur.id}/image`,f)){openCourse(cur.id);toast("تغيّرت صورة الدورة.")}return}
-  if(i.dataset.field){const[a,k]=i.dataset.field.split("|");let v;if(LIVE){const f=new FormData();f.append("file",i.files[0]);i.value="";const j=await api("POST","/content/image",f);if(!j)return;v=j.path}else v=URL.createObjectURL(i.files[0]);SEC[+a].f.find(x=>x[0]===k)[3]=v;markDirty();drawContent();return}
-  $("#"+i.dataset.img).src=URL.createObjectURL(i.files[0]);toast("تغيّرت الصورة (بالمعاينة فقط).")});
+  if(i.dataset.img==="ceImg"){if(!LIVE){i._up?.set(URL.createObjectURL(i.files[0]),i.files[0].name);toast("تغيّرت الصورة (بالمعاينة فقط).");return}const f=new FormData();f.append("file",i.files[0]);if(await api("POST",`/courses/${cur.id}/image`,f)){openCourse(cur.id);toast("تغيّرت صورة الدورة.")}else i._up?.reset();return}
+  if(i.dataset.field){const[a,k]=i.dataset.field.split("|");let v;if(LIVE){const f=new FormData();f.append("file",i.files[0]);const j=await api("POST","/content/image",f);if(!j){i._up?.reset();return}v=j.path}else v=URL.createObjectURL(i.files[0]);SEC[+a].f.find(x=>x[0]===k)[3]=v;markDirty();drawContent();toast("انرفعت الصورة، وبتظهر بالموقع بعد النشر.");return}
+  const im=$("#"+i.dataset.img);if(im)im.src=URL.createObjectURL(i.files[0]);toast("تغيّرت الصورة (بالمعاينة فقط).")});
+/* حذف صورة بترفع فورًا: صورة الدورة بترجع للافتراضية، وصورة محتوى الموقع بترجع للصورة الأصلية */
+document.addEventListener("up-remove",async e=>{const i=e.target;
+  if(i.dataset.img==="ceImg"){if(!LIVE){i._up?.set(imgSrc("04"),"صورة افتراضية");return}if(await api("DELETE",`/courses/${cur.id}/image`)){openCourse(cur.id);toast("انحذفت الصورة ورجعت الصورة الافتراضية.")}return}
+  if(i.dataset.field){const[a,k]=i.dataset.field.split("|");SEC[+a].f.find(x=>x[0]===k)[3]="";
+    if(LIVE){clearTimeout(saveT);if(!(await api("PUT","/content",{sections:SEC},true)))return}markDirty();drawContent();toast("انحذفت الصورة ورجعت الصورة الأصلية (بعد النشر).")}});
 
 /* ---------- categories & trainers ---------- */
 const COLORS=["#d64545","#038d99","#6a4ce2","#1d8a52","#c77a0a","#0a628e","#e0782e","#013348"],ICONS=[["heart","قلب"],["steth","سماعة"],["flask","مختبر"],["shield","درع"],["star","نجمة"],["users","أشخاص"],["book","كتاب"],["grid","مربعات"]];
@@ -421,7 +483,7 @@ const cntNote=s=>s.l?`<span class="en">${s.l.filter(x=>x.on).length}</span> ${es
 function drawSecList(){$("#secList").innerHTML=SEC.map((s,i)=>`<div class="si ${s.on?"":"off"}" data-i="${i}" aria-current="${edMode==="one"&&i===selS}">${s.fx?'<span class="grip" aria-hidden="true" style="opacity:.25;cursor:default">'+GRIP+'</span>':`<button class="grip" aria-label="اسحب لترتيب ${esc(s.t)}">${GRIP}</button>`}<span class="nm">${esc(s.t)} <span class="en" style="font-weight:500;font-size:12px;color:var(--muted)">(${esc(s.en)})</span><small>${cntNote(s)}</small></span>${s.fx?'<span class="pill gy">دائمًا ظاهر</span>':`<input class="sw" type="checkbox" data-sec-on="${i}" aria-label="إظهار ${esc(s.t)}"${s.on?" checked":""}>`}</div>`).join("");
   sortable($("#secList"),".si",idx=>{const c=SEC[selS];reorder(SEC,idx);selS=SEC.indexOf(c);markDirty();drawContent()})}
 function fieldHtml(s,si,[k,l,t,v]){const id=`f-${s.id}-${k}`,full=t==="textarea"?" full":"";
-  if(t==="image")return `<div class="f${full}"><span>${l}</span><div class="fld-img"><img id="${id}" src="${imgSrc(v)}" alt="" class="ph"><span class="muted" style="font-size:12.5px">صورة</span><label class="btn b-o b-s" style="cursor:pointer">${I("upload")}تغيير<input type="file" accept="image/*" hidden data-img="${id}" data-field="${si}|${k}"></label></div></div>`;
+  if(t==="image")return `<label class="f full">${l}<input type="file" accept="image/*" data-up data-up-instant data-up-kind="image" data-up-max="5" data-up-hint="JPG أو PNG أو WebP، حتى 5 ميغا" data-up-current="${esc(imgSrc(v,false))}" data-up-name="${String(v).startsWith("uploads/")?"صورة مرفوعة":"الصورة الأصلية"}" data-img="${id}" data-field="${si}|${k}"></label>`;
   if(t==="select")return `<label class="f">${l}<select data-k="${si}|${k}">${COURSES.map(c=>`<option value="${c.id}"${c.id===v?" selected":""}>${esc(c.t)}</option>`).join("")}</select></label>`;
   if(t==="textarea")return `<label class="f full">${l}<textarea data-k="${si}|${k}">${esc(v)}</textarea></label>`;
   return `<label class="f">${l}<input data-k="${si}|${k}" value="${esc(v)}"${t==="link"?' dir="ltr" class="en"':""}${t==="number"?' type="number" inputmode="numeric"':""}></label>`}
@@ -442,7 +504,7 @@ $("#v-content").addEventListener("change",e=>{const t=e.target;
 $("#v-content").addEventListener("input",e=>{const t=e.target;if(t.dataset.k){const[a,k]=t.dataset.k.split("|");SEC[+a].f.find(f=>f[0]===k)[3]=t.value;markDirty()}});
 $("#v-content").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const D=b.dataset;
   const has=(s,k)=>s.l.some(x=>k in x)||(k==="s"&&["faq","journey","about"].includes(s.id))||(k==="tag"&&["nav","footer"].includes(s.id));
-  const itemForm=(s,it={})=>fld(s.img?"وصف الصورة":"العنوان","t","text",it.t||"",{full:1,req:1})+(s.img?fld(it.img?"تغيير الصورة":"الصورة","file","file","",{full:1,accept:"image/*"}):"")+(has(s,"s")?fld("الوصف","s","textarea",it.s||"",{full:1}):"")+(has(s,"tag")?fld("الرابط","tag","text",it.tag||"",{full:1,ltr:1}):"");
+  const itemForm=(s,it={})=>fld(s.img?"وصف الصورة":"العنوان","t","text",it.t||"",{full:1,req:1})+(s.img?fld("الصورة","file","file","",{full:1,accept:"image/*",cur:it.img?imgSrc(it.img,false):"",cn:it.img?"الصورة الحالية":"",nodel:1,max:5,hint:"JPG أو PNG أو WebP، حتى 5 ميغا"}):"")+(has(s,"s")?fld("الوصف","s","textarea",it.s||"",{full:1}):"")+(has(s,"tag")?fld("الرابط","tag","text",it.tag||"",{full:1,ltr:1}):"");
   const upload=async form=>{const file=form.elements.file?.files?.[0];if(!file)return null;if(!LIVE)return URL.createObjectURL(file);const f=new FormData();f.append("file",file);const j=await api("POST","/content/image",f);return j?j.path:false};
   if(D.itAdd){const s=SEC[+D.itAdd];openModal(s.la,itemForm(s),async(d,form)=>{const img=s.img?await upload(form):null;if(img===false)return false;if(s.img&&!img){toast("اختار صورة.");return false}
     s.l.push({t:d.t,...(d.s!=null?{s:d.s}:{}),...(d.tag!=null?{tag:d.tag}:{}),...(img?{img}:{}),...(s.id==="about"?{ic:"check-c"}:{}),on:1});markDirty();drawContent()},"إضافة")}

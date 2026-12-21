@@ -9,6 +9,7 @@ use App\Models\Enrollment;
 use App\Models\LessonProgress;
 use App\Models\TaskSubmission;
 use App\Support\Learning;
+use App\Support\Quiz;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -76,24 +77,84 @@ class LearnController extends Controller
         return response()->json(['ok' => true, 'progress' => $percent, 'done' => array_values(array_intersect(Learning::doneKeys($e), Learning::keys($e->course)))]);
     }
 
-    /** تسليم مهمة: نص و/أو ملف. بيقدر يعدّل تسليمه لحد ما تنحط العلامة */
+    /** بدء اختبار: بنسجّل وقت البداية عشان المؤقت، والأسئلة بتظهر بعدها */
+    public function start(Request $request, string $slug, CourseTask $task): JsonResponse
+    {
+        $e = $this->enrollment($request, $slug);
+        abort_unless($task->course_id === $e->course_id && $task->isQuiz(), 404);
+        abort_unless($e->status === 'active', 422, 'الدورة مكتملة، ما بتقدر تبدأ اختبارات جديدة');
+        $sub = TaskSubmission::firstOrNew(['enrollment_id' => $e->id, 'course_task_id' => $task->id]);
+        abort_if($sub->submitted_at !== null, 422, 'سلّمت هالاختبار من قبل');
+        if (! $task->allow_late && $task->due_date && $task->due_date->endOfDay()->isPast()) {
+            abort(422, 'انتهى موعد هالاختبار');
+        }
+        if (! $sub->started_at) {
+            $sub->started_at = now();
+            $sub->save();
+        }
+
+        return response()->json(['ok' => true]);
+    }
+
+    /**
+     * تسليم مهمة حسب نوعها: ملف، فيديو (ملف أو رابط)، إجابة مكتوبة، رابط، أو إجابات اختبار.
+     * المهام العادية بيقدر يعدّلها لحد ما تنحط العلامة، والاختبار بينسلّم مرة وحدة وبيتصحح تلقائيًا.
+     */
     public function submit(Request $request, string $slug, CourseTask $task): JsonResponse
     {
         $e = $this->enrollment($request, $slug);
         abort_unless($task->course_id === $e->course_id, 404);
         abort_unless($e->status === 'active', 422, 'الدورة مكتملة، ما بتقدر تسلّم مهام جديدة');
 
-        $data = $request->validate(['body' => 'nullable|string|max:10000', 'file' => 'nullable|file|max:51200'], ['file.max' => 'حجم الملف أكبر من 50 ميغا']);
         $sub = TaskSubmission::firstOrNew(['enrollment_id' => $e->id, 'course_task_id' => $task->id]);
         abort_if($sub->isGraded(), 422, 'المهمة انصححت، ما بتقدر تعدّل التسليم');
-        if (! $task->allow_late && $task->due_date && $task->due_date->endOfDay()->isPast() && ! $sub->exists) {
+        if (! $task->allow_late && $task->due_date && $task->due_date->endOfDay()->isPast() && ! $sub->submitted_at && ! ($task->isQuiz() && $sub->started_at)) {
             abort(422, 'انتهى موعد تسليم هالمهمة');
         }
 
+        if ($task->isQuiz()) {
+            abort_if($sub->submitted_at !== null, 422, 'سلّمت هالاختبار من قبل');
+            abort_unless($sub->started_at, 422, 'ابدأ الاختبار أول');
+            $answers = collect((array) $request->input('a', []))->only($task->questions->pluck('id')->map(fn ($id) => (string) $id)->all())
+                ->map(fn ($v) => is_array($v) ? array_values(array_map('strval', $v)) : mb_substr((string) $v, 0, 3000))->all();
+            [$score, $manual] = Quiz::grade($task, $answers);
+            $sub->forceFill(['answers' => $answers, 'auto_score' => $score, 'submitted_at' => now()]);
+            if (! $manual) {
+                $sub->forceFill(['grade' => min($score, $task->max_grade), 'graded_at' => now()]); // كله تلقائي: العلامة بتطلع فورًا
+            }
+            $sub->save();
+            $e->forceFill(['last_step' => 't'.$task->id])->save();
+
+            return response()->json(['ok' => true, 'progress' => Learning::sync($e), 'score' => $score, 'max' => $task->max_grade, 'manual' => $manual]);
+        }
+
+        $kind = $task->kind();
+        $rules = ['body' => 'nullable|string|max:10000', 'link' => 'nullable|url|max:500',
+            'file' => ['nullable', 'file', $kind === 'video' ? 'max:204800' : 'max:51200']];
+        if ($kind === 'video') {
+            // فيديو حسب نوعه الفعلي أو امتداده (بعض فيديوهات الجوال بتطلع بنوع عام)
+            $rules['file'][] = function ($attr, $f, $fail) {
+                $ext = strtolower($f->getClientOriginalExtension());
+                if (! str_starts_with((string) $f->getMimeType(), 'video/') && ! in_array($ext, ['mp4', 'mov', 'm4v', 'webm', 'mkv', '3gp', 'avi', 'ogv'], true)) {
+                    $fail('ارفع ملف فيديو (MP4 أو MOV أو غيره)');
+                }
+            };
+        }
+        $data = $request->validate($rules, ['file.max' => $kind === 'video' ? 'حجم الفيديو أكبر من 200 ميغا' : 'حجم الملف أكبر من 50 ميغا',
+            'link.url' => 'اكتب رابط صحيح يبدأ بـ https://']);
+
         $body = trim((string) ($data['body'] ?? ''));
+        $link = trim((string) ($data['link'] ?? ''));
         $file = $request->file('file');
-        if ($body === '' && ! $file && ! $sub->file) {
-            return response()->json(['message' => 'اكتب إجابتك أو ارفع ملف', 'errors' => ['body' => ['اكتب إجابتك أو ارفع ملف']]], 422);
+        $hasFile = $file || $sub->file;
+        $need = match ($kind) {
+            'text' => $body === '' ? ['body', 'اكتب إجابتك'] : null,
+            'link' => $link === '' ? ['link', 'حط الرابط'] : null,
+            'video' => ! $hasFile && $link === '' ? ['file', 'ارفع الفيديو أو حط رابطه'] : null,
+            default => ! $hasFile ? ['file', 'ارفع الملف'] : null,
+        };
+        if ($need) {
+            return response()->json(['message' => $need[1], 'errors' => [$need[0] => [$need[1]]]], 422);
         }
 
         if ($file) {
@@ -104,6 +165,7 @@ class LearnController extends Controller
             $sub->file_name = $file->getClientOriginalName();
         }
         $sub->body = $body ?: null;
+        $sub->link = $link ?: null;
         $sub->submitted_at = now();
         $sub->save();
 

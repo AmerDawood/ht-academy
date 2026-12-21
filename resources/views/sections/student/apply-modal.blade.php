@@ -12,7 +12,7 @@
       <form id="applyForm">
         <input type="hidden" name="course">
         <div class="ap-pay"><b><x-icon name="pay" />ادفع الرسوم وارفع الإشعار</b><p>{{ \App\Support\SiteContent::academy()['payment'] }}</p></div>
-        <label class="ap-drop" id="apDrop" for="apRcpt"><input type="file" id="apRcpt" name="receipt" accept="image/*,application/pdf"><x-icon name="upload" /><span><b>ارفع صورة إشعار الدفع</b><small>صورة أو PDF، حتى 10 ميغا. الطلب ما بينقبل بدونه.</small></span></label>
+        <input type="file" id="apRcpt" name="receipt" accept="image/*,application/pdf" data-up data-up-max="10" data-up-hint="صورة إشعار الدفع أو PDF، حتى 10 ميغا. الطلب ما بينقبل بدونه.">
         <span class="er" data-e="receipt"></span>
         <label class="f">ملاحظة للإدارة (اختياري)<textarea name="note" rows="2" placeholder="مثلًا: مؤهلك، أو الوقت اللي بيناسبك"></textarea></label>
         <div class="ap-acts"><button class="btn b-p" type="submit" id="apBtn"><x-icon name="send" />قدّم طلبي</button><a class="lnk" id="apUrl" href="#" target="_blank">تفاصيل الدورة</a></div>

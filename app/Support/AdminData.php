@@ -49,7 +49,7 @@ class AdminData
 
     public static function boot(?Admin $me = null): array
     {
-        $courses = Course::with(['category', 'trainer', 'modules.lessons', 'modules.tasks', 'tasks.submissions.enrollment', 'files'])
+        $courses = Course::with(['category', 'trainer', 'modules.lessons', 'modules.tasks', 'tasks.submissions.enrollment', 'tasks.questions', 'tasks.lesson', 'files'])
             ->withCount(['enrollments as stu' => fn ($q) => $q->whereIn('status', ['active', 'graduated', 'suspended'])])
             ->withSum(['payments as rev' => fn ($q) => $q->where('status', 'paid')], 'amount')
             ->orderBy('sort')->orderBy('id')->get();
@@ -100,16 +100,20 @@ class AdminData
             'curriculum' => $courses->mapWithKeys(fn (Course $c) => [$c->slug => [
                 // خطوات كل وحدة: الدروس والمهام مع بعض بالترتيب. آخر خانة: l درس، t مهمة
                 'curr' => $c->modules->map(fn ($m) => ['id' => $m->id, 't' => $m->title, 'les' => $m->lessons->map(fn ($l) => ['sort' => $l->sort, 'k' => 0, 'row' => [$l->title, $l->type, (string) $l->duration, $l->is_free ? 1 : 0, $l->id, (string) $l->video_url, (string) $l->description, $l->attachment ? Storage::disk('public')->url($l->attachment) : '', 'l', $l->starts_at?->format('Y-m-d\TH:i') ?? '', (string) $l->location, $l->attachment ? basename($l->attachment) : '']])
-                    ->concat($m->tasks->map(fn ($t) => ['sort' => $t->sort, 'k' => 1, 'row' => [$t->title, 'task', $t->due_date ? 'التسليم '.self::date($t->due_date) : '', 0, $t->id, '', (string) $t->instructions, $t->attachment ? Storage::disk('public')->url($t->attachment) : '', 't']]))
+                    ->concat($m->tasks->map(fn ($t) => ['sort' => $t->sort, 'k' => 1, 'row' => [$t->title, 'task', $t->due_date ? 'التسليم '.self::date($t->due_date) : '', 0, $t->id, '', (string) $t->instructions, $t->attachment ? Storage::disk('public')->url($t->attachment) : '', 't', $t->kindLabel(), $t->lesson_id ? 1 : 0]]))
                     ->sortBy([['sort', 'asc'], ['k', 'asc']])->pluck('row')->values()->all()])->all(),
                 'tasks' => $c->tasks->map(fn ($t) => [
                     'id' => $t->id, 't' => $t->title, 'd' => (string) $t->instructions, 'due' => $t->due_date ? self::date($t->due_date) : 'بدون موعد', 'dueRaw' => $t->due_date?->format('Y-m-d') ?? '',
-                    'grade' => $t->max_grade, 'how' => $t->submission_type, 'late' => $t->allow_late, 'sub' => $t->submissions->whereNotNull('submitted_at')->count(), 'of' => (int) $c->stu,
+                    'grade' => $t->max_grade, 'how' => $t->kind(), 'howT' => $t->kindLabel(), 'late' => $t->allow_late,
+                    'pos' => $t->lesson_id ? 'l'.$t->lesson_id : ($t->course_module_id ? 'm'.$t->course_module_id : ''), 'lt' => (string) $t->lesson?->title,
+                    'tl' => $t->time_limit, 'sa' => $t->show_answers,
+                    'qs' => $t->questions->map(fn ($q) => ['id' => $q->id, 'type' => $q->type, 'text' => $q->text, 'options' => $q->options ?? [], 'correct' => $q->correct ?? [], 'points' => $q->points])->all(), 'sub' => $t->submissions->whereNotNull('submitted_at')->count(), 'of' => (int) $c->stu,
                     'file' => $t->attachment ? Storage::disk('public')->url($t->attachment) : '',
                     'm' => (int) $t->course_module_id, 'mt' => (string) $c->modules->firstWhere('id', $t->course_module_id)?->title,
                     'subs' => $t->submissions->whereNotNull('submitted_at')->sortByDesc('submitted_at')->values()->map(fn ($sb) => [
                         'id' => $sb->id, 'n' => $sb->enrollment?->name ?? '—', 'w' => self::ago($sb->submitted_at), 'b' => (string) $sb->body,
-                        'f' => $sb->file ? route('admin.submission', $sb) : '', 'fn' => (string) $sb->file_name,
+                        'f' => $sb->file ? route('admin.submission', $sb) : '', 'fn' => (string) $sb->file_name, 'ln' => (string) $sb->link,
+                        'auto' => $sb->auto_score, 'qa' => $t->isQuiz() ? Quiz::review($t, $sb) : [],
                         'g' => $sb->grade, 'fb' => (string) $sb->feedback, 'ok' => $sb->graded_at ? 1 : 0,
                     ])->all(),
                 ])->all(),

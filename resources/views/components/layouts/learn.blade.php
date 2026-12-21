@@ -17,6 +17,5 @@
 <body class="learn">
 <x-icon-sprite />
 {{ $slot }}
-<div class="toast" id="toast" role="status"><x-icon name="check-c" /><span></span></div>
 </body>
 </html>

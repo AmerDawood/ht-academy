@@ -52,6 +52,7 @@ Route::middleware('auth')->prefix('dashboard')->group(function () {
     Route::get('/courses/{slug}', [LearnController::class, 'show'])->name('learn');
     Route::post('/courses/{slug}/steps/{key}', [LearnController::class, 'step'])->where('key', '[lt]\\d+')->name('learn.step');
     Route::post('/courses/{slug}/tasks/{task}', [LearnController::class, 'submit'])->middleware('throttle:20,1')->name('learn.submit');
+    Route::post('/courses/{slug}/tasks/{task}/start', [LearnController::class, 'start'])->middleware('throttle:20,1')->name('learn.start');
 });
 
 // دخول الإدارة (حسابات منفصلة: guard admin)
@@ -72,6 +73,7 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
         Route::put('/courses/{slug}', [A::class, 'courseUpdate']);
         Route::delete('/courses/{slug}', [A::class, 'courseDestroy']);
         Route::post('/courses/{slug}/image', [A::class, 'courseImage']);
+        Route::delete('/courses/{slug}/image', [A::class, 'courseImageReset']);
         Route::post('/courses/{slug}/duplicate', [A::class, 'courseDuplicate']);
         Route::post('/courses/{slug}/modules', [A::class, 'moduleStore']);
         Route::post('/courses/{slug}/modules/order', [A::class, 'moduleOrder']);

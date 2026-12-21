@@ -30,7 +30,6 @@
 
     {{ $slot }}
 </div>
-<div class="toast" id="toast" role="status"><x-icon name="check-c" /><span></span></div>
 {{ $after ?? '' }}
 @if (auth()->user()?->must_set_password)
     @include('sections.student.set-password')

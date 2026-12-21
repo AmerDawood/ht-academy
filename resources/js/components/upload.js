@@ -1,0 +1,110 @@
+/*
+ * حقل رفع ملف واضح بكل المنصة: منطقة سحب وإفلات، ومعاينة للي انختار (صورة، فيديو، أو ملف باسمه وحجمه)
+ * مع زر استبدال وزر حذف. بيشتغل لحاله على أي <input type="file" data-up> (حتى اللي بينضاف بعدين للصفحة).
+ *
+ *   data-up-hint     سطر مساعدة تحت العنوان (الأنواع والحجم)
+ *   data-up-max      أكبر حجم بالميغا
+ *   data-up-current  رابط الملف الحالي (للمعاينة) و data-up-name اسمه
+ *   data-up-rm       اسم حقل مخفي بينبعت فيه 1 لما ينحذف الملف الحالي
+ *   data-up-instant  الرفع بيصير فورًا (الصفحة بتسمع change)، والحذف بيبعث حدث up-remove
+ *   data-up-nodel    بدون زر حذف للملف الحالي
+ * input._up.set(url, name) بيغيّر الملف الحالي، و input._up.reset() بيرجّع الحقل لحالته الأولى.
+ */
+import { confirmBox, alertError } from './alert.js';
+
+const svg = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+const IMG = /\.(png|jpe?g|gif|webp|avif|svg)(\?|$)/i, VID = /\.(mp4|webm|mov|m4v|ogg)(\?|$)/i;
+const size = b => b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+const extOf = n => (String(n).split("?")[0].split(".").pop() || "file").slice(0, 4).toUpperCase();
+
+function kindOf(input, name, type = "") {
+  if (input.dataset.upKind) return input.dataset.upKind;
+  if (type.startsWith("image/") || IMG.test(name)) return "image";
+  if (type.startsWith("video/") || VID.test(name)) return "video";
+  return "file";
+}
+
+function enhance(input) {
+  if (input._up) return;
+  const host = input.closest("label");
+  const box = document.createElement(host ? "div" : "label");
+  const accept = input.accept || "";
+  const only = t => accept && accept.split(",").every(a => a.trim().startsWith(t));
+  const what = only("image") ? "الصورة" : only("video") ? "الفيديو" : "الملف";
+  const zoneIc = only("image") ? "image" : only("video") ? "play" : "upload";
+  box.className = "up" + ("upBig" in input.dataset ? " big" : "");
+  box.innerHTML = `<div class="up-zone"><span class="up-ic">${svg(zoneIc)}</span><span class="up-tx"><b>اسحب ${what} هون أو <u>اختار من جهازك</u></b>${input.dataset.upHint ? `<small>${esc(input.dataset.upHint)}</small>` : ""}</span></div>
+    <div class="up-card" hidden><div class="up-pv"></div><div class="up-meta"><b class="up-n"></b><small class="up-s"></small></div>
+    <div class="up-acts"><button type="button" class="up-btn" data-up-re>${svg("upload")}<span>استبدال</span></button><button type="button" class="up-btn del" data-up-del>${svg("trash")}<span>حذف</span></button></div></div>`;
+  input.after(box); box.prepend(input);
+  if (host) host.classList.add("up-host");
+
+  const card = box.querySelector(".up-card"), zone = box.querySelector(".up-zone"), pv = box.querySelector(".up-pv");
+  let current = input.dataset.upCurrent ? { url: input.dataset.upCurrent, name: input.dataset.upName || "الملف الحالي" } : (input.dataset.upName ? { url: "", name: input.dataset.upName } : null);
+  let removed = false, blob = null;
+
+  const rmField = on => {
+    const n = input.dataset.upRm; if (!n) return;
+    let h = box.querySelector(`input[type=hidden][name="${n}"]`);
+    if (on && !h) { h = document.createElement("input"); h.type = "hidden"; h.name = n; h.value = "1"; box.append(h); }
+    if (!on && h) h.remove();
+  };
+  const show = (name, url, meta, kind, isNew) => {
+    zone.hidden = true; card.hidden = false; box.classList.add("has"); box.classList.toggle("is-new", !!isNew);
+    box.querySelector(".up-n").textContent = name;
+    box.querySelector(".up-s").textContent = meta;
+    pv.className = "up-pv k-" + kind;
+    pv.innerHTML = kind === "image" && url ? `<img src="${esc(url)}" alt="">`
+      : kind === "video" && url ? `<video src="${esc(url)}" muted playsinline preload="metadata" controls></video>`
+      : `<span class="up-ext">${esc(extOf(name))}</span>`;
+    box.querySelector("[data-up-del]").hidden = !isNew && "upNodel" in input.dataset;
+  };
+  const render = () => {
+    if (blob) { URL.revokeObjectURL(blob); blob = null; }
+    const f = input.files[0];
+    if (f) { const k = kindOf(input, f.name, f.type); if (k !== "file") blob = URL.createObjectURL(f); show(f.name, blob, size(f.size) + " · جاهز للرفع", k, true); return; }
+    if (current && !removed) { show(current.name, current.url, current.url ? "الملف الحالي" : "مرفوع من قبل", kindOf(input, current.url || current.name), false); return; }
+    zone.hidden = false; card.hidden = true; box.classList.remove("has", "is-new");
+  };
+  const take = files => {
+    const f = files?.[0]; if (!f) return;
+    const max = +input.dataset.upMax;
+    if (max && f.size > max * 1048576) { alertError(`حجم ${what} أكبر من ${max} ميغا.`, "الملف كبير"); return; }
+    const acc = input.accept || "";
+    if (acc && !acc.split(",").some(a => { a = a.trim(); return a.endsWith("/*") ? f.type.startsWith(a.slice(0, -1)) : a.startsWith(".") ? f.name.toLowerCase().endsWith(a) : f.type === a; })) { alertError(`نوع الملف مش مناسب، اختار ${what}.`); return; }
+    const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files;
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+
+  input.addEventListener("change", () => { const max = +input.dataset.upMax, f = input.files[0];
+    if (f && max && f.size > max * 1048576) { input.value = ""; alertError(`حجم ${what} أكبر من ${max} ميغا.`, "الملف كبير"); }
+    render(); });
+  ["dragenter", "dragover"].forEach(t => box.addEventListener(t, e => { e.preventDefault(); box.classList.add("ov"); }));
+  ["dragleave", "drop"].forEach(t => box.addEventListener(t, e => { e.preventDefault(); box.classList.remove("ov"); }));
+  box.addEventListener("drop", e => take(e.dataTransfer.files));
+  box.addEventListener("click", async e => {
+    if (e.target.closest("[data-up-re]")) { e.preventDefault(); input.click(); return; }
+    if (!e.target.closest("[data-up-del]")) return;
+    e.preventDefault();
+    if (input.files.length) { input.value = ""; input.dispatchEvent(new Event("change", { bubbles: true })); return; }
+    if (!(await confirmBox({ title: `تحذف ${what}؟`, text: current?.name || "", confirm: "حذف", icon: "warning", danger: true }))) return;
+    if ("upInstant" in input.dataset) { input.dispatchEvent(new CustomEvent("up-remove", { bubbles: true })); return; }
+    removed = true; rmField(true); render(); input.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+
+  input._up = {
+    set(url, name) { current = url || name ? { url: url || "", name: name || "الملف الحالي" } : null; removed = false; rmField(false); input.value = ""; render(); },
+    reset() { removed = false; rmField(false); input.value = ""; render(); },
+    get removed() { return removed; },
+  };
+  render();
+}
+
+export function initUploads(root = document) { root.querySelectorAll("input[type=file][data-up]").forEach(enhance); }
+
+if (typeof window !== "undefined" && !window.__htUp) {
+  window.__htUp = true;
+  const run = () => { initUploads(); new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length)) initUploads(); }).observe(document.body, { childList: true, subtree: true }); };
+  document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", run) : run();
+}

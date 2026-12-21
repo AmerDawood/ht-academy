@@ -97,7 +97,8 @@ class SiteContent
                 continue;
             }
             $values = collect($section['f'] ?? [])->mapWithKeys(fn ($f) => [$f[0] => $f[3] ?? '']);
-            $def['f'] = array_map(fn ($f) => [$f[0], $f[1], $f[2], $values->has($f[0]) ? (string) $values[$f[0]] : $f[3]], $def['f']);
+            // صورة انحذفت من لوحة الإدارة بترجع للصورة الأصلية
+            $def['f'] = array_map(fn ($f) => [$f[0], $f[1], $f[2], $values->has($f[0]) && ($f[2] !== 'image' || (string) $values[$f[0]] !== '') ? (string) $values[$f[0]] : $f[3]], $def['f']);
             $def['on'] = ! empty($def['fx']) ? 1 : (int) ! empty($section['on']);
             if (isset($def['l'])) {
                 $def['l'] = array_values(array_map(fn ($i) => array_merge(['t' => '', 'on' => 1], array_intersect_key((array) $i, array_flip(['t', 's', 'tag', 'img', 'ic', 'k', 'on']))), $section['l'] ?? []));

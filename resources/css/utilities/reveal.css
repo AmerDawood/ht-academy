@@ -1,8 +1,6 @@
 /* reveal */
 .rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
 .rv.in{opacity:1;transform:none}
-.toast{position:fixed;bottom:22px;inset-inline:0;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--pd);color:#fff;padding:12px 20px;border-radius:14px;z-index:100;box-shadow:var(--shadow);opacity:0;transform:translateY(20px);transition:.3s;pointer-events:none;font-size:14.5px}
-.toast.on{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.rv{opacity:1;transform:none}}
 
 .chain{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:auto;padding-top:22px}

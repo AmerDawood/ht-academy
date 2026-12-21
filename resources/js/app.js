@@ -2,6 +2,7 @@
  * نقطة الدخول للـ JavaScript (تُحمّل عبر @vite في الـ layout).
  * كل صفحة إلها ملف في resources/js/pages، وبيشتغل حسب data-page على <body>.
  */
+import "./components/upload.js";
 import initHeader from './components/header.js';
 import initFaq from './components/faq.js';
 import { initPasswordToggles } from './components/forms.js';

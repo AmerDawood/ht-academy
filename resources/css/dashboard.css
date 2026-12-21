@@ -1,4 +1,6 @@
 /* لوحة الطالب: ستايل خاص (منفصل عن ستايل الموقع) */
+@import './components/alert.css';
+@import './components/upload.css';
 :root{color-scheme:light dark;
   --nv:#013348;--nv2:#0a4a63;--st:#0a628e;--sky:#8fb9d1;--mint:#a6e6d7;--teal:#038d99;--br:#03a9b2;--aqua:#19c6c9;
   --bg:light-dark(#eef4f7,#061a22);
@@ -287,9 +289,6 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:
 .big .ring .vl{stroke:var(--br)}
 .big .ring b{color:var(--head);font-size:26px}.big .ring small{color:var(--muted)}
 
-.toast{position:fixed;bottom:22px;inset-inline-start:50%;transform:translate(50%,30px);background:var(--nv);color:#fff;padding:12px 20px;border-radius:14px;font-size:14px;box-shadow:0 20px 40px -20px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:.35s;z-index:90;display:flex;gap:8px;align-items:center}
-.toast.on{opacity:1;transform:translate(50%,0)}
-.toast .ic{color:var(--mint)}
 
 /* responsive */
 @media(max-width:1280px){.s3{grid-column:span 6}.tb .who div{display:none}}

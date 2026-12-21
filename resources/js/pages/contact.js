@@ -19,7 +19,7 @@ export default function init() {
     if (!r.ok) {
       const map = { name: "#cn", phone: "#cp", email: "#cm", body: "#cx" };
       for (const [k, sel] of Object.entries(map)) if (r.errors[k]) setErr($(sel), r.errors[k]);
-      if (r.message) toast(r.message);
+      if (r.message) toast(r.message, "error");
       return;
     }
     f.hidden = true; $("#cdone").classList.add("on"); f.reset();

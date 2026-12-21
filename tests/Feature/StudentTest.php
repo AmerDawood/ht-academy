@@ -6,9 +6,11 @@ use App\Models\Admin;
 use App\Models\Certificate;
 use App\Models\ContactMessage;
 use App\Models\Course;
+use App\Models\CourseTask;
 use App\Models\Enrollment;
 use App\Models\TaskSubmission;
 use App\Models\User;
+use App\Support\AdminData;
 use App\Support\Courses;
 use App\Support\Learning;
 use Database\Seeders\AcademySeeder;
@@ -44,7 +46,7 @@ class StudentTest extends TestCase
         $video = $m->lessons()->create(['title' => 'درس الفيديو', 'type' => 'video', 'video_url' => 'https://youtu.be/dQw4w9WgXcQ', 'sort' => 1]);
         $task = $this->course->tasks()->create(['title' => 'مهمة الوحدة', 'course_module_id' => $m->id, 'sort' => 2, 'max_grade' => 20]);
         $file = $m->lessons()->create(['title' => 'ملف التلخيص', 'type' => 'file', 'sort' => 3]);
-        $loose = $this->course->tasks()->create(['title' => 'مهمة نهائية', 'max_grade' => 10]);
+        $loose = $this->course->tasks()->create(['title' => 'مهمة نهائية', 'max_grade' => 10, 'submission_type' => 'text']);
 
         return compact('m', 'video', 'task', 'file', 'loose');
     }
@@ -157,6 +159,89 @@ class StudentTest extends TestCase
         $lessons = collect(Courses::find($this->course->slug)['mods'][0][1])->keyBy('t');
         $this->assertSame(['k' => 'embed', 'u' => 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0'], $lessons['درس الفيديو']['pv']);
         $this->assertSame(['t' => 'درس مقفول', 'ty' => 'text', 'du' => '', 'free' => 0], $lessons['درس مقفول']); // المحتوى ما بيطلع للزائر
+    }
+
+    public function test_quiz_is_built_in_admin_taken_inside_and_auto_graded(): void
+    {
+        $c = $this->buildCurriculum();
+        $admin = Admin::create(['name' => 'مدير', 'email' => 'a@example.com', 'password' => 'Admin-Pass-2026']);
+        $slug = $this->course->slug;
+        $h = ['Accept' => 'application/json'];
+        $qs = [
+            ['type' => 'single', 'text' => 'كم ضغطة بالدقيقة؟', 'options' => ['60', '100 إلى 120', '200'], 'correct' => [1], 'points' => 2],
+            ['type' => 'multi', 'text' => 'شو من هدول من سلسلة البقاء؟', 'options' => ['الاتصال بالإسعاف', 'الإنعاش المبكر', 'النوم'], 'correct' => [0, 1], 'points' => 3],
+            ['type' => 'tf', 'text' => 'جهاز AED بيستخدمه أي حدا', 'correct' => [0], 'points' => 1],
+        ];
+
+        // سؤال بدون إجابة صحيحة مرفوض، وما بينضاف إشي
+        $bad = [['type' => 'single', 'text' => 'سؤال', 'options' => ['أ', 'ب'], 'correct' => []]];
+        $this->actingAs($admin, 'admin')->post("/admin/api/courses/{$slug}/tasks", ['t' => 'اختبار', 'how' => 'quiz', 'pos' => 'l'.$c['video']->id, 'qs' => json_encode($bad)], $h)
+            ->assertStatus(422)->assertJsonValidationErrors('qs');
+        $this->assertSame(0, CourseTask::where('title', 'اختبار')->count());
+
+        // اختبار بعد درس الفيديو مباشرة، بوقت 10 دقائق
+        $this->actingAs($admin, 'admin')->post("/admin/api/courses/{$slug}/tasks", ['t' => 'اختبار الإنعاش', 'how' => 'quiz', 'tl' => 10, 'sa' => '1', 'pos' => 'l'.$c['video']->id, 'qs' => json_encode($qs)], $h)->assertOk();
+        $quiz = CourseTask::firstWhere('title', 'اختبار الإنعاش');
+        $this->assertSame([6, $c['video']->id, $c['m']->id, 3, 10], [$quiz->max_grade, $quiz->lesson_id, $quiz->course_module_id, $quiz->questions()->count(), $quiz->time_limit]);
+        $order = collect(Learning::outline($this->course->fresh())[0]['steps'])->pluck('key')->all();
+        $this->assertSame(['l'.$c['video']->id, 't'.$quiz->id], array_slice($order, 0, 2));
+
+        $e = $this->enroll();
+        $this->actingAs($this->student);
+        $this->get("/dashboard/courses/{$slug}")->assertOk()->assertSee('ابدأ الاختبار')->assertDontSee('100 إلى 120'); // الأسئلة بتظهر بعد البداية
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$quiz->id}", ['a' => []])->assertStatus(422); // لازم يبدأ أول
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$quiz->id}/start")->assertOk();
+        $this->get("/dashboard/courses/{$slug}")->assertSee('100 إلى 120')->assertSee('data-deadline', false);
+
+        [$q1, $q2, $q3] = $quiz->questions;
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$quiz->id}", ['a' => [$q1->id => '1', $q2->id => ['0'], $q3->id => '0']])
+            ->assertOk()->assertJson(['score' => 3, 'max' => 6, 'manual' => false]);
+        $sub = TaskSubmission::where('course_task_id', $quiz->id)->first();
+        $this->assertSame([3, 3], [$sub->grade, $sub->auto_score]);
+        $this->assertNotNull($sub->graded_at);
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$quiz->id}", ['a' => []])->assertStatus(422); // مرة وحدة
+        $this->get("/dashboard/courses/{$slug}")->assertSee('علامتك: <span class="en">3</span>', false)->assertSee('الصح:');
+
+        // إجابة قصيرة: بتستنى تصحيح المدرّب، وهو بيشوف الإجابات
+        $this->actingAs($admin, 'admin')->post("/admin/api/tasks/{$quiz->id}", ['t' => 'اختبار الإنعاش', 'how' => 'quiz', 'pos' => 'l'.$c['video']->id,
+            'qs' => json_encode([...array_map(fn ($q, $x) => $x + ['id' => $q->id], $quiz->questions->all(), $qs), ['type' => 'short', 'text' => 'اشرح وضعية الإفاقة', 'correct' => ['على الجنب'], 'points' => 4]])], $h)->assertOk();
+        $this->assertSame(10, $quiz->fresh()->max_grade);
+        $this->assertSame($q1->id, $quiz->fresh()->questions->first()->id); // نفس الأسئلة القديمة
+        $sub->delete();
+        $this->actingAs($this->student)->postJson("/dashboard/courses/{$slug}/tasks/{$quiz->id}/start")->assertOk();
+        $q4 = $quiz->fresh()->questions->last();
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$quiz->id}", ['a' => [$q1->id => '1', $q2->id => ['0', '1'], $q3->id => '1', $q4->id => 'على جنبه']])
+            ->assertOk()->assertJson(['score' => 5, 'manual' => true]);
+        $sub = TaskSubmission::where('course_task_id', $quiz->id)->first();
+        $this->assertNull($sub->graded_at);
+        $boot = AdminData::boot();
+        $row = collect($boot['curriculum'][$slug]['tasks'])->firstWhere('id', $quiz->id);
+        $qa = $row['subs'][0]['qa'];
+        $this->assertSame([true, true, false, null], array_column($qa, 'ok'));
+        $this->assertSame('على جنبه', $qa[3]['given']);
+        $this->actingAs($admin, 'admin')->postJson("/admin/api/submissions/{$sub->id}/grade", ['grade' => 8])->assertOk();
+        $this->assertSame(8, $sub->fresh()->grade);
+    }
+
+    public function test_task_kinds_need_the_right_submission(): void
+    {
+        $c = $this->buildCurriculum();
+        $slug = $this->course->slug;
+        $video = $this->course->tasks()->create(['title' => 'صوّر الضغطات', 'submission_type' => 'video', 'course_module_id' => $c['m']->id, 'sort' => 9]);
+        $link = $this->course->tasks()->create(['title' => 'شارك العرض', 'submission_type' => 'link', 'course_module_id' => $c['m']->id, 'sort' => 10]);
+        $text = $this->course->tasks()->create(['title' => 'اكتب تقرير', 'submission_type' => 'text', 'course_module_id' => $c['m']->id, 'sort' => 11]);
+        $this->enroll();
+        $this->actingAs($this->student);
+        $h = ['Accept' => 'application/json'];
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$video->id}", ['body' => 'شوف'])->assertStatus(422)->assertJsonValidationErrors('file');
+        $this->post("/dashboard/courses/{$slug}/tasks/{$video->id}", ['file' => UploadedFile::fake()->create('a.pdf', 5, 'application/pdf')], $h)->assertStatus(422);
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$video->id}", ['link' => 'https://youtu.be/dQw4w9WgXcQ'])->assertOk();
+        $this->post("/dashboard/courses/{$slug}/tasks/{$c['task']->id}", ['file' => UploadedFile::fake()->create('clip.mp4', 100, 'video/mp4')], $h)->assertOk();
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$link->id}", ['link' => 'مش رابط'])->assertStatus(422);
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$link->id}", ['link' => 'https://drive.google.com/x'])->assertOk();
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$text->id}", ['link' => 'https://x.com'])->assertStatus(422)->assertJsonValidationErrors('body');
+        $this->postJson("/dashboard/courses/{$slug}/tasks/{$text->id}", ['body' => 'التقرير'])->assertOk();
+        $this->assertSame('https://drive.google.com/x', TaskSubmission::firstWhere('course_task_id', $link->id)->link);
     }
 
     public function test_admin_reorders_lessons_and_tasks_together(): void
@@ -279,7 +364,7 @@ class StudentTest extends TestCase
         foreach (['/courses', '/courses/'.$this->course->slug, '/enroll', '/contact', '/terms', '/privacy'] as $url) {
             $this->get($url)->assertOk()->assertSee('ph-plain', false)->assertDontSee('ph-wave', false);
         }
-        $this->get('/enroll')->assertSee('ارفع صورة إشعار الدفع');
+        $this->get('/enroll')->assertSee('صورة إشعار الدفع');
         $this->get('/')->assertOk()->assertDontSee('ph-plain', false);
     }
 

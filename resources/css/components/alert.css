@@ -1,0 +1,34 @@
+/* نوافذ SweetAlert2 بشكل الأكاديمية (resources/js/components/alert.js) */
+@import 'sweetalert2/dist/sweetalert2.min.css';
+
+.swal2-container{z-index:2000;padding:16px}
+.swal2-container.swal2-backdrop-show{background:rgba(1,51,72,.45);backdrop-filter:blur(3px)}
+.hts{font-family:inherit;border-radius:24px;padding:26px 22px 22px;width:min(420px,100%);background:light-dark(#fff,#0c2a35);color:light-dark(#0b2a38,#e8f4f6);box-shadow:0 30px 80px rgba(1,51,72,.3)}
+.hts .hts-t{font-family:inherit;font-size:20px;font-weight:700;color:light-dark(#013348,#eaf6f8);padding:6px 0 0;line-height:1.5}
+.hts .hts-x{font-family:inherit;font-size:15px;line-height:1.8;color:light-dark(#4d6772,#a9c3cc);margin:8px 0 0;padding:0}
+.hts .hts-a{gap:10px;margin-top:20px;flex-wrap:nowrap;width:100%}
+.hts-b{font:inherit;font-weight:700;font-size:15px;min-height:46px;padding:0 24px;border-radius:99px;cursor:pointer;border:1.5px solid transparent;transition:transform .2s,background .2s,box-shadow .2s;flex:1;max-width:190px}
+.hts-b:hover{transform:translateY(-1px)}
+.hts-b:focus-visible{outline:3px solid rgba(3,141,153,.35);outline-offset:2px}
+.hts-p{background:#013348;color:#fff;box-shadow:0 10px 22px rgba(1,51,72,.22)}
+.hts-p:hover{background:#038d99}
+.hts-o{background:transparent;color:light-dark(#013348,#eaf6f8);border-color:light-dark(#d5e3e8,#21505f)}
+.hts-o:hover{background:light-dark(#f4f9fa,#0f3240)}
+.hts-d{background:#d64545;color:#fff;box-shadow:0 10px 22px rgba(214,69,69,.25)}
+.hts-d:hover{background:#b93636}
+.hts .hts-i{margin:4px auto 6px;transform:scale(.82)}
+.hts .swal2-icon.swal2-success{border-color:#14a06f;color:#14a06f}
+.hts .swal2-icon.swal2-success [class^=swal2-success-line]{background:#14a06f}
+.hts .swal2-icon.swal2-success .swal2-success-ring{border-color:rgba(20,160,111,.25)}
+.hts .swal2-icon.swal2-success [class^=swal2-success-circular-line],.hts .swal2-icon.swal2-success .swal2-success-fix{background:transparent!important}
+.hts .swal2-icon.swal2-question,.hts .swal2-icon.swal2-info{border-color:#03a9b2;color:#038d99}
+.hts .swal2-icon.swal2-warning{border-color:#e2a23b;color:#c77a0a}
+.hts .swal2-icon.swal2-error{border-color:#d64545}
+.hts .swal2-icon.swal2-error [class^=swal2-x-mark-line]{background:#d64545}
+.hts .swal2-loader{border-color:#038d99 transparent #038d99 transparent}
+.hts .hts-bar{background:#a6e6d7}
+.hts-in{animation:hts-in .28s cubic-bezier(.2,.9,.3,1.2)}
+.hts-out{animation:hts-out .18s ease forwards}
+@keyframes hts-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
+@keyframes hts-out{to{opacity:0;transform:scale(.96)}}
+@media (prefers-reduced-motion:reduce){.hts-in,.hts-out{animation:none}}

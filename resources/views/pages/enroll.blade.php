@@ -34,7 +34,7 @@
                         <div class="paybox">
                             <b><x-icon name="pay" />ادفع الرسوم وارفع الإشعار</b>
                             <p>{{ \App\Support\SiteContent::academy()['payment'] }}</p>
-                            <label class="rdrop" for="ercpt"><input type="file" id="ercpt" name="receipt" accept="image/*,application/pdf"><x-icon name="upload" /><span><b>ارفع صورة إشعار الدفع</b><small>صورة أو PDF، حتى 10 ميغا</small></span></label>
+                            <input type="file" id="ercpt" name="receipt" accept="image/*,application/pdf" data-up data-up-max="10" data-up-hint="صورة إشعار الدفع أو PDF، حتى 10 ميغا">
                             <div class="err" id="ercpt-e"></div>
                         </div>
                         <x-form.agree id="eagree" prefix="قرأت وأوافق على" />

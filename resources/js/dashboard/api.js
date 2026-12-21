@@ -1,3 +1,5 @@
+import { notify } from '../components/alert.js';
+
 /*
  * طلبات لوحة الطالب لـ Laravel (JSON أو FormData) مع رمز CSRF.
  * بترجع { ok, data, errors, message } : errors = { الحقل: "الرسالة" }
@@ -22,11 +24,8 @@ export async function send(method, url, body) {
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-export function toast(m) {
-  const t = $("#toast"); if (!t) return;
-  t.querySelector("span").textContent = m; t.classList.add("on");
-  clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 3000);
-}
+/* رسائل الإجراءات بنوافذ SweetAlert (kind: success | error | warning | info، أو بتنحزر من الرسالة) */
+export const toast = (m, kind) => notify(m, kind);
 
 /* أخطاء الحقول: <span class="er" data-e="name"> جنب كل حقل */
 export function showErrors(form, errors) {

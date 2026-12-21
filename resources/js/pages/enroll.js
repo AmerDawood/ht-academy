@@ -41,16 +41,13 @@ export default function init() {
     $("#eform").scrollIntoView({ behavior: "smooth", block: "start" });
   };
   $$("[data-go]").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
-  $("#ercpt").addEventListener("change", e => {
-    const f = e.target.files[0], d = $(".rdrop");
-    d.classList.toggle("has", !!f); d.classList.remove("bad"); $("#ercpt-e").textContent = "";
-    $(".rdrop b").textContent = f ? f.name : "ارفع صورة إشعار الدفع";
-  });
+  const rbox = () => $("#ercpt").closest(".up");
+  $("#ercpt").addEventListener("change", () => { rbox()?.classList.remove("bad"); $("#ercpt-e").textContent = ""; });
   $("#eform").addEventListener("submit", async e => {
     e.preventDefault();
     const rc = $("#ercpt");
-    if (!rc.files.length) { $("#ercpt-e").textContent = "ارفع صورة إشعار الدفع"; $(".rdrop").classList.add("bad"); toast("ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك"); return; }
-    if (!$("#eagree").checked) { toast("يلزم الموافقة على الشروط والأحكام وسياسة الخصوصية"); return; }
+    if (!rc.files.length) { $("#ercpt-e").textContent = "ارفع صورة إشعار الدفع"; rbox()?.classList.add("bad"); toast("ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك", "warning"); return; }
+    if (!$("#eagree").checked) { toast("يلزم الموافقة على الشروط والأحكام وسياسة الخصوصية", "warning"); return; }
     const { c, mode, coh } = sum(), btn = $("#eform button[type=submit]");
     if (btn) btn.disabled = true;
     const fd = new FormData();
@@ -62,8 +59,8 @@ export default function init() {
     if (!r.ok) {
       const first = Object.values(r.errors)[0];
       if (r.errors.name || r.errors.phone || r.errors.email) { go(1); if (r.errors.email) setErr($("#em"), r.errors.email); }
-      if (r.errors.receipt) { $("#ercpt-e").textContent = r.errors.receipt; $(".rdrop").classList.add("bad"); }
-      toast(first || r.message || "صار خطأ، جرّب مرة ثانية.");
+      if (r.errors.receipt) { $("#ercpt-e").textContent = r.errors.receipt; rbox()?.classList.add("bad"); }
+      toast(first || r.message || "صار خطأ، جرّب مرة ثانية.", "error");
       return;
     }
     $("#eform").hidden = true; $(".steps-h").hidden = true; $("#edone").classList.add("on");

@@ -35,8 +35,7 @@
         </div>
         <div class="card">
           <div class="ch"><h3><x-icon name="image" />صورة الدورة</h3></div>
-          <img id="ceImg" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:14px">
-          <label class="btn b-o b-s" style="margin-top:12px;width:100%;cursor:pointer"><x-icon name="upload" />تغيير الصورة<input type="file" accept="image/*" hidden data-img="ceImg"></label>
+          <input type="file" accept="image/*" id="ceImgIn" data-img="ceImg" data-up data-up-big data-up-instant data-up-kind="image" data-up-max="5" data-up-hint="JPG أو PNG أو WebP، حتى 5 ميغا">
         </div>
       </div>
     </div>

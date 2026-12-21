@@ -301,3 +301,37 @@ tr.click{cursor:pointer}
 .sbg{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px}
 @media(max-width:600px){.mod .add{flex-direction:column}.sbg{grid-template-columns:minmax(0,1fr)}}
 .rcpt{margin-top:4px;font-size:13px}.rcpt .ic{width:15px;height:15px}
+
+/* ===== بناء الاختبار بنافذة المهمة ===== */
+.md .box:has(.qb:not([style*="none"])){width:min(760px,100%)}
+.lhint{font-size:13.5px;line-height:1.7;margin-top:-4px}
+.qb{display:flex;flex-direction:column;gap:12px;padding:14px;border:1px solid var(--line);border-radius:20px;background:var(--soft)}
+.qb-h{display:flex;align-items:center;justify-content:space-between;gap:10px;color:var(--head)}
+.qb-h>b{display:inline-flex;align-items:center;gap:8px;font-size:15px}.qb-h .ic{color:var(--acc)}
+.qb-h span{font-size:13px;color:var(--muted)}.qb-h span b{color:var(--acc);font-size:15px}
+.qb-q{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+.qb-top{display:flex;align-items:center;gap:10px}
+.qb-top .n{flex:none;width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--chip);color:var(--acc);font-weight:800;font-size:13px}
+.qb-top select{flex:1;max-width:200px}
+.qb-pt{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-inline-start:auto}
+.qb-pt input{width:70px;text-align:center}
+.qb-q textarea,.qb-q input[data-k],.qb-top select{border:1px solid var(--line);border-radius:12px;padding:9px 12px;font:inherit;font-size:14px;background:var(--soft);color:var(--ink);width:100%}
+.qb-top select,.qb-pt input{width:auto}
+.qb-q textarea:focus,.qb-q input[data-k]:focus,.qb-top select:focus{outline:0;border-color:var(--acc)}
+.qb-os{display:flex;flex-direction:column;gap:8px}
+.qb-o{display:flex;align-items:center;gap:8px}
+.qb-o>b{flex:1;font-size:14px;color:var(--head);padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.qb-c{flex:none;position:relative;cursor:pointer}
+.qb-c input{position:absolute;opacity:0;width:1px;height:1px}
+.qb-c span{width:34px;height:34px;border-radius:11px;border:1.5px solid var(--line);display:grid;place-items:center;color:transparent;transition:.2s;background:var(--card)}
+.qb-c span .ic{width:16px;height:16px}
+.qb-c input:checked+span{background:var(--ok);border-color:var(--ok);color:#fff}
+.qb-c input:focus-visible+span{outline:3px solid rgba(3,141,153,.3)}
+.qb-f{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.qb .addrow{align-self:stretch}
+/* تسليمات الاختبار */
+.sbm .qa ol{margin:6px 0 0;padding-inline-start:18px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.sbm .qa li{display:flex;flex-direction:column;gap:2px;padding:6px 10px;border-radius:10px;border-inline-start:3px solid var(--line);background:var(--soft)}
+.sbm .qa li.ok{border-inline-start-color:var(--ok)}.sbm .qa li.no{border-inline-start-color:var(--bad)}.sbm .qa li.wait{border-inline-start-color:var(--warn)}
+.sbm .qa li b{color:var(--head)}
+.qb-q .qb-pt input[data-k]{width:76px;flex:none;text-align:center}.qb-q .qb-top select{width:auto;min-width:150px}

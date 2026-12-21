@@ -1,3 +1,5 @@
+import { notify } from '../components/alert.js';
+
 /* أدوات مشتركة للتعامل مع الصفحة */
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -13,7 +15,5 @@ export const store = {
   set(k, v) { try { localStorage.setItem("hta-" + k, JSON.stringify(v)); } catch {} }
 };
 
-export const toast = msg => {
-  let t = $(".toast"); if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.append(t); }
-  t.textContent = msg; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 3200);
-};
+/* رسائل الإجراءات بنوافذ SweetAlert (kind: success | error | warning | info، أو بتنحزر من الرسالة) */
+export const toast = (msg, kind) => notify(msg, kind);

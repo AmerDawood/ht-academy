@@ -149,11 +149,11 @@ class StudentData
     {
         $byCourse = $open->where('status', 'active')->keyBy('course_id');
         $all = CourseTask::with('course')->whereIn('course_id', $open->pluck('course_id'))->orderByRaw('due_date is null')->orderBy('due_date')->get();
-        $subs = TaskSubmission::whereIn('enrollment_id', $open->pluck('id'))->get()->keyBy('course_task_id');
+        $subs = TaskSubmission::whereIn('enrollment_id', $open->pluck('id'))->whereNotNull('submitted_at')->get()->keyBy('course_task_id');
 
         $upcoming = $all->filter(fn ($t) => ! $subs->has($t->id) && $byCourse->has($t->course_id))->values()->map(fn ($t) => [
             'title' => $t->title, 'course' => $t->course->title, 'due' => $t->due_date ? AdminData::date($t->due_date) : 'بدون موعد',
-            'late' => $t->due_date && $t->due_date->endOfDay()->isPast(), 'grade' => $t->max_grade, 'how' => $t->submission_type,
+            'late' => $t->due_date && $t->due_date->endOfDay()->isPast(), 'grade' => $t->max_grade, 'how' => $t->kindLabel(),
             'url' => route('learn', $t->course->slug).'#t'.$t->id,
         ])->all();
 

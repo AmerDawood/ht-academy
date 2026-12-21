@@ -19,7 +19,7 @@ export default function init() {
     if (r.ok) { f.hidden = true; $("#ldone").classList.add("on"); location.href = r.data.redirect || url.dashboard(); return; }
     setErr($("#lm"), r.errors.email || "");
     setErr($("#lpw"), r.errors.password || "");
-    if (r.message) toast(r.message);
+    if (r.message) toast(r.message, "error");
   });
-  $("#forgot").addEventListener("click", e => { e.preventDefault(); toast("تواصل مع الأكاديمية عشان نعيد تعيين كلمة السر"); });
+  $("#forgot").addEventListener("click", e => { e.preventDefault(); toast("تواصل مع الأكاديمية عشان نعيد تعيين كلمة السر", "info"); });
 }

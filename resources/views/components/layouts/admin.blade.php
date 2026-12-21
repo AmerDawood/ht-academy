@@ -27,6 +27,5 @@
     {{ $slot }}
 </div>
 <x-admin.overlays />
-<div class="toast" id="toast" role="status"><x-icon name="check-c" /><span></span></div>
 </body>
 </html>
