@@ -10,6 +10,7 @@ import initToc from './components/toc.js';
 import initScrollbar from './components/scrollbar.js';
 import { watch } from './components/reveal.js';
 import { $$ } from './core/dom.js';
+import { initPhones } from './components/phone.js';
 
 import home from './pages/home.js';
 import courses from './pages/courses.js';
@@ -25,6 +26,7 @@ initHeader();
 initFaq();
 
 initPasswordToggles();
+initPhones();
 
 const page = document.body.dataset.page;
 pages[page]?.();

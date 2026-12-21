@@ -3,6 +3,9 @@
  * التقديم على دورة، الدعم، والإعدادات. المحتوى نفسه جاي من Laravel (resources/views/sections/student).
  */
 import { send, $, $$, toast, showErrors } from './api.js';
+import { initPhones, phoneValue } from '../components/phone.js';
+
+initPhones();
 
 const R = (window.HTA && window.HTA.routes) || {};
 
@@ -155,7 +158,9 @@ function form(id, method, url, done) {
   f.addEventListener("submit", async e => {
     e.preventDefault();
     const btn = $("button[type=submit]", f); btn.disabled = true;
-    const r = await send(method, url, Object.fromEntries(new FormData(f)));
+    const body = Object.fromEntries(new FormData(f));
+    $$("input[data-intl][name]", f).forEach(i => { body[i.name] = phoneValue(i); });
+    const r = await send(method, url, body);
     btn.disabled = false;
     showErrors(f, r.errors);
     if (!r.ok) { if (r.message) toast(r.message); return; }

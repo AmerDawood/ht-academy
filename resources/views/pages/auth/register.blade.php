@@ -3,10 +3,8 @@
     switch-text="عندك حساب؟" switch-label="سجّل الدخول" switch-route="login">
     <form class="form" id="rform" novalidate>
         <x-form.field for="rn" label="الاسم الكامل" icon="user"><input id="rn" autocomplete="name" placeholder="كما سيظهر على الشهادة"></x-form.field>
-        <div class="two">
-            <x-form.field for="rm" label="البريد الإلكتروني" icon="mail"><x-form.email-input id="rm" /></x-form.field>
-            <x-form.field for="rp" label="رقم الهاتف"><x-form.phone-input id="rp" /></x-form.field>
-        </div>
+        <x-form.field for="rm" label="البريد الإلكتروني" icon="mail"><x-form.email-input id="rm" /></x-form.field>
+        <x-form.field for="rp" label="رقم الهاتف"><x-form.phone-input id="rp" /></x-form.field>
         <div class="two">
             <x-form.field for="rc" label="الدولة"><x-form.select id="rc" autocomplete="country-name" placeholder="اختر دولتك" :options="config('academy.countries')" /></x-form.field>
             <x-form.gender id="rg" />

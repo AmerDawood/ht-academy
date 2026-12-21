@@ -33,3 +33,6 @@
 .rdrop b{display:block;color:var(--brand);font-size:15px}.rdrop small{color:var(--muted);font-size:13px}
 .rdrop.has{border-style:solid;border-color:var(--ok)}
 .rdrop.bad{border-color:var(--bad)}
+/* 21 ديسمبر: حقول البيانات اتنين بكل سطر عشان كل حقل يكون عريض ومريح */
+#eform .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:700px){#eform .two{grid-template-columns:1fr}}

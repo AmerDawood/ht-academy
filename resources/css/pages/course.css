@@ -52,10 +52,14 @@
 .rows div{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
 @media(max-width:620px){.rev{grid-template-columns:1fr}}
 @media(max-width:1020px){.cd-lay{grid-template-columns:1fr}.cd-side{position:static;order:-1}}
-/* 21 ديسمبر: شعار الأكاديمية خلفية هادية بالمساحة الفاضية جنب عنوان الدورة */
-.cd-top{position:relative;isolation:isolate}
-.cd-top::before{content:"";position:absolute;z-index:-1;inset-inline-end:2%;top:50%;width:min(30vw,420px);aspect-ratio:1;transform:translateY(-44%);border-radius:50%;
-  background:radial-gradient(circle,light-dark(rgba(3,141,153,.07),rgba(47,211,213,.06)) 0,transparent 68%);pointer-events:none}
-.ph-hero .wrap>img.cd-mark{position:absolute;z-index:-1;inset-inline-end:6%;top:50%;width:min(22vw,300px);height:auto;transform:translateY(-40%) rotate(-8deg);opacity:.065;pointer-events:none;user-select:none}
-@media(prefers-color-scheme:dark){.ph-hero .wrap>img.cd-mark{opacity:.1}}
-@media(max-width:1000px){.ph-hero .wrap>img.cd-mark,.cd-top::before{display:none}}
+/* 21 ديسمبر (بالليل): العنوان بالعمود الكبير، والكارد بيبدأ من فوق جنبه (بدل اللوجو بالمساحة الفاضية) */
+.cd-sec{padding-top:28px}
+.cd-sec .crumbs{color:var(--muted);margin-bottom:22px}
+.cd-sec .crumbs a:hover{color:var(--brand)}
+.cd-lay2{grid-template-areas:"top side" "main side";row-gap:34px}
+.cd-lay2>.cd-top{grid-area:top}
+.cd-lay2>.cd-main{grid-area:main}
+.cd-lay2>.cd-side{grid-area:side;align-self:start}
+.cd-lay2 .cd-top h1{color:var(--brand);font-size:clamp(28px,3.4vw,42px)}
+.cd-lay2 .cd-top p{color:var(--muted)}
+@media(max-width:1020px){.cd-lay2{grid-template-areas:"top" "side" "main";row-gap:26px}.cd-lay2>.cd-side{order:0}}

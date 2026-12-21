@@ -18,9 +18,9 @@
 
                     {{-- الخطوة 2: البيانات --}}
                     <div class="stp">
-                        <div class="two" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px">
+                        <div class="two">
                             <x-form.field for="en" label="الاسم الكامل" icon="user"><input id="en" autocomplete="name" placeholder="الاسم الرباعي"></x-form.field>
-                            <x-form.field for="ep" label="رقم الجوال"><x-form.phone-input id="ep" code-id="ecc" :codes="['+970', '+972']" /></x-form.field>
+                            <x-form.field for="ep" label="رقم الجوال"><x-form.phone-input id="ep" /></x-form.field>
                             <x-form.field for="em" :label="auth()->check() ? 'البريد الإلكتروني' : 'البريد الإلكتروني (عليه بينعمل حسابك)'" icon="mail"><x-form.email-input id="em" /></x-form.field>
                             <x-form.field for="eq" label="المؤهل الحالي" :error="false"><x-form.select id="eq" :options="['طالب جامعي', 'دبلوم', 'بكالوريوس', 'ثانوية عامة', 'أخرى']" /></x-form.field>
                         </div>

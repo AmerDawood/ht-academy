@@ -27,7 +27,7 @@
                 <form class="form" id="cform" novalidate>
                     <div class="two">
                         <x-form.field for="cn" label="الاسم الكامل *" icon="user"><input id="cn" autocomplete="name" placeholder="اسمك الكامل"></x-form.field>
-                        <x-form.field for="cp" label="رقم الجوال *"><input id="cp" type="tel" inputmode="tel" autocomplete="tel" placeholder="059 000 0000" dir="ltr" style="text-align:right"></x-form.field>
+                        <x-form.field for="cp" label="رقم الجوال *"><x-form.phone-input id="cp" /></x-form.field>
                     </div>
                     <div class="two">
                         <x-form.field for="cm" label="البريد الإلكتروني" icon="mail"><x-form.email-input id="cm" /></x-form.field>

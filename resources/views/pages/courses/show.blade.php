@@ -3,24 +3,22 @@
     عبر resources/js/pages/course.js (العناصر اللي إلها id="c-...").
 --}}
 <x-layouts.app :title="$course['t']" page="course" :course="$course['id']" :description="$course['d']">
-    <section class="ph-hero ph-plain">
-        <div class="wrap cd-top">
-            <img class="cd-mark" src="{{ asset('assets/img/mark-tint.png') }}" alt="" aria-hidden="true" width="398" height="430">
+    <section class="sec cd-sec">
+        <div class="wrap">
             <x-breadcrumbs :items="[['label' => 'الدورات', 'url' => route('courses.index')], ['label' => $course['t'], 'id' => 'c-crumb']]" />
-            <div style="max-width:760px;margin-top:22px">
-                <span class="cat" id="c-cat" style="color:var(--mint)"></span>
+        </div>
+        <div class="wrap cd-lay cd-lay2">
+            {{-- العنوان والتفاصيل: بالعمود الكبير، والكارد (الصورة والسعر) جنبهم من فوق --}}
+            <div class="cd-top ph-plain">
+                <span class="cat" id="c-cat"></span>
                 <h1 id="c-title">{{ $course['t'] }}</h1>
                 <span class="en" id="c-en" style="font-weight:600">{{ $course['en'] }}</span>
                 <p id="c-desc" style="margin-top:14px">{{ $course['d'] }}</p>
                 <div class="mpills" id="c-pills"></div>
                 <div class="ins"><span class="av"><x-icon name="user" /></span><div><small>المدرّب</small><b>اسم المدرّب المختص</b></div></div>
             </div>
-        </div>
-    </section>
 
-    <section class="sec" style="padding-top:28px">
-        <div class="wrap cd-lay">
-            <div>
+            <div class="cd-main">
                 <x-panel-block title="ماذا ستتعلم"><ul class="learn" id="c-learn"></ul></x-panel-block>
 
                 <x-panel-block title="قبل أن تبدأ">

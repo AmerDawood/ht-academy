@@ -442,3 +442,8 @@ a.li:hover .bd p{color:var(--acc)}
 .resume .ov{background:linear-gradient(180deg,rgba(10,98,142,.20) 0,transparent 35%,rgba(1,51,72,.88))}
 .wel .tag{display:inline-flex;align-items:center;gap:7px}
 .wel .tag::before{content:"";width:9px;height:9px;flex:none;background:var(--leaf);border-radius:0 100% 0 100%;transform:rotate(-8deg)}
+/* رقم الجوال بالإعدادات: intl-tel-input */
+.f .iti{width:100%;direction:ltr}
+.f .iti input[type=tel]{width:100%;padding-left:96px}
+.iti__dropdown-content{border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);direction:rtl}
+.iti__dial-code{direction:ltr;unicode-bidi:isolate}

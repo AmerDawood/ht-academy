@@ -1,5 +1,6 @@
 /* صفحة التسجيل في دورة (3 خطوات). الطلب بينحفظ (POST /enroll) وبيظهر بلوحة الإدارة → طلبات التسجيل */
 import { $, $$, esc, toast } from '../core/dom.js';
+import { phoneValue, phoneOk } from '../components/phone.js';
 import { C, MODES, catName, img, currentCourseId } from '../core/data.js';
 import { setErr, isMail, isPhone } from '../components/forms.js';
 import { post } from '../core/api.js';
@@ -27,7 +28,7 @@ export default function init() {
   setMode(); sum();
   const go = n => {
     if (n > step && step === 1) {
-      const ok = [setErr($("#en"), $("#en").value.trim().split(/\s+/).length < 2 ? "اكتب الاسم الأول والعائلة على الأقل" : ""), setErr($("#ep"), !isPhone($("#ep").value) ? "رقم الجوال غير صحيح" : ""), setErr($("#em"), !me && !$("#em").value.trim() ? "اكتب بريدك الإلكتروني، عليه بينعمل حسابك" : ($("#em").value && !isMail($("#em").value) ? "البريد الإلكتروني غير صحيح" : ""))].every(Boolean);
+      const ok = [setErr($("#en"), $("#en").value.trim().split(/\s+/).length < 2 ? "اكتب الاسم الأول والعائلة على الأقل" : ""), setErr($("#ep"), !phoneOk($("#ep")) ? "رقم الجوال غير صحيح" : ""), setErr($("#em"), !me && !$("#em").value.trim() ? "اكتب بريدك الإلكتروني، عليه بينعمل حسابك" : ($("#em").value && !isMail($("#em").value) ? "البريد الإلكتروني غير صحيح" : ""))].every(Boolean);
       if (!ok) return;
     }
     step = n;
@@ -53,7 +54,7 @@ export default function init() {
     const { c, mode, coh } = sum(), btn = $("#eform button[type=submit]");
     if (btn) btn.disabled = true;
     const fd = new FormData();
-    Object.entries({ course: c.id, name: $("#en").value.trim(), phone: $("#ecc").value + " " + $("#ep").value.trim(), email: $("#em").value.trim(), qualification: $("#eq").value, mode, cohort: coh, note: ($("#enote") || {}).value || "" })
+    Object.entries({ course: c.id, name: $("#en").value.trim(), phone: phoneValue($("#ep")), email: $("#em").value.trim(), qualification: $("#eq").value, mode, cohort: coh, note: ($("#enote") || {}).value || "" })
       .forEach(([k, v]) => { if (v) fd.append(k, v); });
     fd.append("receipt", rc.files[0]);
     const r = await post(url.enrollPost(), fd);

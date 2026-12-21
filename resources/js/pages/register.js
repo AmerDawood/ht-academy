@@ -1,5 +1,6 @@
 /* صفحة إنشاء حساب: الاسم، البريد، الهاتف، الدولة، الجنس، كلمة السر. بتبعت لـ Laravel (POST /register) */
 import { $, $$, toast } from '../core/dom.js';
+import { phoneValue, phoneOk } from '../components/phone.js';
 import { setErr, isMail, isPhone } from '../components/forms.js';
 import { post } from '../core/api.js';
 import { url } from '../core/data.js';
@@ -25,15 +26,14 @@ export default function init() {
     const ok = [
       setErr($("#rn"), $("#rn").value.trim().split(/\s+/).length < 2 ? "اكتب الاسم الأول والعائلة على الأقل" : ""),
       setErr($("#rm"), !isMail($("#rm").value) ? "البريد الإلكتروني غير صحيح" : ""),
-      setErr($("#rp"), !isPhone($("#rp").value) ? "رقم الهاتف غير صحيح" : ""),
+      setErr($("#rp"), !phoneOk($("#rp")) ? "رقم الهاتف غير صحيح" : ""),
       setErr($("#rc"), !$("#rc").value ? "اختر دولتك" : ""),
       setErr(pw, strength(pw.value) < 4 ? "8 أحرف فأكثر، فيها حرف كبير وصغير ورقم" : ""),
       !!gender, ag.checked,
     ].every(Boolean);
     if (!ok) return;
     const btn = $("#rbtn"); btn.disabled = true;
-    const cc = $("#rp-cc") ? $("#rp-cc").value + " " : "";
-    const r = await post(url.register(), { name: $("#rn").value.trim(), email: $("#rm").value.trim(), phone: cc + $("#rp").value.trim(), country: $("#rc").value, gender: gender.value, password: pw.value });
+    const r = await post(url.register(), { name: $("#rn").value.trim(), email: $("#rm").value.trim(), phone: phoneValue($("#rp")), country: $("#rc").value, gender: gender.value, password: pw.value });
     btn.disabled = false;
     if (!r.ok) {
       const map = { name: "#rn", email: "#rm", phone: "#rp", country: "#rc", password: "#rpw" };

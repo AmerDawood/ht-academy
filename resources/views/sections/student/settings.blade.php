@@ -7,7 +7,7 @@
       <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px"><span class="av" style="width:64px;height:64px;font-size:20px">{{ \App\Support\AdminData::initials($me->name) }}</span><div><b style="color:var(--head)">{{ $me->name }}</b><p class="muted" style="font-size:13px">طالب منذ {{ \App\Support\AdminData::date($me->created_at) }}</p></div></div>
       <form class="fm" id="setForm" novalidate>
         <label class="f">الاسم الكامل<input name="name" value="{{ $me->name }}" autocomplete="name"><span class="er" data-e="name"></span></label>
-        <label class="f">رقم الهاتف<input name="phone" class="en" style="text-align:right" value="{{ $me->phone }}" inputmode="tel" autocomplete="tel"><span class="er" data-e="phone"></span></label>
+        <label class="f">رقم الهاتف<input name="phone" class="en" type="tel" dir="ltr" value="{{ $me->phone }}" inputmode="tel" autocomplete="tel" data-intl><span class="er" data-e="phone"></span></label>
         <label class="f">البريد الإلكتروني<input name="email" class="en" style="text-align:right" value="{{ $me->email }}" type="email" autocomplete="email"><span class="er" data-e="email"></span></label>
         <label class="f">الدولة<select name="country">@foreach (config('academy.countries') as $country)<option @selected($country === $me->country)>{{ $country }}</option>@endforeach @if ($me->country && ! in_array($me->country, config('academy.countries')))<option selected>{{ $me->country }}</option>@endif</select></label>
         <div class="full"><button class="btn b-p" type="submit">حفظ التغييرات</button></div>
