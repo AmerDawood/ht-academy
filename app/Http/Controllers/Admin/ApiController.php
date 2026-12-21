@@ -15,8 +15,10 @@ use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Payment;
 use App\Models\SiteSetting;
+use App\Models\TaskSubmission;
 use App\Models\Trainer;
 use App\Support\AdminData;
+use App\Support\Learning;
 use App\Support\SiteContent;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,6 +26,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * كل تعديلات لوحة الإدارة (/admin/api/...). كل طلب بيرجع بيانات اللوحة كاملة بعد التعديل (AdminData::boot)
@@ -126,18 +129,24 @@ class ApiController extends Controller
 
     public function courseDuplicate(Request $request, string $slug): JsonResponse
     {
-        $c = $this->course($slug)->load('modules.lessons');
+        $c = $this->course($slug)->load('modules.lessons', 'tasks');
         DB::transaction(function () use ($c) {
             $copy = $c->replicate(['featured_rank']);
             $copy->slug = $c->slug.'-copy-'.Str::lower(Str::random(4));
             $copy->title = $c->title.' (نسخة)';
             $copy->status = 'draft';
             $copy->save();
+            $map = [];
             foreach ($c->modules as $m) {
                 $nm = $copy->modules()->create(['title' => $m->title, 'sort' => $m->sort]);
+                $map[$m->id] = $nm->id;
                 foreach ($m->lessons as $l) {
-                    $nm->lessons()->create($l->only(['title', 'type', 'duration', 'video_url', 'description', 'is_free', 'sort']));
+                    $nm->lessons()->create($l->only(['title', 'type', 'duration', 'video_url', 'description', 'attachment', 'is_free', 'sort']));
                 }
+            }
+            foreach ($c->tasks as $t) {
+                $copy->tasks()->create($t->only(['title', 'instructions', 'due_date', 'max_grade', 'submission_type', 'allow_late', 'attachment', 'sort'])
+                    + ['course_module_id' => $map[$t->course_module_id] ?? null]);
             }
         });
 
@@ -175,7 +184,9 @@ class ApiController extends Controller
 
     public function moduleDestroy(Request $request, CourseModule $module): JsonResponse
     {
+        $course = $module->course;
         $module->delete();
+        Learning::syncCourse($course);
 
         return $this->ok($request);
     }
@@ -192,7 +203,7 @@ class ApiController extends Controller
 
     private function lessonData(Request $request): array
     {
-        $d = $request->validate(['t' => 'required|string|max:190', 'ty' => 'required|in:video,text,live,quiz', 'du' => 'nullable|string|max:40',
+        $d = $request->validate(['t' => 'required|string|max:190', 'ty' => 'required|in:video,text,live,quiz,file', 'du' => 'nullable|string|max:40',
             'url' => 'nullable|url|max:500', 'd' => 'nullable|string', 'free' => 'nullable', 'file' => 'nullable|file|max:204800']);
 
         return ['title' => $d['t'], 'type' => $d['ty'], 'duration' => $d['du'] ?? null, 'video_url' => $d['url'] ?? null,
@@ -202,8 +213,9 @@ class ApiController extends Controller
     public function lessonStore(Request $request, CourseModule $module): JsonResponse
     {
         $module->lessons()->create($this->lessonData($request) + [
-            'attachment' => $this->store($request->file('file'), 'lessons'), 'sort' => (int) $module->lessons()->max('sort') + 1,
+            'attachment' => $this->store($request->file('file'), 'lessons'), 'sort' => $module->nextSort(),
         ]);
+        Learning::syncCourse($module->course);
 
         return $this->ok($request);
     }
@@ -217,7 +229,7 @@ class ApiController extends Controller
         $to = (int) $request->input('m');
         if ($to && $to !== $lesson->course_module_id && CourseModule::whereKey($to)->where('course_id', $lesson->module->course_id)->exists()) {
             $data['course_module_id'] = $to;
-            $data['sort'] = (int) Lesson::where('course_module_id', $to)->max('sort') + 1;
+            $data['sort'] = CourseModule::find($to)->nextSort();
         }
         $lesson->update($data);
 
@@ -226,15 +238,23 @@ class ApiController extends Controller
 
     public function lessonDestroy(Request $request, Lesson $lesson): JsonResponse
     {
+        $course = $lesson->module?->course;
         $lesson->delete();
+        Learning::syncCourse($course);
 
         return $this->ok($request);
     }
 
+    /** ترتيب خطوات الوحدة: الدروس (l5 أو 5) والمهام (t3) مع بعض */
     public function lessonOrder(Request $request, CourseModule $module): JsonResponse
     {
-        foreach ($request->validate(['ids' => 'required|array', 'ids.*' => 'integer'])['ids'] as $i => $id) {
-            $module->lessons()->whereKey($id)->update(['sort' => $i]);
+        foreach ($request->validate(['ids' => 'required|array', 'ids.*' => ['required', 'regex:/^[lt]?\d+$/']])['ids'] as $i => $id) {
+            $id = (string) $id;
+            if ($id[0] === 't') {
+                $module->tasks()->whereKey((int) substr($id, 1))->update(['sort' => $i]);
+            } else {
+                $module->lessons()->whereKey((int) ltrim($id, 'l'))->update(['sort' => $i]);
+            }
         }
 
         return $this->ok($request);
@@ -245,15 +265,30 @@ class ApiController extends Controller
     private function taskData(Request $request): array
     {
         $d = $request->validate(['t' => 'required|string|max:190', 'd' => 'nullable|string', 'due' => 'nullable|date', 'grade' => 'nullable|integer|min:0',
-            'how' => 'nullable|string|max:20', 'late' => 'nullable', 'file' => 'nullable|file|max:204800']);
+            'how' => 'nullable|string|max:20', 'late' => 'nullable', 'file' => 'nullable|file|max:204800', 'm' => 'nullable|integer']);
 
         return ['title' => $d['t'], 'instructions' => $d['d'] ?? null, 'due_date' => $d['due'] ?? null, 'max_grade' => $d['grade'] ?? 10,
             'submission_type' => $d['how'] ?? 'رفع ملف', 'allow_late' => $request->boolean('late')];
     }
 
+    /** الوحدة اللي بتنحط فيها المهمة كخطوة (لازم تكون من نفس الدورة)، أو بدون وحدة */
+    private function taskModule(Request $request, int $courseId): ?CourseModule
+    {
+        $m = (int) $request->input('m');
+
+        return $m ? CourseModule::whereKey($m)->where('course_id', $courseId)->first() : null;
+    }
+
     public function taskStore(Request $request, string $slug): JsonResponse
     {
-        $this->course($slug)->tasks()->create($this->taskData($request) + ['attachment' => $this->store($request->file('file'), 'tasks')]);
+        $c = $this->course($slug);
+        $data = $this->taskData($request);
+        $module = $this->taskModule($request, $c->id);
+        $c->tasks()->create($data + [
+            'attachment' => $this->store($request->file('file'), 'tasks'),
+            'course_module_id' => $module?->id, 'sort' => $module ? $module->nextSort() : (int) $c->tasks()->whereNull('course_module_id')->max('sort') + 1,
+        ]);
+        Learning::syncCourse($c);
 
         return $this->ok($request);
     }
@@ -267,14 +302,27 @@ class ApiController extends Controller
         if ($file = $request->file('file')) {
             $data['attachment'] = $this->store($file, 'tasks');
         }
+        if ($request->has('m')) {
+            $module = $this->taskModule($request, $task->course_id);
+            if ($module?->id !== $task->course_module_id) {
+                $data['course_module_id'] = $module?->id;
+                $data['sort'] = $module ? $module->nextSort() : (int) CourseTask::where('course_id', $task->course_id)->whereNull('course_module_id')->max('sort') + 1;
+            }
+        }
         $task->update($data);
+        Learning::syncCourse($task->course);
 
         return $this->ok($request);
     }
 
     public function taskDestroy(Request $request, CourseTask $task): JsonResponse
     {
+        $course = $task->course;
+        foreach ($task->submissions()->whereNotNull('file')->pluck('file') as $f) {
+            Storage::disk('local')->delete($f);
+        }
         $task->delete();
+        Learning::syncCourse($course);
 
         return $this->ok($request);
     }
@@ -368,7 +416,7 @@ class ApiController extends Controller
     {
         abort_unless($enrollment->status === 'pending', 422, 'الطلب انحسم من قبل');
         if ($decision === 'approve') {
-            $enrollment->update(['status' => 'active']);
+            $enrollment->update(['status' => 'active', 'approved_at' => now()]);
             if ($enrollment->course && ! $enrollment->payments()->exists()) {
                 Payment::create(['enrollment_id' => $enrollment->id, 'course_id' => $enrollment->course_id, 'payer_name' => $enrollment->name,
                     'amount' => $enrollment->course->price, 'status' => 'due', 'due_date' => now()->addDays(14)]);
@@ -378,6 +426,25 @@ class ApiController extends Controller
         }
 
         return $this->ok($request);
+    }
+
+    /* ---------- تسليمات المهام ---------- */
+
+    public function submissionGrade(Request $request, TaskSubmission $submission): JsonResponse
+    {
+        $max = (int) $submission->task?->max_grade;
+        $d = $request->validate(['grade' => 'required|integer|min:0|max:'.max($max, 0), 'feedback' => 'nullable|string|max:5000'],
+            ['grade.*' => 'العلامة لازم تكون بين 0 و'.$max]);
+        $submission->update(['grade' => $d['grade'], 'feedback' => $d['feedback'] ?? null, 'graded_at' => now()]);
+
+        return $this->ok($request);
+    }
+
+    public function submissionFile(TaskSubmission $submission): StreamedResponse
+    {
+        abort_unless($submission->file, 404);
+
+        return Storage::disk('local')->download($submission->file, $submission->file_name ?: basename($submission->file));
     }
 
     /* ---------- المدفوعات والشهادات ---------- */

@@ -1,15 +1,20 @@
-{{-- القائمة الجانبية للوحة الطالب (روابط الأقسام بتنبني من resources/js/dashboard/data.js → VIEWS) --}}
+{{-- القائمة الجانبية للوحة الطالب. nav: [[عنوان المجموعة, [[id, الاسم, الأيقونة, العدد], ...]], ...] --}}
+@props(['nav' => []])
 <aside class="sb" id="sb" aria-label="القائمة الجانبية">
   <button class="x" id="sbx" aria-label="إغلاق القائمة"><x-icon name="x" /></button>
-  <a class="logo" href="#overview"><img src="{{ asset('assets/img/logo-horizontal-white.png') }}" alt="أكاديمية حسن الطهراوي للتدريب والتأهيل الطبي"></a>
-  <h6>التعلّم</h6>
-  <nav id="nav1"></nav>
-  <h6>حسابي</h6>
-  <nav id="nav2"></nav>
+  <a class="logo" href="{{ route('dashboard') }}#overview"><img src="{{ asset('assets/img/logo-horizontal-white.png') }}" alt="أكاديمية حسن الطهراوي للتدريب والتأهيل الطبي"></a>
+  @foreach ($nav as [$group, $items])
+    <h6>{{ $group }}</h6>
+    <nav>
+      @foreach ($items as $item)
+        <a href="{{ route('dashboard') }}#{{ $item[0] }}" data-v="{{ $item[0] }}" data-title="{{ $item[1] }}"><x-icon :name="$item[2]" /><span>{{ $item[1] }}</span>@if (! empty($item[3]))<span class="cnt en">{{ $item[3] }}</span>@endif</a>
+      @endforeach
+    </nav>
+  @endforeach
   <div class="help">
     <b>تحتاج مساعدة؟</b>
     <p>فريق الأكاديمية ومدرّبك جاهزين يردّوا على أسئلتك.</p>
-    <a class="btn b-m b-s" href="#support"><x-icon name="chat" />تواصل معنا</a>
+    <a class="btn b-m b-s" href="{{ route('dashboard') }}#support"><x-icon name="chat" />تواصل معنا</a>
   </div>
   <div class="me">
     @php $student = auth()->user(); @endphp

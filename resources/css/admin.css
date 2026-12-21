@@ -290,3 +290,13 @@ tr.click{cursor:pointer}
   .alog-home{position:static;margin-bottom:18px;justify-self:start}
   .alog-mark{display:none}
 }
+
+/* خطوات الوحدة: المهام بين الدروس، وتسليمات الطلاب */
+.mod .add{display:flex;gap:8px}
+.les.is-task .ico{background:light-dark(#fdf0dc,#3a2b10);color:light-dark(#b8740c,#f2c37a)}
+.task .sub .pill{margin-inline-end:6px}
+.sbm{border:1px solid var(--line);border-radius:16px;padding:12px 14px;background:var(--soft);display:flex;flex-direction:column;gap:8px}
+.sbh{display:flex;align-items:center;gap:8px}.sbh b{color:var(--head)}.sbh .pill{margin-inline-start:auto}
+.sbt{font-size:14px;white-space:pre-line;max-height:160px;overflow:auto;background:var(--card);border-radius:12px;padding:8px 12px;border:1px solid var(--line)}
+.sbg{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px}
+@media(max-width:600px){.mod .add{flex-direction:column}.sbg{grid-template-columns:minmax(0,1fr)}}

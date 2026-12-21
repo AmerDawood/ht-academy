@@ -4,7 +4,7 @@
   <div class="card chead" id="ceHead"></div>
   <div class="ctabs" id="ceTabs" role="tablist">
     <button aria-pressed="true" data-t="info"><x-icon name="info" />المعلومات</button>
-    <button aria-pressed="false" data-t="curr"><x-icon name="book" />الدروس <span class="cnt en" id="nLes"></span></button>
+    <button aria-pressed="false" data-t="curr"><x-icon name="book" />الخطوات <span class="cnt en" id="nLes"></span></button>
     <button aria-pressed="false" data-t="tasks"><x-icon name="check-c" />المهام <span class="cnt en" id="nTask"></span></button>
     <button aria-pressed="false" data-t="files"><x-icon name="doc" />الملفات <span class="cnt en" id="nFile"></span></button>
     <button aria-pressed="false" data-t="stu"><x-icon name="users" />الطلاب</button>
@@ -43,7 +43,7 @@
   </div>
 
   <div class="cpane" id="p-curr">
-    <div class="ph" style="margin-bottom:12px"><div><p style="padding:0">رتّب الوحدات والدروس بالسحب. الدرس المجاني بيظهر كمعاينة للزوار.</p></div>
+    <div class="ph" style="margin-bottom:12px"><div><p style="padding:0">رتّب الوحدات وخطواتها (دروس ومهام) بالسحب، والطالب بيشوفها بنفس الترتيب. الدرس المجاني بيظهر كمعاينة للزوار.</p></div>
       <div class="acts"><button class="btn b-o" data-act="add-module"><x-icon name="plus" />وحدة جديدة</button><button class="btn b-p" data-act="add-lesson"><x-icon name="plus" />درس جديد</button></div></div>
     <div id="curr"></div>
   </div>

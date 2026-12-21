@@ -7,6 +7,8 @@ use App\Http\Controllers\Auth\StudentAuthController;
 use App\Http\Controllers\CourseController;
 use App\Http\Controllers\FormController;
 use App\Http\Controllers\PageController;
+use App\Http\Controllers\Student\DashboardController as StudentDashboard;
+use App\Http\Controllers\Student\LearnController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,8 +36,22 @@ Route::middleware('guest')->group(function () {
 });
 Route::post('/logout', [StudentAuthController::class, 'logout'])->middleware('auth')->name('logout');
 
-// لوحة الطالب (لازم تسجيل دخول)
-Route::view('/dashboard', 'pages.student.dashboard')->middleware('auth')->name('dashboard');
+// لوحة الطالب (لازم تسجيل دخول): اللوحة، التقديم على دورة، صفحة الدورة بخطواتها
+Route::middleware('auth')->prefix('dashboard')->group(function () {
+    Route::get('/', [StudentDashboard::class, 'index'])->name('dashboard');
+    Route::post('/apply', [StudentDashboard::class, 'apply'])->middleware('throttle:10,1')->name('dashboard.apply');
+    Route::post('/requests/{enrollment}/cancel', [StudentDashboard::class, 'cancel'])->name('dashboard.cancel');
+    Route::post('/support', [StudentDashboard::class, 'support'])->middleware('throttle:10,1')->name('dashboard.support');
+    Route::put('/profile', [StudentDashboard::class, 'profile'])->name('dashboard.profile');
+    Route::put('/password', [StudentDashboard::class, 'password'])->middleware('throttle:6,1')->name('dashboard.password');
+    Route::post('/notifications/seen', [StudentDashboard::class, 'notesSeen'])->name('dashboard.seen');
+    Route::get('/certificates/{certificate}', [StudentDashboard::class, 'certificate'])->name('dashboard.certificate');
+    Route::get('/submissions/{submission}/file', [StudentDashboard::class, 'submissionFile'])->name('dashboard.submission');
+
+    Route::get('/courses/{slug}', [LearnController::class, 'show'])->name('learn');
+    Route::post('/courses/{slug}/steps/{key}', [LearnController::class, 'step'])->where('key', '[lt]\\d+')->name('learn.step');
+    Route::post('/courses/{slug}/tasks/{task}', [LearnController::class, 'submit'])->middleware('throttle:20,1')->name('learn.submit');
+});
 
 // دخول الإدارة (حسابات منفصلة: guard admin)
 Route::middleware('guest:admin')->group(function () {
@@ -47,6 +63,7 @@ Route::middleware('guest:admin')->group(function () {
 Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('/', DashboardController::class)->name('admin');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
+    Route::get('/submissions/{submission}/file', [A::class, 'submissionFile'])->name('admin.submission');
 
     Route::prefix('api')->group(function () {
         Route::post('/courses', [A::class, 'courseStore']);
@@ -79,6 +96,7 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
         Route::post('/students', [A::class, 'studentStore']);
         Route::put('/students/{enrollment}', [A::class, 'studentUpdate']);
         Route::post('/requests/{enrollment}/{decision}', [A::class, 'requestDecide'])->whereIn('decision', ['approve', 'reject']);
+        Route::post('/submissions/{submission}/grade', [A::class, 'submissionGrade']);
         Route::post('/payments', [A::class, 'paymentStore']);
         Route::post('/payments/{payment}/paid', [A::class, 'paymentPaid']);
         Route::post('/certificates', [A::class, 'certificateStore']);

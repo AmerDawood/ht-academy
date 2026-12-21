@@ -23,8 +23,12 @@
         <x-button type="submit" id="rbtn" block style="min-height:54px;font-size:17px">إنشاء الحساب</x-button>
     </form>
 
-    <x-success-message id="rdone">
-        <x-slot:title>أهلاً <span id="rdone-name"></span>، حسابك جاهز</x-slot:title>
-        <x-slot:actions><x-button :href="route('courses.index')" style="margin-top:16px">اختر دورتك الأولى</x-button></x-slot:actions>
-    </x-success-message>
+    {{-- بعد إنشاء الحساب: نافذة ترحيب، وبعدها بننقله على لوحة الطالب --}}
+    <div class="reg-mdl" id="rmdl" role="dialog" aria-modal="true" aria-labelledby="rdone-t" hidden>
+        <x-success-message id="rdone" class="on reg-box">
+            <x-slot:title><span id="rdone-t">أهلاً <span id="rdone-name"></span>، حسابك جاهز</span></x-slot:title>
+            بننقلك هلأ على لوحتك، ومنها بتختار دورتك الأولى.
+            <x-slot:actions><x-button :href="route('dashboard')" id="rgo" style="margin-top:16px">ادخل لوحتك</x-button><span class="reg-bar" aria-hidden="true"><i></i></span></x-slot:actions>
+        </x-success-message>
+    </div>
 </x-layouts.auth>

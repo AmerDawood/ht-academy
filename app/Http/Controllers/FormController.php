@@ -24,6 +24,10 @@ class FormController extends Controller
         abort_if($course->status === 'closed', 422, 'التسجيل بهالدورة مغلق حاليًا');
 
         $user = $request->user('web');
+        if ($user) {
+            $current = $user->enrollments()->where('course_id', $course->id)->whereIn('status', ['pending', 'active', 'graduated', 'suspended'])->first();
+            abort_if($current, 422, $current?->status === 'pending' ? 'قدّمت على هالدورة من قبل وطلبك قيد المراجعة' : 'أنت مسجّل بهالدورة من قبل');
+        }
         $note = collect(['المؤهل' => $data['qualification'] ?? null, 'النمط' => $data['mode'] ?? null, 'الدفعة' => $data['cohort'] ?? null, 'ملاحظات' => $data['note'] ?? null])
             ->filter()->map(fn ($v, $k) => "{$k}: {$v}")->implode(' · ');
 

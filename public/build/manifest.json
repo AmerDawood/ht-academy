@@ -1,6 +1,10 @@
 {
+  "_api-B8HgofAu.js": {
+    "file": "assets/api-B8HgofAu.js",
+    "name": "api"
+  },
   "resources/css/admin.css": {
-    "file": "assets/admin-BLhW3S4a.css",
+    "file": "assets/admin-2UO6r1La.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -9,7 +13,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-BMHMMvil.css",
+    "file": "assets/app-CB7xfZti.css",
     "name": "app",
     "names": [
       "app.css"
@@ -18,12 +22,21 @@
     "isEntry": true
   },
   "resources/css/dashboard.css": {
-    "file": "assets/dashboard-kMCg74my.css",
+    "file": "assets/dashboard-DILd_omq.css",
     "name": "dashboard",
     "names": [
       "dashboard.css"
     ],
     "src": "resources/css/dashboard.css",
+    "isEntry": true
+  },
+  "resources/css/learn.css": {
+    "file": "assets/learn-C_HmxkgD.css",
+    "name": "learn",
+    "names": [
+      "learn.css"
+    ],
+    "src": "resources/css/learn.css",
     "isEntry": true
   },
   "resources/js/admin-login.js": {
@@ -33,21 +46,33 @@
     "isEntry": true
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-DFJ-tv_1.js",
+    "file": "assets/admin-u8O-7_M8.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CJDhm3t-.js",
+    "file": "assets/app-W5Jfw1Nd.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
   },
   "resources/js/dashboard.js": {
-    "file": "assets/dashboard-Df2iVbEC.js",
+    "file": "assets/dashboard-DBFUcGOI.js",
     "name": "dashboard",
     "src": "resources/js/dashboard.js",
-    "isEntry": true
+    "isEntry": true,
+    "imports": [
+      "_api-B8HgofAu.js"
+    ]
+  },
+  "resources/js/learn.js": {
+    "file": "assets/learn-Bw48_JF8.js",
+    "name": "learn",
+    "src": "resources/js/learn.js",
+    "isEntry": true,
+    "imports": [
+      "_api-B8HgofAu.js"
+    ]
   }
 }

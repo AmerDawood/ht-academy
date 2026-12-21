@@ -42,7 +42,13 @@ export default function init() {
       if (r.message) toast(r.message);
       return;
     }
+    // نافذة ترحيب، وبعد ثواني بننقله على لوحة الطالب (أو فورًا لو ضغط الزر)
     $("#rdone-name").textContent = $("#rn").value.trim().split(/\s+/)[0];
-    $("#rform").hidden = true; $("#rdone").classList.add("on");
+    const to = (r.data && r.data.redirect) || $("#rgo").href, m = $("#rmdl");
+    $("#rgo").href = to;
+    document.body.appendChild(m); // برا أي عنصر متحرّك عشان تغطي الشاشة كلها
+    m.hidden = false; requestAnimationFrame(() => m.classList.add("on"));
+    $("#rgo").focus();
+    setTimeout(() => location.assign(to), 2600);
   });
 }

@@ -19,4 +19,16 @@ class CourseModule extends Model
     {
         return $this->hasMany(Lesson::class)->orderBy('sort');
     }
+
+    /** المهام اللي انحطت داخل الوحدة (بتترتب مع الدروس) */
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(CourseTask::class)->orderBy('sort');
+    }
+
+    /** الترتيب الجاي لخطوة جديدة (الدروس والمهام بيتشاركوا نفس الترتيب) */
+    public function nextSort(): int
+    {
+        return max((int) $this->lessons()->max('sort'), (int) $this->tasks()->max('sort')) + 1;
+    }
 }

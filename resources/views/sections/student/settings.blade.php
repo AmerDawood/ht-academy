@@ -1,30 +1,27 @@
-{{-- الإعدادات --}}
+{{-- الإعدادات: بيانات الطالب وكلمة السر --}}
+@php $me = auth()->user(); @endphp
 <section class="view" id="v-settings">
   <div class="g">
     <div class="card s7">
       <div class="ch"><h3><x-icon name="user" />بياناتي</h3></div>
-      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px">@php($me = auth()->user())<span class="av" style="width:64px;height:64px;font-size:20px">{{ \App\Support\AdminData::initials($me?->name ?? '') }}</span><div><b style="color:var(--head)">{{ $me?->name }}</b><p class="muted" style="font-size:13px">طالب منذ {{ $me?->created_at ? \App\Support\AdminData::date($me->created_at) : "" }}</p></div><button class="btn b-o b-s" style="margin-inline-start:auto" data-toast="تغيير الصورة غير مفعّل في النموذج.">تغيير الصورة</button></div>
-      <form class="fm" id="setForm">
-        <label class="f">الاسم الكامل<input id="sName" value="{{ $me?->name }}"></label>
-        <label class="f">رقم الجوال<input id="sPhone" class="en" style="text-align:right" value="{{ $me?->phone }}" inputmode="tel"></label>
-        <label class="f">البريد الإلكتروني<input id="sMail" class="en" style="text-align:right" value="{{ $me?->email }}" type="email"></label>
-        <label class="f">المدينة<select id="sCity"><option>غزة</option><option>خانيونس</option><option>رفح</option><option>دير البلح</option><option>جباليا</option></select></label>
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px"><span class="av" style="width:64px;height:64px;font-size:20px">{{ \App\Support\AdminData::initials($me->name) }}</span><div><b style="color:var(--head)">{{ $me->name }}</b><p class="muted" style="font-size:13px">طالب منذ {{ \App\Support\AdminData::date($me->created_at) }}</p></div></div>
+      <form class="fm" id="setForm" novalidate>
+        <label class="f">الاسم الكامل<input name="name" value="{{ $me->name }}" autocomplete="name"><span class="er" data-e="name"></span></label>
+        <label class="f">رقم الهاتف<input name="phone" class="en" style="text-align:right" value="{{ $me->phone }}" inputmode="tel" autocomplete="tel"><span class="er" data-e="phone"></span></label>
+        <label class="f">البريد الإلكتروني<input name="email" class="en" style="text-align:right" value="{{ $me->email }}" type="email" autocomplete="email"><span class="er" data-e="email"></span></label>
+        <label class="f">الدولة<select name="country">@foreach (config('academy.countries') as $country)<option @selected($country === $me->country)>{{ $country }}</option>@endforeach @if ($me->country && ! in_array($me->country, config('academy.countries')))<option selected>{{ $me->country }}</option>@endif</select></label>
         <div class="full"><button class="btn b-p" type="submit">حفظ التغييرات</button></div>
       </form>
     </div>
-    <div class="s5" style="display:flex;flex-direction:column;gap:18px">
-      <div class="card" style="--d:80ms">
-        <div class="ch"><h3><x-icon name="bell" />الإشعارات</h3></div>
-        <div class="tg"><div><p>مواعيد الجلسات</p><small>تذكير قبل كل جلسة</small></div><input class="sw" type="checkbox" id="n1" checked aria-label="مواعيد الجلسات"></div>
-        <div class="tg"><div><p>النتائج والدرجات</p><small>أول ما تنزل نتيجتك</small></div><input class="sw" type="checkbox" id="n2" checked aria-label="النتائج والدرجات"></div>
-        <div class="tg"><div><p>إعلانات الأكاديمية</p><small>دورات جديدة وفعاليات</small></div><input class="sw" type="checkbox" id="n3" aria-label="إعلانات الأكاديمية"></div>
-        <div class="tg"><div><p>رسائل واتساب</p><small>بالإضافة للبريد</small></div><input class="sw" type="checkbox" id="n4" checked aria-label="رسائل واتساب"></div>
-      </div>
-      <div class="card" style="--d:140ms">
-        <div class="ch"><h3><x-icon name="lock" />الأمان</h3></div>
-        <div class="tg"><div><p>كلمة المرور</p><small>آخر تغيير قبل 3 شهور</small></div><button class="btn b-o b-s" data-toast="تغيير كلمة المرور غير مفعّل في النموذج.">تغيير</button></div>
-        <div class="tg"><div><p>الأجهزة المسجّلة</p><small>جهازين</small></div><button class="btn b-o b-s" data-toast="إدارة الأجهزة غير مفعّلة في النموذج.">عرض</button></div>
-      </div>
+    <div class="card s5" style="--d:80ms">
+      <div class="ch"><h3><x-icon name="lock" />تغيير كلمة السر</h3></div>
+      <form class="fm one" id="pwForm" novalidate>
+        <label class="f">كلمة السر الحالية<input name="current" type="password" autocomplete="current-password"><span class="er" data-e="current"></span></label>
+        <label class="f">كلمة السر الجديدة<input name="password" type="password" autocomplete="new-password"><span class="er" data-e="password"></span></label>
+        <label class="f">تأكيد كلمة السر الجديدة<input name="password_confirmation" type="password" autocomplete="new-password"></label>
+        <p class="muted" style="font-size:12.5px">8 أحرف فأكثر، فيها حرف كبير وصغير ورقم.</p>
+        <div><button class="btn b-o" type="submit"><x-icon name="lock" />تغيير كلمة السر</button></div>
+      </form>
     </div>
   </div>
 </section>

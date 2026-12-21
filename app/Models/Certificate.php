@@ -20,6 +20,11 @@ class Certificate extends Model
         return $this->belongsTo(Course::class);
     }
 
+    public function enrollment(): BelongsTo
+    {
+        return $this->belongsTo(Enrollment::class);
+    }
+
     public function issue(): void
     {
         $this->issued_at = now();

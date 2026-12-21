@@ -49,7 +49,7 @@ class AdminData
 
     public static function boot(?Admin $me = null): array
     {
-        $courses = Course::with(['category', 'trainer', 'modules.lessons', 'tasks', 'files'])
+        $courses = Course::with(['category', 'trainer', 'modules.lessons', 'modules.tasks', 'tasks.submissions.enrollment', 'files'])
             ->withCount(['enrollments as stu' => fn ($q) => $q->whereIn('status', ['active', 'graduated', 'suspended'])])
             ->withSum(['payments as rev' => fn ($q) => $q->where('status', 'paid')], 'amount')
             ->orderBy('sort')->orderBy('id')->get();
@@ -98,11 +98,20 @@ class AdminData
                 'd' => (string) $c->description, 'learn' => implode("\n", $c->learn ?? []), 'who' => implode("\n", $c->audience ?? []), 'req' => (string) $c->requirements,
             ])->all(),
             'curriculum' => $courses->mapWithKeys(fn (Course $c) => [$c->slug => [
-                'curr' => $c->modules->map(fn ($m) => ['id' => $m->id, 't' => $m->title, 'les' => $m->lessons->map(fn ($l) => [$l->title, $l->type, (string) $l->duration, $l->is_free ? 1 : 0, $l->id, (string) $l->video_url, (string) $l->description, $l->attachment ? Storage::disk('public')->url($l->attachment) : ''])->all()])->all(),
+                // خطوات كل وحدة: الدروس والمهام مع بعض بالترتيب. آخر خانة: l درس، t مهمة
+                'curr' => $c->modules->map(fn ($m) => ['id' => $m->id, 't' => $m->title, 'les' => $m->lessons->map(fn ($l) => ['sort' => $l->sort, 'k' => 0, 'row' => [$l->title, $l->type, (string) $l->duration, $l->is_free ? 1 : 0, $l->id, (string) $l->video_url, (string) $l->description, $l->attachment ? Storage::disk('public')->url($l->attachment) : '', 'l']])
+                    ->concat($m->tasks->map(fn ($t) => ['sort' => $t->sort, 'k' => 1, 'row' => [$t->title, 'task', $t->due_date ? 'التسليم '.self::date($t->due_date) : '', 0, $t->id, '', (string) $t->instructions, $t->attachment ? Storage::disk('public')->url($t->attachment) : '', 't']]))
+                    ->sortBy([['sort', 'asc'], ['k', 'asc']])->pluck('row')->values()->all()])->all(),
                 'tasks' => $c->tasks->map(fn ($t) => [
                     'id' => $t->id, 't' => $t->title, 'd' => (string) $t->instructions, 'due' => $t->due_date ? self::date($t->due_date) : 'بدون موعد', 'dueRaw' => $t->due_date?->format('Y-m-d') ?? '',
-                    'grade' => $t->max_grade, 'how' => $t->submission_type, 'late' => $t->allow_late, 'sub' => 0, 'of' => (int) $c->stu,
+                    'grade' => $t->max_grade, 'how' => $t->submission_type, 'late' => $t->allow_late, 'sub' => $t->submissions->whereNotNull('submitted_at')->count(), 'of' => (int) $c->stu,
                     'file' => $t->attachment ? Storage::disk('public')->url($t->attachment) : '',
+                    'm' => (int) $t->course_module_id, 'mt' => (string) $c->modules->firstWhere('id', $t->course_module_id)?->title,
+                    'subs' => $t->submissions->whereNotNull('submitted_at')->sortByDesc('submitted_at')->values()->map(fn ($sb) => [
+                        'id' => $sb->id, 'n' => $sb->enrollment?->name ?? '—', 'w' => self::ago($sb->submitted_at), 'b' => (string) $sb->body,
+                        'f' => $sb->file ? route('admin.submission', $sb) : '', 'fn' => (string) $sb->file_name,
+                        'g' => $sb->grade, 'fb' => (string) $sb->feedback, 'ok' => $sb->graded_at ? 1 : 0,
+                    ])->all(),
                 ])->all(),
                 'files' => $c->files->map(fn ($f) => [$f->name, $f->ext, self::size($f->size), $f->id, Storage::disk('public')->url($f->path)])->all(),
             ]])->all(),
