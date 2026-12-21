@@ -29,7 +29,7 @@ class DashboardController extends Controller
     /** تقديم طلب تسجيل بدورة من اللوحة (بيصير طلب بانتظار موافقة الإدارة) */
     public function apply(Request $request): JsonResponse
     {
-        $data = $request->validate(['course' => 'required|string', 'note' => 'nullable|string|max:1000']);
+        $data = $request->validate(['course' => 'required|string', 'note' => 'nullable|string|max:1000', 'receipt' => Enrollment::RECEIPT_RULE], Enrollment::RECEIPT_MESSAGES);
         $user = $request->user();
         $course = Course::visible()->where('slug', $data['course'])->first();
         abort_unless($course, 422, 'الدورة مش متاحة');
@@ -41,7 +41,7 @@ class DashboardController extends Controller
         Enrollment::create([
             'user_id' => $user->id, 'course_id' => $course->id, 'name' => $user->name, 'phone' => $user->phone, 'email' => $user->email,
             'note' => isset($data['note']) && trim($data['note']) !== '' ? 'ملاحظات: '.trim($data['note']) : null, 'status' => 'pending',
-        ]);
+        ] + Enrollment::storeReceipt($request->file('receipt')));
 
         return response()->json(['ok' => true]);
     }
@@ -51,6 +51,9 @@ class DashboardController extends Controller
     {
         abort_unless($enrollment->user_id === $request->user()->id, 404);
         abort_unless($enrollment->status === 'pending', 422, 'الطلب انحسم من قبل');
+        if ($enrollment->receipt) {
+            Storage::disk('local')->delete($enrollment->receipt);
+        }
         $enrollment->delete();
 
         return response()->json(['ok' => true]);

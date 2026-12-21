@@ -5,3 +5,22 @@
 .crumbs a:hover{color:#fff}
 .ph-hero h1{font-size:clamp(32px,4.6vw,54px);margin-top:12px}
 .ph-hero p{color:rgba(255,255,255,.93);margin-top:10px;max-width:640px;font-size:17px}
+
+/* رأس بسيط للصفحات الداخلية: بدون بانر ولا صور، العنوان على خلفية الصفحة */
+.ph-hero.ph-plain{background:none;color:var(--ink);padding:40px 0 8px;overflow:visible}
+.ph-hero.ph-plain::after{display:none}
+.ph-plain .crumbs{color:var(--muted)}
+.ph-plain .crumbs a:hover{color:var(--brand)}
+.ph-plain h1{color:var(--brand);font-size:clamp(28px,3.6vw,42px)}
+.ph-plain p{color:var(--muted)}
+.ph-plain .pill.d{background:var(--soft);color:var(--brand)}
+.ph-plain.ph-hero .wrap>*{opacity:1;animation:none}
+.ph-plain .cd-top h1,.cd-top.ph-plain h1{color:var(--brand)}
+.ph-plain .cat{color:var(--accent)!important}
+.ph-plain #c-en{color:var(--muted)}
+.ph-plain .mpills span{border-color:var(--line);background:var(--card);color:var(--ink)}
+.ph-plain .mpills .ic{color:var(--accent)}
+.ph-plain .ins .av{background:var(--soft);color:var(--brand)}
+.ph-plain .ins small{color:var(--muted)}
+.ph-plain .ins b{color:var(--brand)}
+@media(max-width:700px){.ph-hero.ph-plain{padding:26px 0 4px}}

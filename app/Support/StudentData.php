@@ -50,7 +50,7 @@ class StudentData
             'courses' => $courses,
             'requests' => $requests->map(fn (Enrollment $e) => [
                 'id' => $e->id, 'status' => $e->status, 'title' => $e->course->title, 'slug' => $e->course->slug,
-                'img' => $e->course->imageUrl(), 'when' => AdminData::date($e->created_at), 'ago' => AdminData::ago($e->updated_at),
+                'img' => $e->course->imageUrl(), 'when' => AdminData::date($e->created_at), 'receipt' => (bool) $e->receipt, 'ago' => AdminData::ago($e->updated_at),
             ])->all(),
             'catalog' => static::catalog($enrollments),
             'categories' => Courses::categories(),

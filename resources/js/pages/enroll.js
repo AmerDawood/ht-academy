@@ -40,16 +40,28 @@ export default function init() {
     $("#eform").scrollIntoView({ behavior: "smooth", block: "start" });
   };
   $$("[data-go]").forEach(b => b.addEventListener("click", () => go(+b.dataset.go)));
+  $("#ercpt").addEventListener("change", e => {
+    const f = e.target.files[0], d = $(".rdrop");
+    d.classList.toggle("has", !!f); d.classList.remove("bad"); $("#ercpt-e").textContent = "";
+    $(".rdrop b").textContent = f ? f.name : "ارفع صورة إشعار الدفع";
+  });
   $("#eform").addEventListener("submit", async e => {
     e.preventDefault();
+    const rc = $("#ercpt");
+    if (!rc.files.length) { $("#ercpt-e").textContent = "ارفع صورة إشعار الدفع"; $(".rdrop").classList.add("bad"); toast("ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك"); return; }
     if (!$("#eagree").checked) { toast("يلزم الموافقة على الشروط والأحكام وسياسة الخصوصية"); return; }
     const { c, mode, coh } = sum(), btn = $("#eform button[type=submit]");
     if (btn) btn.disabled = true;
-    const r = await post(url.enrollPost(), { course: c.id, name: $("#en").value.trim(), phone: $("#ecc").value + " " + $("#ep").value.trim(), email: $("#em").value.trim() || null, qualification: $("#eq").value, mode, cohort: coh, note: ($("#enote") || {}).value || null });
+    const fd = new FormData();
+    Object.entries({ course: c.id, name: $("#en").value.trim(), phone: $("#ecc").value + " " + $("#ep").value.trim(), email: $("#em").value.trim(), qualification: $("#eq").value, mode, cohort: coh, note: ($("#enote") || {}).value || "" })
+      .forEach(([k, v]) => { if (v) fd.append(k, v); });
+    fd.append("receipt", rc.files[0]);
+    const r = await post(url.enrollPost(), fd);
     if (btn) btn.disabled = false;
     if (!r.ok) {
       const first = Object.values(r.errors)[0];
       if (r.errors.name || r.errors.phone || r.errors.email) go(1);
+      if (r.errors.receipt) { $("#ercpt-e").textContent = r.errors.receipt; $(".rdrop").classList.add("bad"); }
       toast(first || r.message || "صار خطأ، جرّب مرة ثانية.");
       return;
     }

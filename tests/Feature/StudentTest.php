@@ -48,6 +48,11 @@ class StudentTest extends TestCase
         return compact('m', 'video', 'task', 'file', 'loose');
     }
 
+    private function receipt(): UploadedFile
+    {
+        return UploadedFile::fake()->image('إشعار-الدفع.jpg', 600, 800);
+    }
+
     private function enroll(string $status = 'active'): Enrollment
     {
         return Enrollment::create(['user_id' => $this->student->id, 'course_id' => $this->course->id, 'name' => $this->student->name,
@@ -57,7 +62,7 @@ class StudentTest extends TestCase
     public function test_new_student_sees_the_light_dashboard_with_courses_to_pick(): void
     {
         $this->actingAs($this->student)->get('/dashboard')->assertOk()
-            ->assertSee('خلّينا نبدأ رحلتك')
+            ->assertSee('خلّينا نبدأ')
             ->assertSee($this->course->title)
             ->assertSee('data-apply="'.$this->course->slug.'"', false)
             ->assertSee('id="v-explore"', false)
@@ -68,32 +73,37 @@ class StudentTest extends TestCase
     public function test_student_applies_from_the_dashboard_and_waits_for_review(): void
     {
         $this->actingAs($this->student);
-        $this->postJson('/dashboard/apply', ['course' => $this->course->slug, 'note' => 'بفضّل المسائي'])->assertOk();
-        $this->postJson('/dashboard/apply', ['course' => $this->course->slug])->assertStatus(422)->assertJson(['message' => 'قدّمت على هالدورة من قبل وطلبك قيد المراجعة']);
+        Storage::fake('local');
+        $this->postJson('/dashboard/apply', ['course' => $this->course->slug])->assertJsonValidationErrors('receipt');
+        $this->post('/dashboard/apply', ['course' => $this->course->slug, 'note' => 'بفضّل المسائي', 'receipt' => $this->receipt()], ['Accept' => 'application/json'])->assertOk();
+        $this->post('/dashboard/apply', ['course' => $this->course->slug, 'receipt' => $this->receipt()], ['Accept' => 'application/json'])->assertStatus(422)->assertJson(['message' => 'قدّمت على هالدورة من قبل وطلبك قيد المراجعة']);
 
         $e = Enrollment::firstWhere('user_id', $this->student->id);
         $this->assertSame('pending', $e->status);
         $this->assertSame('+970 599123456', $e->phone);
         $this->assertStringContainsString('بفضّل المسائي', $e->note);
 
-        $this->get('/dashboard')->assertOk()->assertSee('طلبك قيد المراجعة')->assertSee('إلغاء الطلب');
+        $this->get('/dashboard')->assertOk()->assertSee('طلبك قيد المراجعة')->assertSee('مع إشعار الدفع')->assertSee('إلغاء الطلب');
+        Storage::disk('local')->assertExists($e->receipt);
         // ما بيقدر يفتح الدورة قبل الموافقة
         $this->get('/dashboard/courses/'.$this->course->slug)->assertRedirect('/dashboard');
 
         $this->postJson("/dashboard/requests/{$e->id}/cancel")->assertOk();
         $this->assertModelMissing($e);
+        Storage::disk('local')->assertMissing($e->receipt);
     }
 
     public function test_enroll_form_does_not_duplicate_requests_for_a_signed_in_student(): void
     {
         $this->enroll('pending');
-        $this->actingAs($this->student)->postJson('/enroll', ['course' => $this->course->slug, 'name' => 'سلمى ناصر', 'phone' => '0599123456'])->assertStatus(422);
+        $this->actingAs($this->student)->post('/enroll', ['course' => $this->course->slug, 'name' => 'سلمى ناصر', 'phone' => '0599123456', 'receipt' => $this->receipt()], ['Accept' => 'application/json'])->assertStatus(422);
         $this->assertSame(1, Enrollment::count());
     }
 
     public function test_admin_approval_opens_the_full_dashboard(): void
     {
-        $this->actingAs($this->student)->postJson('/dashboard/apply', ['course' => $this->course->slug])->assertOk();
+        Storage::fake('local');
+        $this->actingAs($this->student)->post('/dashboard/apply', ['course' => $this->course->slug, 'receipt' => $this->receipt()], ['Accept' => 'application/json'])->assertOk();
         $e = Enrollment::firstWhere('user_id', $this->student->id);
 
         $this->actingAs(Admin::create(['name' => 'مدير', 'email' => 'a@example.com', 'password' => 'Admin-Pass-2026']), 'admin')
@@ -104,7 +114,7 @@ class StudentTest extends TestCase
             ->assertSee('id="v-courses"', false)->assertSee('id="v-tasks"', false)
             ->assertSee('أهلاً بعودتك يا سلمى')
             ->assertSee('انقبل طلبك بدورة')
-            ->assertSee('مستحقة');
+            ->assertSee('مدفوعة');
     }
 
     public function test_course_page_shows_steps_in_the_admin_order(): void
@@ -234,6 +244,15 @@ class StudentTest extends TestCase
         $cert->issue();
         $this->get("/dashboard/certificates/{$cert->id}")->assertOk()->assertSee('سلمى ناصر')->assertSee($cert->fresh()->number);
         $this->actingAs(User::factory()->create())->get("/dashboard/certificates/{$cert->id}")->assertNotFound();
+    }
+
+    public function test_inner_pages_have_no_banner_but_home_keeps_its_hero(): void
+    {
+        foreach (['/courses', '/courses/'.$this->course->slug, '/enroll', '/contact', '/terms', '/privacy'] as $url) {
+            $this->get($url)->assertOk()->assertSee('ph-plain', false)->assertDontSee('ph-wave', false);
+        }
+        $this->get('/enroll')->assertSee('ارفع صورة إشعار الدفع');
+        $this->get('/')->assertOk()->assertDontSee('ph-plain', false);
     }
 
     public function test_register_page_has_the_welcome_modal(): void

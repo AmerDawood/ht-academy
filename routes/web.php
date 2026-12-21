@@ -64,6 +64,7 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('/', DashboardController::class)->name('admin');
     Route::post('/logout', [AdminAuthController::class, 'logout'])->name('admin.logout');
     Route::get('/submissions/{submission}/file', [A::class, 'submissionFile'])->name('admin.submission');
+    Route::get('/enrollments/{enrollment}/receipt', [A::class, 'receipt'])->name('admin.receipt');
 
     Route::prefix('api')->group(function () {
         Route::post('/courses', [A::class, 'courseStore']);

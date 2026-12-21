@@ -71,17 +71,29 @@ class AdminTest extends TestCase
 
     public function test_enrollment_request_flow_and_payments(): void
     {
-        $this->postJson('/enroll', ['course' => 'bls', 'name' => 'مريم أبو عيدة', 'phone' => '+970 599302118'])->assertOk();
+        Storage::fake('local');
+        $form = ['course' => 'bls', 'name' => 'مريم أبو عيدة', 'phone' => '+970 599302118'];
+        // إشعار الدفع إلزامي
+        $this->postJson('/enroll', $form)->assertJsonValidationErrors('receipt');
+        $this->post('/enroll', $form + ['receipt' => UploadedFile::fake()->create('إشعار.pdf', 300, 'application/pdf')], ['Accept' => 'application/json'])->assertOk();
         $e = Enrollment::firstWhere('name', 'مريم أبو عيدة');
         $this->assertSame('pending', $e->status);
+        Storage::disk('local')->assertExists($e->receipt);
+        $this->getJson('/admin')->assertOk();
+        $this->postJson("/admin/api/requests/{$e->id}/approve")->assertOk()->assertJsonPath('stats.collected', 150);
+        $this->get("/admin/enrollments/{$e->id}/receipt")->assertOk();
 
-        $this->postJson("/admin/api/requests/{$e->id}/approve")->assertOk();
         $this->assertSame('active', $e->fresh()->status);
         $payment = Payment::firstWhere('enrollment_id', $e->id);
-        $this->assertSame('due', $payment->status);
+        $this->assertSame('paid', $payment->status); // رفع إشعار: الرسوم مدفوعة بالتحويل
         $this->assertSame(150, $payment->amount);
 
-        $this->postJson("/admin/api/payments/{$payment->id}/paid", ['m' => 'نقدًا'])->assertOk()->assertJsonPath('stats.collected', 150);
+        // طلب بدون إشعار (مضاف قديمًا) بينسجل عليه دفعة مستحقة
+        $old = Enrollment::create(['name' => 'طالب قديم', 'course_id' => $e->course_id, 'status' => 'pending']);
+        $this->postJson("/admin/api/requests/{$old->id}/approve")->assertOk();
+        $due = Payment::firstWhere('enrollment_id', $old->id);
+        $this->assertSame('due', $due->status);
+        $this->postJson("/admin/api/payments/{$due->id}/paid", ['m' => 'نقدًا'])->assertOk()->assertJsonPath('stats.collected', 300);
         $this->putJson("/admin/api/students/{$e->id}", ['status' => 'graduated'])->assertOk()->assertJsonCount(1, 'certs');
     }
 

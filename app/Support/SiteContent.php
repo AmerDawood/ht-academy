@@ -175,6 +175,7 @@ class SiteContent
             'address' => config('academy.contact.address'),
             'hours' => config('academy.contact.hours'),
             'currency' => 'شيكل (₪)',
+            'payment' => 'حوّل رسوم الدورة على حساب الأكاديمية، وصوّر إشعار التحويل وارفعه مع طلبك. لتفاصيل الحساب أو أي سؤال عن الدفع تواصل معنا على واتساب.',
         ], array_filter($saved, fn ($v) => $v !== null && $v !== ''));
     }
 

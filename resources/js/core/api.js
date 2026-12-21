@@ -4,8 +4,11 @@
  */
 export async function post(url, body) {
   const token = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  const isForm = body instanceof FormData; // مع ملفات: بنبعت FormData كما هي
+  const headers = { "Accept": "application/json", "X-CSRF-TOKEN": token, "X-Requested-With": "XMLHttpRequest" };
+  if (!isForm) headers["Content-Type"] = "application/json";
   try {
-    const r = await fetch(url, { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "Accept": "application/json", "X-CSRF-TOKEN": token, "X-Requested-With": "XMLHttpRequest" }, body: JSON.stringify(body) });
+    const r = await fetch(url, { method: "POST", credentials: "same-origin", headers, body: isForm ? body : JSON.stringify(body) });
     const data = await r.json().catch(() => ({}));
     if (r.ok) return { ok: true, data, errors: {} };
     const errors = Object.fromEntries(Object.entries(data.errors || {}).map(([k, v]) => [k, v[0]]));

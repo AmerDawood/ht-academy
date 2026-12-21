@@ -11,6 +11,7 @@
       <label class="f">العنوان<input name="address" value="غزة، فلسطين"></label>
       <label class="f full">ساعات الدوام<input name="hours" value="السبت إلى الخميس، 9:00 ص حتى 5:00 م"></label>
       <label class="f">العملة<select name="currency"><option>شيكل (₪)</option></select></label>
+      <label class="f full">تعليمات الدفع<textarea name="payment" rows="3" placeholder="مثلًا: اسم البنك ورقم الحساب أو المحفظة، وكيف يرفع الطالب الإشعار"></textarea><small class="muted" style="font-weight:400;font-size:12.5px">بتظهر للطالب لما يقدّم على دورة ويرفع إشعار الدفع</small></label>
             <div class="full" style="display:flex;justify-content:flex-end"><button class="btn b-p"><x-icon name="check" />حفظ</button></div>
     </form>
     <div class="s5" style="display:flex;flex-direction:column;gap:18px">

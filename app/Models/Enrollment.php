@@ -6,11 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Http\UploadedFile;
 
 /** تسجيل طالب بدورة. pending = طلب جديد، active = طالب نشط ... */
 class Enrollment extends Model
 {
-    protected $fillable = ['user_id', 'course_id', 'name', 'phone', 'email', 'note', 'status', 'progress', 'approved_at', 'completed_at', 'last_step'];
+    protected $fillable = ['user_id', 'course_id', 'name', 'phone', 'email', 'note', 'receipt', 'receipt_name', 'status', 'progress', 'approved_at', 'completed_at', 'last_step'];
 
     /** الحالات اللي بيقدر فيها الطالب يفتح محتوى الدورة */
     public const OPEN = ['active', 'graduated'];
@@ -53,6 +54,17 @@ class Enrollment extends Model
     public function isOpen(): bool
     {
         return in_array($this->status, self::OPEN, true);
+    }
+
+    /** قاعدة رفع إشعار الدفع: صورة أو PDF حتى 10 ميغا */
+    public const RECEIPT_RULE = 'required|file|mimes:jpg,jpeg,png,webp,heic,pdf|max:10240';
+
+    public const RECEIPT_MESSAGES = ['receipt.required' => 'ارفع صورة إشعار الدفع', 'receipt.mimes' => 'الإشعار لازم يكون صورة أو PDF', 'receipt.max' => 'حجم الملف أكبر من 10 ميغا', 'receipt.*' => 'ارفع صورة إشعار الدفع'];
+
+    /** بيخزّن إشعار الدفع على القرص الخاص */
+    public static function storeReceipt(UploadedFile $file): array
+    {
+        return ['receipt' => $file->store('receipts', 'local'), 'receipt_name' => $file->getClientOriginalName()];
     }
 
     /** رقم الطالب الظاهر (HT-24017) */

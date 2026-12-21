@@ -102,7 +102,8 @@ document.addEventListener("click", e => {
   if (b && mdl) {
     $("#apImg").src = b.dataset.img; $("#apT").textContent = b.dataset.title; $("#apMeta").textContent = b.dataset.meta;
     $("#apPrice").textContent = b.dataset.price; $("#apUrl").href = b.dataset.url;
-    const f = $("#applyForm"); f.course.value = b.dataset.apply; f.note.value = "";
+    const f = $("#applyForm"); f.course.value = b.dataset.apply; f.note.value = ""; f.receipt.value = "";
+    $("#apDrop").classList.remove("has", "bad"); $("#apDrop b").textContent = "ارفع صورة إشعار الدفع"; showErrors(f, {});
     mdl.hidden = false; requestAnimationFrame(() => mdl.classList.add("on"));
     document.body.style.overflow = "hidden";
     setTimeout(() => $("#apBtn").focus(), 60);
@@ -113,11 +114,18 @@ document.addEventListener("click", e => {
 $("#applyForm")?.addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, btn = $("#apBtn"); btn.disabled = true;
-  const r = await send("POST", R.apply, { course: f.course.value, note: f.note.value });
+  if (!f.receipt.files.length) { showErrors(f, { receipt: "ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك" }); $("#apDrop").classList.add("bad"); btn.disabled = false; return; }
+  const r = await send("POST", R.apply, new FormData(f));
   btn.disabled = false;
-  if (!r.ok) { toast(r.message || "ما قدرنا نبعت الطلب."); return; }
+  if (!r.ok) { showErrors(f, r.errors); if (!Object.keys(r.errors).length) toast(r.message || "ما قدرنا نبعت الطلب."); return; }
   closeModal(); toast("وصل طلبك! الإدارة بتراجعه وبتبلغك.");
   setTimeout(() => { location.hash = "overview"; location.reload(); }, 900);
+});
+
+$("#apRcpt")?.addEventListener("change", e => {
+  const f = e.target.files[0], d = $("#apDrop");
+  d.classList.toggle("has", !!f); d.classList.remove("bad"); $("b", d).textContent = f ? f.name : "ارفع صورة إشعار الدفع";
+  showErrors($("#applyForm"), {});
 });
 
 /* إلغاء طلب قيد المراجعة: الضغطة الأولى بتسأل، الثانية بتلغي */

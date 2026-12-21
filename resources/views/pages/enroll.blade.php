@@ -1,11 +1,11 @@
 {{-- التسجيل في دورة: 3 خطوات (resources/js/pages/enroll.js) --}}
 <x-layouts.app title="التسجيل في دورة" page="enroll" :course="$course['id'] ?? null">
-    <x-page-hero title="التسجيل في دورة" text="ثلاث خطوات بسيطة، وبيتواصل معك فريق الأكاديمية لتأكيد مقعدك." :crumbs="[['label' => 'الدورات', 'url' => route('courses.index')], ['label' => 'التسجيل']]" :photos="['10', '04', '03', '06']" />
+    <x-page-hero title="التسجيل في دورة" text="ثلاث خطوات بسيطة، وبيتواصل معك فريق الأكاديمية لتأكيد مقعدك." :crumbs="[['label' => 'الدورات', 'url' => route('courses.index')], ['label' => 'التسجيل']]" />
 
-    <section class="sec" style="padding-top:48px">
+    <section class="sec" style="padding-top:28px">
         <div class="wrap cd-lay">
             <div class="panel" style="padding:clamp(20px,3vw,34px)">
-                <div class="steps-h"><div class="on"><i></i>الدورة والموعد</div><div><i></i>بياناتك</div><div><i></i>المراجعة</div></div>
+                <div class="steps-h"><div class="on"><i></i>الدورة والموعد</div><div><i></i>بياناتك</div><div><i></i>الدفع والمراجعة</div></div>
 
                 <form id="eform" novalidate>
                     {{-- الخطوة 1: الدورة والموعد --}}
@@ -28,18 +28,23 @@
                         <div class="nav2"><x-button variant="o" data-go="0">السابق</x-button><x-button data-go="2" icon="arrow-l">التالي</x-button></div>
                     </div>
 
-                    {{-- الخطوة 3: المراجعة --}}
+                    {{-- الخطوة 3: إشعار الدفع (إلزامي عشان ينقبل الطلب) والمراجعة --}}
                     <div class="stp">
                         <div class="review" id="erev"></div>
+                        <div class="paybox">
+                            <b><x-icon name="pay" />ادفع الرسوم وارفع الإشعار</b>
+                            <p>{{ \App\Support\SiteContent::academy()['payment'] }}</p>
+                            <label class="rdrop" for="ercpt"><input type="file" id="ercpt" name="receipt" accept="image/*,application/pdf"><x-icon name="upload" /><span><b>ارفع صورة إشعار الدفع</b><small>صورة أو PDF، حتى 10 ميغا</small></span></label>
+                            <div class="err" id="ercpt-e"></div>
+                        </div>
                         <x-form.agree id="eagree" prefix="قرأت وأوافق على" />
                         <div class="nav2"><x-button variant="o" data-go="1">السابق</x-button><x-button variant="a" type="submit" icon="send">أرسل طلب التسجيل</x-button></div>
-                        <p class="hint">نسخة تجريبية: الطلب لا يُرسل فعليًا بعد.</p>
                     </div>
                 </form>
 
                 <x-success-message id="edone" title="وصلنا طلب تسجيلك">
-                    فريق الأكاديمية بيتواصل معك قريبًا لتأكيد المقعد وطريقة الدفع.
-                    <x-slot:actions><x-button :href="route('register')" style="margin-top:16px">أنشئ حسابك لمتابعة الطلب</x-button></x-slot:actions>
+                    الإدارة بتراجع إشعار الدفع، وأول ما ينقبل طلبك بتفتحلك الدورة وبنتواصل معك لتأكيد المقعد.
+                    <x-slot:actions>@auth<x-button :href="route('dashboard')" style="margin-top:16px">تابع طلبك من لوحتك</x-button>@else<x-button :href="route('register')" style="margin-top:16px">أنشئ حسابك لمتابعة الطلب</x-button>@endauth</x-slot:actions>
                 </x-success-message>
             </div>
 

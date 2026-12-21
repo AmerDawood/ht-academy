@@ -14,7 +14,22 @@
 .opt input:checked+span{border-color:var(--teal);background:color-mix(in srgb,var(--aqua) 10%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--aqua) 22%,transparent)}
 .opt input:focus-visible+span{outline:3px solid var(--aqua)}
 .sum{position:sticky;top:100px}
-.sum .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.sum .row,.review .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.review .row:last-child{border-bottom:0}
+.review .row span{color:var(--muted)}
 .sum .row span{color:var(--muted)}
 .review{display:grid;gap:0;border:1px solid var(--line);border-radius:16px;padding:6px 16px}
 .nav2{display:flex;justify-content:space-between;gap:12px;margin-top:8px}
+
+/* إشعار الدفع (إلزامي) بالخطوة الأخيرة */
+.paybox{margin:18px 0 6px;padding:16px 18px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+.paybox>b{display:flex;align-items:center;gap:8px;color:var(--brand);font-size:16px}
+.paybox>b .ic{color:var(--accent)}
+.paybox p{color:var(--muted);font-size:14.5px;margin:6px 0 12px;line-height:1.8}
+.rdrop{display:flex;align-items:center;gap:12px;padding:14px 16px;border:2px dashed var(--line);border-radius:14px;background:var(--card);cursor:pointer;transition:border-color .25s}
+.rdrop:hover{border-color:var(--accent)}
+.rdrop input{position:absolute;width:1px;height:1px;opacity:0}
+.rdrop>.ic{color:var(--accent);width:24px;height:24px}
+.rdrop b{display:block;color:var(--brand);font-size:15px}.rdrop small{color:var(--muted);font-size:13px}
+.rdrop.has{border-style:solid;border-color:var(--ok)}
+.rdrop.bad{border-color:var(--bad)}

@@ -1,9 +1,9 @@
 {{-- تواصل معنا (resources/js/pages/contact.js) --}}
 @php($contact = \App\Support\SiteContent::academy())
 <x-layouts.app title="تواصل معنا" page="contact" :fab="false">
-    <x-page-hero title="تواصل معنا" text="عندك استفسار عن دورة أو التسجيل أو الشراكات؟ اكتب لنا ومنرد عليك خلال يوم عمل." :crumbs="[['label' => 'تواصل معنا']]" :photos="['07', '01', '04', '08']" />
+    <x-page-hero title="تواصل معنا" text="عندك استفسار عن دورة أو التسجيل أو الشراكات؟ اكتب لنا ومنرد عليك خلال يوم عمل." :crumbs="[['label' => 'تواصل معنا']]" />
 
-    <section class="sec" style="padding-top:48px">
+    <section class="sec" style="padding-top:28px">
         <div class="wrap ct-lay">
             <div class="ccards">
                 <x-contact-card icon="phone" label="الهاتف" :value="$contact['phone']" />

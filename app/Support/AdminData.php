@@ -121,6 +121,7 @@ class AdminData
             ])->all(),
             'requests' => $enrollments->where('status', 'pending')->values()->map(fn (Enrollment $e) => [
                 'eid' => $e->id, 'n' => $e->name, 'ph' => (string) $e->phone, 'c' => $e->course?->slug, 'when' => self::ago($e->created_at), 'note' => (string) ($e->note ?: ($e->email ?: '')),
+                'rc' => $e->receipt ? route('admin.receipt', $e) : '', 'rcn' => (string) $e->receipt_name,
             ])->all(),
             'payments' => $payments->map(fn (Payment $p) => [
                 'id' => $p->invoice_no, 'db' => $p->id, 's' => $p->payer_name, 'c' => $p->course?->slug, 'a' => $p->amount, 'm' => $p->method ?: '—',

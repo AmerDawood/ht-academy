@@ -3,14 +3,14 @@
     toc: ['id' => 'العنوان', ...] بنفس ترتيب أقسام <section id="..."> في الـ slot
 --}}
 @props(['title', 'text', 'updated', 'toc' => []])
-<x-page-hero :title="$title" :text="$text" :crumbs="[['label' => $title]]" :photos="['06', '09', '01', '05']">
+<x-page-hero :title="$title" :text="$text" :crumbs="[['label' => $title]]">
     <div class="meta-row">
-        <span class="pill d" style="background:rgba(255,255,255,.18)"><x-icon name="calendar" /> آخر تحديث: {{ $updated }}</span>
-        <span class="pill d" style="background:rgba(255,255,255,.18)"><x-icon name="doc" /> {{ count($toc) }} بنود</span>
+        <span class="pill d"><x-icon name="calendar" /> آخر تحديث: {{ $updated }}</span>
+        <span class="pill d"><x-icon name="doc" /> {{ count($toc) }} بنود</span>
     </div>
 </x-page-hero>
 
-<section class="sec" style="padding-top:48px">
+<section class="sec" style="padding-top:28px">
     <div class="wrap doc-lay">
         <nav class="toc" aria-label="محتويات الصفحة">
             <h4>المحتويات</h4>

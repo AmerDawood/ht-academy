@@ -4,27 +4,23 @@
     $avg = $d['stats']['avg'];
     $act = $d['activity'];
     $mx = max(1, max(array_column($act['days'], 1)));
-    $mark = $avg >= 100 ? 'خلّصت كل الخطوات' : ($avg >= 50 ? 'تقدّمك ممتاز' : ($avg > 0 ? 'كمّل، أنت ماشي صح' : 'يلا نبدأ'));
 @endphp
 <section class="view" id="v-overview">
   <div class="g">
     <div class="card wel s12">
-      <svg class="ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 H380 l18 -26 16 52 22 -92 20 116 16 -50 H700 l14 -18 14 30 14 -12 H1200"/></svg>
       <div class="tx">
-        <span class="tag">{{ count($d['courses']) > 1 ? count($d['courses']).' دورات بحسابك' : 'دورة '.$c['title'] }}</span>
-        <h2>أهلاً بعودتك يا {{ $d['first'] }}،<br><mark>{{ $mark }}</mark></h2>
+        <span class="tag">{{ count($d['courses']) > 1 ? count($d['courses']).' دورات بحسابك' : $c['title'] }}</span>
+        <h2>أهلاً بعودتك يا {{ $d['first'] }}</h2>
         <p>
-          @if ($c && $c['total'] === 0)
-            الإدارة لسا بتجهّز محتوى «{{ $c['title'] }}»، وأول ما تنزل الدروس بتلاقيها هون.
-          @elseif ($c && $c['percent'] >= 100)
-            أنهيت كل خطوات «{{ $c['title'] }}». الإدارة بتراجع وبتصدر شهادتك.
-          @elseif ($c)
-            أنهيت {{ $avg }}% من خطتك. الخطوة الجاية: «{{ $c['next'] }}» بدورة {{ $c['title'] }}.
+          @if ($c && $c['total'] === 0) الإدارة لسا بتجهّز محتوى الدورة، وأول ما تنزل الدروس بتلاقيها هون.
+          @elseif ($c && $c['percent'] >= 100) أنهيت كل الخطوات، والإدارة بتراجع وبتصدر شهادتك.
+          @elseif ($c && ! $c['done']) دورتك جاهزة. أول خطوة: «{{ $c['next'] }}»
+          @elseif ($c) الخطوة الجاية: «{{ $c['next'] }}»
           @endif
         </p>
         <div class="acts">
-          @if ($c)<a class="btn b-m" href="{{ $c['url'] }}"><x-icon name="play" />{{ $c['done'] ? 'تابع التعلّم' : 'ابدأ أول خطوة' }}</a>@endif
-          <a class="btn b-g" href="#tasks"><x-icon name="quiz" />مهامي</a>
+          @if ($c && $c['total'])<a class="btn b-p" href="{{ $c['url'] }}"><x-icon name="play" />{{ $c['done'] ? 'تابع التعلّم' : 'ابدأ أول خطوة' }}</a>@endif
+          <a class="lnk" href="#tasks">مهامي<x-icon name="arrow-l" style="width:16px" /></a>
         </div>
       </div>
       <div class="ring" data-p="{{ $avg }}"><svg viewBox="0 0 140 140"><circle class="tr" cx="70" cy="70" r="60"/><circle class="vl" cx="70" cy="70" r="60"/></svg><div><b class="en">{{ $avg }}%</b><small>إنجازك</small></div></div>

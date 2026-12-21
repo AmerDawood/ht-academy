@@ -300,3 +300,4 @@ tr.click{cursor:pointer}
 .sbt{font-size:14px;white-space:pre-line;max-height:160px;overflow:auto;background:var(--card);border-radius:12px;padding:8px 12px;border:1px solid var(--line)}
 .sbg{display:grid;grid-template-columns:140px minmax(0,1fr);gap:10px}
 @media(max-width:600px){.mod .add{flex-direction:column}.sbg{grid-template-columns:minmax(0,1fr)}}
+.rcpt{margin-top:4px;font-size:13px}.rcpt .ic{width:15px;height:15px}

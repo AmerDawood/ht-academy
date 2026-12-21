@@ -417,9 +417,12 @@ class ApiController extends Controller
         abort_unless($enrollment->status === 'pending', 422, 'الطلب انحسم من قبل');
         if ($decision === 'approve') {
             $enrollment->update(['status' => 'active', 'approved_at' => now()]);
+            // الطالب رفع إشعار دفع مع طلبه: بتنسجل الرسوم مدفوعة بالتحويل، وإلا دفعة مستحقة
             if ($enrollment->course && ! $enrollment->payments()->exists()) {
+                $paid = (bool) $enrollment->receipt;
                 Payment::create(['enrollment_id' => $enrollment->id, 'course_id' => $enrollment->course_id, 'payer_name' => $enrollment->name,
-                    'amount' => $enrollment->course->price, 'status' => 'due', 'due_date' => now()->addDays(14)]);
+                    'amount' => $enrollment->course->price, 'status' => $paid ? 'paid' : 'due', 'method' => $paid ? 'تحويل (إشعار مرفوع)' : null,
+                    'paid_at' => $paid ? now() : null, 'due_date' => now()->addDays(14)]);
             }
         } else {
             $enrollment->update(['status' => 'rejected']);
@@ -438,6 +441,14 @@ class ApiController extends Controller
         $submission->update(['grade' => $d['grade'], 'feedback' => $d['feedback'] ?? null, 'graded_at' => now()]);
 
         return $this->ok($request);
+    }
+
+    /** إشعار الدفع المرفوع مع طلب التسجيل */
+    public function receipt(Enrollment $enrollment): StreamedResponse
+    {
+        abort_unless($enrollment->receipt && Storage::disk('local')->exists($enrollment->receipt), 404);
+
+        return Storage::disk('local')->response($enrollment->receipt, $enrollment->receipt_name ?: basename($enrollment->receipt));
     }
 
     public function submissionFile(TaskSubmission $submission): StreamedResponse
@@ -510,7 +521,7 @@ class ApiController extends Controller
     public function settings(Request $request): JsonResponse
     {
         $d = $request->validate(['full_name' => 'nullable|string|max:190', 'phone' => 'nullable|string|max:40', 'whatsapp' => 'nullable|string|max:40',
-            'email' => 'nullable|email|max:190', 'address' => 'nullable|string|max:190', 'hours' => 'nullable|string|max:190', 'currency' => 'nullable|string|max:40']);
+            'email' => 'nullable|email|max:190', 'address' => 'nullable|string|max:190', 'hours' => 'nullable|string|max:190', 'currency' => 'nullable|string|max:40', 'payment' => 'nullable|string|max:2000']);
         SiteSetting::put('academy', $d);
 
         return $this->ok($request);
