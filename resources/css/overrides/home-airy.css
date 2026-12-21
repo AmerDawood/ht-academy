@@ -1,0 +1,65 @@
+/*
+ * الرئيسية بأسلوب أخف (21 ديسمبر):
+ * 1) لمسة أخضر فاتح صغيرة (ورقة) جنب ألوان الهوية، 2) طبقة زرقا ناعمة فوق الصور، 3) مساحات بيضا أكتر.
+ * كل القواعد محصورة بالرئيسية (body[data-page=home]) وما بتغيّر ألوان الهوية نفسها.
+ */
+:root{--leaf:#8fd160;--leaf-d:#5fae3a;--leaf-bg:light-dark(#eef8e6,#16331f);--blue-veil:rgba(10,98,142,.30)}
+
+/* ---------- 1) الهيرو: صور أوضح تحت طبقة زرقا ناعمة بدل الغامق ---------- */
+[data-page=home] .hero3{background:#0b4d6a}
+[data-page=home] .hero3 .mosaic img{filter:saturate(.7) brightness(1.06) contrast(.95)}
+[data-page=home] .hero3 .ov{background:
+  radial-gradient(55% 50% at 50% 50%,rgba(1,51,72,.48),transparent 88%),
+  linear-gradient(180deg,rgba(6,88,128,.58) 0,rgba(14,120,160,.40) 42%,rgba(6,88,128,.50) 72%,rgba(1,51,72,.72) 100%)}
+[data-page=home] .hero3 .ov::after{display:none}
+[data-page=home] .hero3 h1,[data-page=home] .hero3 .sub{text-shadow:0 2px 24px rgba(1,40,58,.55)}
+/* لمسة الأخضر بالهيرو: قلب الشارة + خط صغير تحت الكلمة المميزة */
+[data-page=home] .hero3 .hp .ic{color:var(--leaf)}
+[data-page=home] .hero3 h1 .hl{position:relative}
+[data-page=home] .hero3 h1 .hl::after{content:"";position:absolute;inset-inline:22% 22%;bottom:-14px;height:5px;border-radius:5px;background:var(--leaf)}
+[data-page=home] .hero3 .sub{margin-top:26px}
+[data-page=home] .hero3 .hsearch:focus-within{border-color:var(--leaf)}
+[data-page=home] .hs-go:hover{background:#e3f5d6}
+
+/* ---------- 2) طبقة زرقا ناعمة فوق صور الرئيسية ---------- */
+/* بطاقات الدورات */
+[data-page=home] .cc .im::after{background:
+  linear-gradient(180deg,var(--blue-veil),rgba(10,98,142,.10) 45%,rgba(1,51,72,.55))}
+[data-page=home] .cc .im img{filter:saturate(.85)}
+/* الأكثر طلبًا */
+[data-page=home] .rk .p::after{background:
+  linear-gradient(180deg,rgba(10,98,142,.22) 0,rgba(10,98,142,.12) 35%,rgba(3,62,92,.88) 100%)}
+[data-page=home] .rk .p img{filter:saturate(.85)}
+/* من نحن */
+[data-page=home] .about-photo::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,98,142,.26),rgba(10,98,142,.08) 50%,rgba(1,51,72,.30))}
+[data-page=home] .about-photo img{filter:saturate(.85)}
+/* صورة رحلة التعلّم */
+[data-page=home] .st .ph::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--blue-veil),rgba(1,51,72,.25))}
+[data-page=home] .st .ph .pill{z-index:1}
+
+/* ---------- 3) مساحات بيضا أكتر ---------- */
+[data-page=home] .sec{padding:112px 0}
+[data-page=home] .trend{padding:72px 0 64px}
+[data-page=home] .head{max-width:660px;margin-bottom:56px}
+[data-page=home] .head p{margin-top:14px;line-height:1.85}
+[data-page=home] .center{margin-top:44px}
+[data-page=home] .grid{gap:30px}
+[data-page=home] .about-grid{gap:84px}
+[data-page=home] .about-facts{gap:14px;margin:30px 0 36px}
+[data-page=home] .about-facts>div{background:var(--bg);padding:16px}
+[data-page=home] .st{margin-bottom:84px}
+[data-page=home] .st .vis{background:light-dark(#f7fbfc,var(--soft))}
+[data-page=home] .qa{margin-bottom:16px}
+
+/* ---------- لمسة الأخضر بباقي الصفحة: ورقة صغيرة جنب وسم كل قسم ---------- */
+[data-page=home] .head .tag{display:inline-flex;align-items:center;gap:8px;background:light-dark(#fff,var(--soft));color:var(--brand);border:1px solid var(--line);transform:none;padding:4px 14px;border-radius:999px}
+[data-page=home] .head .tag::before{content:"";width:10px;height:10px;flex:none;background:var(--leaf);border-radius:0 100% 0 100%;transform:rotate(-8deg)}
+
+@media(max-width:700px){
+  [data-page=home] .sec{padding:72px 0}
+  [data-page=home] .trend{padding:48px 0 40px}
+  [data-page=home] .head{margin-bottom:36px}
+  [data-page=home] .st{margin-bottom:52px}
+  [data-page=home] .about-grid{gap:52px}
+}
