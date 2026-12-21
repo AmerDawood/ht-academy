@@ -255,6 +255,33 @@ class StudentTest extends TestCase
         $this->get('/')->assertOk()->assertDontSee('ph-plain', false);
     }
 
+    public function test_guest_enrollment_creates_an_account_that_must_set_a_password(): void
+    {
+        Storage::fake('local');
+        $form = ['course' => $this->course->slug, 'name' => 'رامي حسن', 'phone' => '+970 599000111', 'receipt' => $this->receipt()];
+        $this->post('/enroll', $form, ['Accept' => 'application/json'])->assertJsonValidationErrors('email');
+        // بريد إله حساب: لازم يسجّل دخول
+        $this->post('/enroll', $form + ['email' => 'salma@example.com'], ['Accept' => 'application/json'])->assertJsonValidationErrors('email');
+        $this->assertGuest();
+
+        $this->post('/enroll', $form + ['email' => 'rami@example.com'], ['Accept' => 'application/json'])
+            ->assertOk()->assertJson(['redirect' => route('dashboard'), 'account' => true]);
+        $rami = User::firstWhere('email', 'rami@example.com');
+        $this->assertTrue($rami->must_set_password);
+        $this->assertAuthenticatedAs($rami);
+        $this->assertSame('pending', $rami->enrollments()->first()->status);
+
+        $this->get('/dashboard')->assertOk()->assertSee('id="pwSet"', false)->assertSee('طلبك قيد المراجعة');
+        $this->postJson('/dashboard/password/set', ['password' => 'short', 'password_confirmation' => 'short'])->assertJsonValidationErrors('password');
+        $this->postJson('/dashboard/password/set', ['password' => 'Rami-Pass-2026', 'password_confirmation' => 'Rami-Pass-2026'])->assertOk();
+        $this->assertFalse($rami->fresh()->must_set_password);
+        $this->get('/dashboard')->assertDontSee('id="pwSet"', false);
+        $this->postJson('/dashboard/password/set', ['password' => 'Rami-Pass-2027', 'password_confirmation' => 'Rami-Pass-2027'])->assertForbidden();
+
+        $this->post('/logout');
+        $this->postJson('/login', ['email' => 'rami@example.com', 'password' => 'Rami-Pass-2026'])->assertOk();
+    }
+
     public function test_register_page_has_the_welcome_modal(): void
     {
         $this->get('/register')->assertOk()->assertSee('id="rmdl"', false)->assertSee('ادخل لوحتك');

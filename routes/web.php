@@ -44,6 +44,7 @@ Route::middleware('auth')->prefix('dashboard')->group(function () {
     Route::post('/support', [StudentDashboard::class, 'support'])->middleware('throttle:10,1')->name('dashboard.support');
     Route::put('/profile', [StudentDashboard::class, 'profile'])->name('dashboard.profile');
     Route::put('/password', [StudentDashboard::class, 'password'])->middleware('throttle:6,1')->name('dashboard.password');
+    Route::post('/password/set', [StudentDashboard::class, 'setPassword'])->middleware('throttle:10,1')->name('dashboard.password.set');
     Route::post('/notifications/seen', [StudentDashboard::class, 'notesSeen'])->name('dashboard.seen');
     Route::get('/certificates/{certificate}', [StudentDashboard::class, 'certificate'])->name('dashboard.certificate');
     Route::get('/submissions/{submission}/file', [StudentDashboard::class, 'submissionFile'])->name('dashboard.submission');

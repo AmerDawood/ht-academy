@@ -166,6 +166,24 @@ form("#supForm", "POST", R.support, () => { toast("وصلت رسالتك، وب�
 form("#setForm", "PUT", R.profile, () => { toast("انحفظت بياناتك."); setTimeout(() => location.reload(), 900); });
 form("#pwForm", "PUT", R.password, f => { f.reset(); toast("تغيّرت كلمة السر."); });
 
+/* أول دخول لحساب انعمل من طلب تسجيل: كلمة سر إجبارية (النافذة ما بتتسكّر قبل الحفظ) */
+const pw = $("#pwSet");
+if (pw) {
+  document.body.style.overflow = "hidden";
+  requestAnimationFrame(() => pw.classList.add("on"));
+  setTimeout(() => $("input[name=password]", pw).focus(), 300);
+  $("#pwSetForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const f = e.target, btn = $("button[type=submit]", f); btn.disabled = true;
+    const r = await send("POST", R.setPassword, Object.fromEntries(new FormData(f)));
+    btn.disabled = false; showErrors(f, r.errors);
+    if (!r.ok) { if (r.message && !Object.keys(r.errors).length) toast(r.message); return; }
+    pw.classList.remove("on"); document.body.style.overflow = "";
+    setTimeout(() => pw.remove(), 250);
+    toast("تمام، صار لحسابك كلمة سر. بتدخل فيها مع بريدك.");
+  });
+}
+
 /* topbar border on scroll */
 addEventListener("scroll", () => $("#tb").classList.toggle("scr", scrollY > 8), { passive: true });
 

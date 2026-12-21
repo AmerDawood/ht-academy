@@ -27,7 +27,7 @@ export default function init() {
   setMode(); sum();
   const go = n => {
     if (n > step && step === 1) {
-      const ok = [setErr($("#en"), $("#en").value.trim().split(/\s+/).length < 2 ? "اكتب الاسم الأول والعائلة على الأقل" : ""), setErr($("#ep"), !isPhone($("#ep").value) ? "رقم الجوال غير صحيح" : ""), setErr($("#em"), $("#em").value && !isMail($("#em").value) ? "البريد الإلكتروني غير صحيح" : "")].every(Boolean);
+      const ok = [setErr($("#en"), $("#en").value.trim().split(/\s+/).length < 2 ? "اكتب الاسم الأول والعائلة على الأقل" : ""), setErr($("#ep"), !isPhone($("#ep").value) ? "رقم الجوال غير صحيح" : ""), setErr($("#em"), !me && !$("#em").value.trim() ? "اكتب بريدك الإلكتروني، عليه بينعمل حسابك" : ($("#em").value && !isMail($("#em").value) ? "البريد الإلكتروني غير صحيح" : ""))].every(Boolean);
       if (!ok) return;
     }
     step = n;
@@ -60,11 +60,14 @@ export default function init() {
     if (btn) btn.disabled = false;
     if (!r.ok) {
       const first = Object.values(r.errors)[0];
-      if (r.errors.name || r.errors.phone || r.errors.email) go(1);
+      if (r.errors.name || r.errors.phone || r.errors.email) { go(1); if (r.errors.email) setErr($("#em"), r.errors.email); }
       if (r.errors.receipt) { $("#ercpt-e").textContent = r.errors.receipt; $(".rdrop").classList.add("bad"); }
       toast(first || r.message || "صار خطأ، جرّب مرة ثانية.");
       return;
     }
     $("#eform").hidden = true; $(".steps-h").hidden = true; $("#edone").classList.add("on");
+    // بعد الطلب بننقله على لوحة الطالب (الزائر انعمل له حساب ودخل تلقائيًا)
+    const to = r.data && r.data.redirect;
+    if (to) { $("#edgo").href = to; setTimeout(() => location.assign(to), 2800); }
   });
 }

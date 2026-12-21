@@ -12,7 +12,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
-    @php($routes = ['apply' => route('dashboard.apply'), 'support' => route('dashboard.support'), 'profile' => route('dashboard.profile'), 'password' => route('dashboard.password'), 'seen' => route('dashboard.seen'), 'cancel' => url('/dashboard/requests')])
+    @php($routes = ['apply' => route('dashboard.apply'), 'support' => route('dashboard.support'), 'profile' => route('dashboard.profile'), 'password' => route('dashboard.password'), 'seen' => route('dashboard.seen'), 'setPassword' => route('dashboard.password.set'), 'cancel' => url('/dashboard/requests')])
     <script>window.HTA = { asset: {{ Js::from(asset('assets')) }}, routes: {{ Js::from($routes) }} };</script>
     @vite(['resources/css/dashboard.css', 'resources/js/dashboard.js'])
 </head>
@@ -32,5 +32,8 @@
 </div>
 <div class="toast" id="toast" role="status"><x-icon name="check-c" /><span></span></div>
 {{ $after ?? '' }}
+@if (auth()->user()?->must_set_password)
+    @include('sections.student.set-password')
+@endif
 </body>
 </html>

@@ -72,7 +72,7 @@ class AdminTest extends TestCase
     public function test_enrollment_request_flow_and_payments(): void
     {
         Storage::fake('local');
-        $form = ['course' => 'bls', 'name' => 'مريم أبو عيدة', 'phone' => '+970 599302118'];
+        $form = ['course' => 'bls', 'name' => 'مريم أبو عيدة', 'phone' => '+970 599302118', 'email' => 'mariam@example.com'];
         // إشعار الدفع إلزامي
         $this->postJson('/enroll', $form)->assertJsonValidationErrors('receipt');
         $this->post('/enroll', $form + ['receipt' => UploadedFile::fake()->create('إشعار.pdf', 300, 'application/pdf')], ['Accept' => 'application/json'])->assertOk();

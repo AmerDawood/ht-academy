@@ -107,6 +107,18 @@ class DashboardController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    /** أول دخول لحساب انعمل من طلب تسجيل: كلمة سر جديدة بدون الحالية */
+    public function setPassword(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user->must_set_password, 403);
+        $data = $request->validate(['password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()]],
+            ['password.confirmed' => 'التأكيد مش مطابق', 'password.*' => '8 أحرف فأكثر، فيها حرف كبير وصغير ورقم']);
+        $user->forceFill(['password' => $data['password'], 'must_set_password' => false])->save();
+
+        return response()->json(['ok' => true]);
+    }
+
     public function notesSeen(Request $request): JsonResponse
     {
         $request->user()->forceFill(['notes_seen_at' => now()])->save();

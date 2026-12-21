@@ -21,7 +21,7 @@
                         <div class="two" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:16px">
                             <x-form.field for="en" label="الاسم الكامل" icon="user"><input id="en" autocomplete="name" placeholder="الاسم الرباعي"></x-form.field>
                             <x-form.field for="ep" label="رقم الجوال"><x-form.phone-input id="ep" code-id="ecc" :codes="['+970', '+972']" /></x-form.field>
-                            <x-form.field for="em" label="البريد الإلكتروني (اختياري)" icon="mail"><x-form.email-input id="em" /></x-form.field>
+                            <x-form.field for="em" :label="auth()->check() ? 'البريد الإلكتروني' : 'البريد الإلكتروني (عليه بينعمل حسابك)'" icon="mail"><x-form.email-input id="em" /></x-form.field>
                             <x-form.field for="eq" label="المؤهل الحالي" :error="false"><x-form.select id="eq" :options="['طالب جامعي', 'دبلوم', 'بكالوريوس', 'ثانوية عامة', 'أخرى']" /></x-form.field>
                         </div>
                         <x-form.field for="enote" label="ملاحظات (اختياري)" :error="false"><textarea id="enote" placeholder="أي إشي بتحب نعرفه قبل الدورة"></textarea></x-form.field>
@@ -43,8 +43,9 @@
                 </form>
 
                 <x-success-message id="edone" title="وصلنا طلب تسجيلك">
-                    الإدارة بتراجع إشعار الدفع، وأول ما ينقبل طلبك بتفتحلك الدورة وبنتواصل معك لتأكيد المقعد.
-                    <x-slot:actions>@auth<x-button :href="route('dashboard')" style="margin-top:16px">تابع طلبك من لوحتك</x-button>@else<x-button :href="route('register')" style="margin-top:16px">أنشئ حسابك لمتابعة الطلب</x-button>@endauth</x-slot:actions>
+                    @guest عملنا لك حساب ببياناتك، وبننقلك هلأ على لوحتك تتابع طلبك وتعمل كلمة سر. @endguest
+                    الإدارة بتراجع إشعار الدفع، وأول ما ينقبل طلبك بتفتحلك الدورة.
+                    <x-slot:actions><x-button :href="route('dashboard')" id="edgo" style="margin-top:16px">ادخل لوحتك</x-button></x-slot:actions>
                 </x-success-message>
             </div>
 

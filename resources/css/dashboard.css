@@ -425,3 +425,11 @@ a.li:hover .bd p{color:var(--acc)}
 .ap-drop.has{border-style:solid;border-color:var(--ok);background:var(--okb)}
 .ap-drop.bad{border-color:var(--bad)}
 .er:empty{display:none}
+
+/* نافذة كلمة السر الإجبارية (حساب انعمل من طلب تسجيل) */
+.pw-mdl{z-index:120}
+.pw-mdl .mdl-bx{width:min(440px,100%)}
+.pw-mdl .mdl-bd{padding:28px 26px 26px;gap:12px}
+.pw-ico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:var(--chip);color:var(--acc)}
+.pw-ico .ic{width:26px;height:26px}
+.pw-mdl form{gap:12px}

@@ -4,7 +4,7 @@
     "name": "api"
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-DeGTPcg3.css",
+    "file": "assets/admin-d4crVMW-.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -22,7 +22,7 @@
     "isEntry": true
   },
   "resources/css/dashboard.css": {
-    "file": "assets/dashboard--t_YFDs3.css",
+    "file": "assets/dashboard-B93HfoiL.css",
     "name": "dashboard",
     "names": [
       "dashboard.css"
@@ -31,7 +31,7 @@
     "isEntry": true
   },
   "resources/css/learn.css": {
-    "file": "assets/learn-ScANRdog.css",
+    "file": "assets/learn-DVb4H_dR.css",
     "name": "learn",
     "names": [
       "learn.css"
@@ -52,13 +52,13 @@
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-D9BIM7KW.js",
+    "file": "assets/app-De6WgUVa.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true
   },
   "resources/js/dashboard.js": {
-    "file": "assets/dashboard-BTK2nGic.js",
+    "file": "assets/dashboard-Bg3wDzOz.js",
     "name": "dashboard",
     "src": "resources/js/dashboard.js",
     "isEntry": true,
