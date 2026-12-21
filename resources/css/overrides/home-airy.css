@@ -50,17 +50,20 @@
 /* صفحات الدخول والتسجيل: نفس كحلي وأزرق الرئيسية */
 .auth .vis{background:radial-gradient(70% 60% at 100% 0,rgba(10,98,142,.55),transparent 70%),linear-gradient(160deg,#0a4a63 0%,#013348 100%)}
 
-/* ---------- 3) مساحات بيضا أكتر ---------- */
-[data-page=home] .sec{padding:112px 0}
-[data-page=home] .trend{padding:72px 0 64px}
-[data-page=home] .head{max-width:660px;margin-bottom:56px}
+/* ---------- 3) المسافات بين الأقسام (قللناها 21 ديسمبر بالليل) ---------- */
+/* باقي الصفحات */
+.sec{padding:52px 0}
+@media(max-width:700px){.sec{padding:40px 0}}
+[data-page=home] .sec{padding:72px 0}
+[data-page=home] .trend{padding:48px 0 40px}
+[data-page=home] .head{max-width:660px;margin-bottom:38px}
 [data-page=home] .head p{margin-top:14px;line-height:1.85}
-[data-page=home] .center{margin-top:44px}
+[data-page=home] .center{margin-top:32px}
 [data-page=home] .grid{gap:30px}
-[data-page=home] .about-grid{gap:84px}
+[data-page=home] .about-grid{gap:64px}
 [data-page=home] .about-facts{gap:14px;margin:30px 0 36px}
 [data-page=home] .about-facts>div{background:var(--bg);padding:16px}
-[data-page=home] .st{margin-bottom:84px}
+[data-page=home] .st{margin-bottom:56px}
 [data-page=home] .st .vis{background:light-dark(#f7fbfc,var(--soft))}
 [data-page=home] .qa{margin-bottom:16px}
 
@@ -69,10 +72,10 @@
 .head .tag::before{content:"";width:10px;height:10px;flex:none;background:var(--leaf);border-radius:0 100% 0 100%;transform:rotate(-8deg)}
 
 @media(max-width:700px){
-  [data-page=home] .sec{padding:72px 0}
-  [data-page=home] .trend{padding:48px 0 40px}
-  [data-page=home] .head{margin-bottom:36px}
-  [data-page=home] .st{margin-bottom:52px}
+  [data-page=home] .sec{padding:48px 0}
+  [data-page=home] .trend{padding:32px 0 26px}
+  [data-page=home] .head{margin-bottom:26px}
+  [data-page=home] .st{margin-bottom:38px}
   [data-page=home] .about-grid{gap:52px}
 }
 
