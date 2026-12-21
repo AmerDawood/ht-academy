@@ -25,6 +25,8 @@ php artisan serve
 - **حساب الإدارة من ملف `.env` (اختياري):** لو حطيت `ADMIN_EMAIL` و`ADMIN_PASSWORD` (و`ADMIN_NAME`) بيتعمل الحساب مع `php artisan migrate --seed`.
 - **الاختبارات:** `php artisan test`
 
+> **ملفات البناء موجودة بالريبو** (`public/build`) لأن الاستضافة ما فيها npm. أي تعديل على CSS أو JavaScript: شغّل `npm run build` وارفع `public/build` مع التعديل، وعلى السيرفر يكفي `git pull`.
+
 > ملاحظة: لازم `npm run build` (أو `npm run dev` شغّال) قبل فتح الموقع، لأن الستايل والـ JavaScript بينبنوا عبر Vite.
 
 ## الصفحات
