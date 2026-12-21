@@ -15,3 +15,7 @@
 .fab{display:block;width:60px;height:60px}
 .fab-l{position:absolute;top:50%;left:calc(100% + 12px);margin-top:-20px;pointer-events:none}
 @media(max-width:600px){.fab{width:54px;height:54px}.fab-l{margin-top:-18px}}
+/* 21 ديسمبر: أيقونة الواتساب، والكلمة على خلفية بيضا */
+.fab-b .ic{width:28px;height:28px;stroke-width:2}
+.fab-l{background:#fff;color:#0e3d52;border:1px solid rgba(14,61,82,.08);box-shadow:0 12px 28px -12px rgba(14,61,82,.45)}
+.fab-l::after{border-right-color:#fff}
