@@ -5,6 +5,7 @@
 <x-layouts.app :title="$course['t']" page="course" :course="$course['id']" :description="$course['d']">
     <section class="ph-hero ph-plain">
         <div class="wrap cd-top">
+            <img class="cd-mark" src="{{ asset('assets/img/mark-tint.png') }}" alt="" aria-hidden="true" width="398" height="430">
             <x-breadcrumbs :items="[['label' => 'الدورات', 'url' => route('courses.index')], ['label' => $course['t'], 'id' => 'c-crumb']]" />
             <div style="max-width:760px;margin-top:22px">
                 <span class="cat" id="c-cat" style="color:var(--mint)"></span>

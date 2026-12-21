@@ -52,3 +52,10 @@
 .rows div{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;gap:12px;align-items:center;font-size:13px;color:var(--muted)}
 @media(max-width:620px){.rev{grid-template-columns:1fr}}
 @media(max-width:1020px){.cd-lay{grid-template-columns:1fr}.cd-side{position:static;order:-1}}
+/* 21 ديسمبر: شعار الأكاديمية خلفية هادية بالمساحة الفاضية جنب عنوان الدورة */
+.cd-top{position:relative;isolation:isolate}
+.cd-top::before{content:"";position:absolute;z-index:-1;inset-inline-end:2%;top:50%;width:min(30vw,420px);aspect-ratio:1;transform:translateY(-44%);border-radius:50%;
+  background:radial-gradient(circle,light-dark(rgba(3,141,153,.07),rgba(47,211,213,.06)) 0,transparent 68%);pointer-events:none}
+.ph-hero .wrap>img.cd-mark{position:absolute;z-index:-1;inset-inline-end:6%;top:50%;width:min(22vw,300px);height:auto;transform:translateY(-40%) rotate(-8deg);opacity:.065;pointer-events:none;user-select:none}
+@media(prefers-color-scheme:dark){.ph-hero .wrap>img.cd-mark{opacity:.1}}
+@media(max-width:1000px){.ph-hero .wrap>img.cd-mark,.cd-top::before{display:none}}
