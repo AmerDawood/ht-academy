@@ -56,7 +56,7 @@ export const S_CURRICULUM={
 export const DEF_CURR=[
   {t:"مدخل الدورة",les:[["تعريف بالدورة وأهدافها","video","06:30",1],["المفاهيم الأساسية","text","10 دقائق",0]]},
   {t:"الجزء العملي",les:[["تطبيق عملي في مختبر المهارات","live","120 دقيقة",0],["اختبار الوحدة","quiz","15 سؤال",0]]}];
-export const LTYPE={video:["play","فيديو"],text:["doc","مقال"],live:["users","جلسة حضورية"],quiz:["quiz","اختبار"],file:["download","ملف للتحميل"],task:["edit","مهمة"]};
+export const LTYPE={video:["play","فيديو"],text:["doc","درس مكتوب"],live:["users","جلسة مع المدرّب"],quiz:["quiz","اختبار"],file:["download","ملف للتحميل"],task:["edit","مهمة"]};
 
 export const TASKS=[
   {t:"تطبيق ضغطات الصدر على الدمية",d:"صوّر نفسك 2 دقيقة وارفع الفيديو مع ملاحظاتك.",due:"24 ديسمبر",grade:20,sub:38,of:52},

@@ -7,7 +7,7 @@
     <button aria-pressed="false" data-t="curr"><x-icon name="book" />الخطوات <span class="cnt en" id="nLes"></span></button>
     <button aria-pressed="false" data-t="tasks"><x-icon name="check-c" />المهام <span class="cnt en" id="nTask"></span></button>
     <button aria-pressed="false" data-t="files"><x-icon name="doc" />الملفات <span class="cnt en" id="nFile"></span></button>
-    <button aria-pressed="false" data-t="stu"><x-icon name="users" />الطلاب</button>
+    <button aria-pressed="false" data-t="stu"><x-icon name="users" />الطلاب <span class="cnt en" id="nStu"></span></button>
   </div>
 
   <div class="cpane on" id="p-info">

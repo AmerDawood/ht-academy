@@ -7,6 +7,7 @@ use App\Models\ContactMessage;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Payment;
+use App\Support\AdminData;
 use App\Support\SiteContent;
 use Database\Seeders\AcademySeeder;
 use Database\Seeders\DemoSeeder;
@@ -52,7 +53,7 @@ class AdminTest extends TestCase
 
         $this->postJson("/admin/api/courses/{$slug}/modules", ['t' => 'الوحدة الأولى'])->assertOk();
         $module = $course->modules()->first();
-        $this->post("/admin/api/modules/{$module->id}/lessons", ['t' => 'درس 1', 'ty' => 'video', 'du' => '10:00', 'free' => '1'], ['Accept' => 'application/json'])->assertOk();
+        $this->post("/admin/api/modules/{$module->id}/lessons", ['t' => 'درس 1', 'ty' => 'video', 'du' => '10:00', 'url' => 'https://youtu.be/dQw4w9WgXcQ', 'free' => '1'], ['Accept' => 'application/json'])->assertOk();
         $this->assertTrue($module->lessons()->first()->is_free);
 
         Storage::fake('public');
@@ -67,6 +68,56 @@ class AdminTest extends TestCase
 
         $this->deleteJson("/admin/api/courses/{$slug}")->assertOk();
         Storage::disk('public')->assertMissing($file->path);
+    }
+
+    public function test_lesson_fields_follow_the_lesson_type(): void
+    {
+        Storage::fake('public');
+        $course = Course::where('status', 'published')->firstOrFail();
+        $module = $course->modules()->create(['title' => 'وحدة الأنواع', 'sort' => 99]);
+        $url = "/admin/api/modules/{$module->id}/lessons";
+        $h = ['Accept' => 'application/json'];
+
+        // كل نوع إله المطلوب تبعه
+        $this->post($url, ['t' => 'فيديو', 'ty' => 'video'], $h)->assertStatus(422)->assertJsonValidationErrors('url');
+        $this->post($url, ['t' => 'مكتوب', 'ty' => 'text'], $h)->assertStatus(422)->assertJsonValidationErrors('d');
+        $this->post($url, ['t' => 'اختبار', 'ty' => 'quiz'], $h)->assertStatus(422)->assertJsonValidationErrors('url');
+        $this->post($url, ['t' => 'ملف', 'ty' => 'file'], $h)->assertStatus(422)->assertJsonValidationErrors('file');
+
+        // فيديو بملف مرفوع بدل الرابط
+        $this->post($url, ['t' => 'فيديو مرفوع', 'ty' => 'video', 'file' => UploadedFile::fake()->create('clip.mp4', 300, 'video/mp4')], $h)->assertOk();
+        $this->assertNotNull($module->lessons()->firstWhere('title', 'فيديو مرفوع')->attachment);
+
+        // الجلسة: موعد ومكان، وحقول مش إلها بتنشال
+        $this->post($url, ['t' => 'جلسة عملية', 'ty' => 'live', 'at' => '2027-01-12T17:30', 'loc' => 'مختبر المهارات', 'du' => 'ساعتين', 'free' => '1'], $h)->assertOk();
+        $live = $module->lessons()->firstWhere('title', 'جلسة عملية');
+        $this->assertSame('2027-01-12 17:30', $live->starts_at->format('Y-m-d H:i'));
+        $this->assertSame('مختبر المهارات', $live->location);
+        $this->assertFalse($live->is_free);
+
+        // تغيير النوع بيمسح بيانات النوع القديم
+        $this->post("/admin/api/lessons/{$live->id}", ['t' => 'صار اختبار', 'ty' => 'quiz', 'url' => 'https://forms.gle/abc', 'at' => '2027-01-12T17:30', 'loc' => 'x'], $h)->assertOk();
+        $live->refresh();
+        $this->assertSame(['quiz', null, null, 'https://forms.gle/abc'], [$live->type, $live->starts_at, $live->location, $live->video_url]);
+
+        $this->post($url, ['t' => 'ملخص', 'ty' => 'file', 'url' => 'https://example.com', 'file' => UploadedFile::fake()->create('ملخص.pdf', 50)], $h)->assertOk();
+        $file = $module->lessons()->firstWhere('title', 'ملخص');
+        $this->assertNull($file->video_url);
+        // تعديل درس ملف بدون رفع ملف جديد بيضل محتفظ بملفه
+        $this->post("/admin/api/lessons/{$file->id}", ['t' => 'ملخص الوحدة', 'ty' => 'file'], $h)->assertOk();
+        $this->assertNotNull($file->refresh()->attachment);
+
+        // شيل المرفق
+        $this->post($url, ['t' => 'قراءة', 'ty' => 'text', 'd' => "سطر\nسطر", 'file' => UploadedFile::fake()->create('a.pdf', 5)], $h)->assertOk();
+        $text = $module->lessons()->firstWhere('title', 'قراءة');
+        $this->post("/admin/api/lessons/{$text->id}", ['t' => 'قراءة', 'ty' => 'text', 'd' => 'نص', 'rmfile' => '1'], $h)->assertOk();
+        $this->assertNull($text->refresh()->attachment);
+
+        // الأدمن بيشوف الموعد والمكان بخطوات الدورة
+        $this->post($url, ['t' => 'جلسة مراجعة', 'ty' => 'live', 'at' => '2027-02-01T09:00', 'loc' => 'القاعة 2'], $h)->assertOk();
+        $rows = collect(AdminData::boot()['curriculum'][$course->slug]['curr'])->firstWhere('id', $module->id)['les'];
+        $row = collect($rows)->firstWhere(0, 'جلسة مراجعة');
+        $this->assertSame(['live', '2027-02-01T09:00', 'القاعة 2'], [$row[1], $row[9], $row[10]]);
     }
 
     public function test_enrollment_request_flow_and_payments(): void

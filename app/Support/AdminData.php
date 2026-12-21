@@ -99,7 +99,7 @@ class AdminData
             ])->all(),
             'curriculum' => $courses->mapWithKeys(fn (Course $c) => [$c->slug => [
                 // خطوات كل وحدة: الدروس والمهام مع بعض بالترتيب. آخر خانة: l درس، t مهمة
-                'curr' => $c->modules->map(fn ($m) => ['id' => $m->id, 't' => $m->title, 'les' => $m->lessons->map(fn ($l) => ['sort' => $l->sort, 'k' => 0, 'row' => [$l->title, $l->type, (string) $l->duration, $l->is_free ? 1 : 0, $l->id, (string) $l->video_url, (string) $l->description, $l->attachment ? Storage::disk('public')->url($l->attachment) : '', 'l']])
+                'curr' => $c->modules->map(fn ($m) => ['id' => $m->id, 't' => $m->title, 'les' => $m->lessons->map(fn ($l) => ['sort' => $l->sort, 'k' => 0, 'row' => [$l->title, $l->type, (string) $l->duration, $l->is_free ? 1 : 0, $l->id, (string) $l->video_url, (string) $l->description, $l->attachment ? Storage::disk('public')->url($l->attachment) : '', 'l', $l->starts_at?->format('Y-m-d\TH:i') ?? '', (string) $l->location, $l->attachment ? basename($l->attachment) : '']])
                     ->concat($m->tasks->map(fn ($t) => ['sort' => $t->sort, 'k' => 1, 'row' => [$t->title, 'task', $t->due_date ? 'التسليم '.self::date($t->due_date) : '', 0, $t->id, '', (string) $t->instructions, $t->attachment ? Storage::disk('public')->url($t->attachment) : '', 't']]))
                     ->sortBy([['sort', 'asc'], ['k', 'asc']])->pluck('row')->values()->all()])->all(),
                 'tasks' => $c->tasks->map(fn ($t) => [

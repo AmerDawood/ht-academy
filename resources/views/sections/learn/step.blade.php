@@ -1,4 +1,4 @@
-{{-- خطوة وحدة بصفحة الدورة: درس (فيديو، قراءة، جلسة، اختبار، ملف) أو مهمة. $st من Learning::outline --}}
+{{-- خطوة وحدة بصفحة الدورة: درس (فيديو، درس مكتوب، جلسة، اختبار، ملف) أو مهمة. $st من Learning::outline --}}
 @php
     use App\Support\Learning;
     use App\Support\AdminData;
@@ -9,32 +9,48 @@
 <article class="step" id="s-{{ $st['key'] }}" data-key="{{ $st['key'] }}" data-kind="{{ $st['kind'] }}" hidden>
   @if ($st['kind'] === 'lesson')
     @php
+        $type = $st['type'];
         $url = $m->video_url;
-        $embed = Learning::embedUrl($url);
-        $direct = Learning::isDirectVideo($url);
         $att = $m->attachment ? Storage::disk('public')->url($m->attachment) : null;
+        // الفيديو: رابط يوتيوب/فيميو، رابط ملف فيديو، أو ملف فيديو مرفوع
+        $embed = $type === 'video' ? Learning::embedUrl($url) : null;
+        $direct = $type === 'video' ? (Learning::isDirectVideo($url) ? $url : ($att && Learning::isDirectVideo($m->attachment) ? $att : null)) : null;
+        $player = $embed || $direct;
+        $attIsPlayer = $direct && $direct === $att;
+        $btn = match ($type) {
+            'live' => $url ? ['users', 'ادخل الجلسة', $url] : null,
+            'quiz' => $url ? ['quiz', 'ابدأ الاختبار', $url] : null,
+            'video' => $url && ! $player ? ['play', 'افتح الفيديو', $url] : null,
+            'file' => $att ? ['download', 'حمّل الملف', $att] : null,
+            default => null,
+        };
     @endphp
-    @if ($st['type'] === 'video' && $embed)
+    @if ($embed)
       <div class="media"><iframe data-src="{{ $embed }}" title="{{ $m->title }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
-    @elseif ($st['type'] === 'video' && $direct)
-      <div class="media"><video controls preload="none" data-src="{{ $url }}"></video></div>
+    @elseif ($direct)
+      <div class="media"><video controls preload="none" data-src="{{ $direct }}"></video></div>
     @else
-      <div class="banner t-{{ $st['type'] }}"><span class="bi"><x-icon :name="$ic" /></span><div><small>الخطوة {{ $n }} · {{ $st['section'] }}</small><b>{{ $tn }}@if ($m->duration) · {{ $m->duration }}@endif</b></div>
-        @if ($url)
-          <a class="btn b-m" href="{{ $url }}" target="_blank" rel="noopener"><x-icon name="{{ $st['type'] === 'live' ? 'users' : ($st['type'] === 'quiz' ? 'quiz' : 'play') }}" />{{ ['live' => 'ادخل الجلسة', 'quiz' => 'ابدأ الاختبار', 'video' => 'افتح الفيديو'][$st['type']] ?? 'افتح الرابط' }}</a>
-        @elseif ($att && $st['type'] === 'file')
-          <a class="btn b-m" href="{{ $att }}" target="_blank" rel="noopener" download><x-icon name="download" />حمّل الملف</a>
+      <div class="banner t-{{ $type }}"><span class="bi"><x-icon :name="$ic" /></span><div><small>الخطوة {{ $n }} · {{ $st['section'] }}</small><b>{{ $tn }}@if ($m->duration) · {{ $m->duration }}@endif</b></div>
+        @if ($btn)
+          <a class="btn b-m" href="{{ $btn[2] }}" target="_blank" rel="noopener" @if ($type === 'file') download @endif><x-icon :name="$btn[0]" />{{ $btn[1] }}</a>
         @endif
       </div>
     @endif
     <div class="sbody">
-      @if ($st['type'] === 'video' && ($embed || $direct))<div class="sh"><span class="pill"><x-icon :name="$ic" />{{ $tn }}</span><small class="muted">الخطوة {{ $n }} · {{ $st['section'] }}@if ($m->duration) · {{ $m->duration }}@endif</small></div>@endif
+      @if ($player)<div class="sh"><span class="pill"><x-icon :name="$ic" />{{ $tn }}</span><small class="muted">الخطوة {{ $n }} · {{ $st['section'] }}@if ($m->duration) · {{ $m->duration }}@endif</small></div>@endif
       <h2>{{ $m->title }}</h2>
+      @if ($type === 'live' && ($m->starts_at || $m->location))
+        <div class="meta">
+          @if ($m->starts_at)<span><x-icon name="calendar" />{{ $m->starts_at->locale('ar')->translatedFormat('l j F') }}</span><span><x-icon name="clock" /><span class="en">{{ $m->starts_at->format('g:i') }}</span> {{ $m->starts_at->format('A') === 'AM' ? 'صباحًا' : 'مساءً' }}</span>@endif
+          @if ($m->location)<span><x-icon name="map-pin" />{{ $m->location }}</span>@endif
+          @if ($url)<span><x-icon name="users" />أونلاين</span>@endif
+        </div>
+      @endif
       @if ($m->description)<div class="txt">{!! nl2br(e($m->description)) !!}</div>@endif
-      @if ($att)
+      @if ($att && ! $attIsPlayer && $type !== 'file')
         <a class="att" href="{{ $att }}" target="_blank" rel="noopener" download><span class="ico ext">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::limit(pathinfo($m->attachment, PATHINFO_EXTENSION) ?: 'file', 4, '')) }}</span><span><b>مرفق الخطوة</b><small>{{ basename($m->attachment) }}</small></span><x-icon name="download" /></a>
       @endif
-      @if (! $m->description && ! $att && ! $url)
+      @if (! $m->description && ! $att && ! $url && ! $m->starts_at && ! $m->location)
         <p class="muted">المدرّب ما أضاف تفاصيل لهالخطوة. علّمها مكتملة لما تخلّصها بالقاعة أو مع مدرّبك.</p>
       @endif
     </div>

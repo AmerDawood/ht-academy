@@ -18,8 +18,8 @@ class Learning
     /** نوع الخطوة => [الأيقونة، الاسم] */
     public const TYPES = [
         'video' => ['play', 'فيديو'],
-        'text' => ['doc', 'قراءة'],
-        'live' => ['users', 'جلسة مباشرة'],
+        'text' => ['doc', 'درس مكتوب'],
+        'live' => ['users', 'جلسة مع المدرّب'],
         'quiz' => ['quiz', 'اختبار'],
         'file' => ['download', 'ملف للتحميل'],
         'task' => ['edit', 'مهمة'],

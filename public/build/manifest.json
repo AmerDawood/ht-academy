@@ -45,7 +45,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-DU3l54Yj.css",
+    "file": "assets/app-CwOgXaUs.css",
     "name": "app",
     "names": [
       "app.css"
@@ -78,13 +78,13 @@
     "isEntry": true
   },
   "resources/js/admin.js": {
-    "file": "assets/admin-CQd5_N-b.js",
+    "file": "assets/admin-CiZadv0W.js",
     "name": "admin",
     "src": "resources/js/admin.js",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-CiQ_p_XE.js",
+    "file": "assets/app-BFX-LFwA.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,

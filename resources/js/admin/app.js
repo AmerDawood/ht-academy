@@ -192,9 +192,11 @@ function openCourse(id){
   if(cur.d!=null)f.elements.d.value=cur.d;if(cur.learn!=null)f.elements.learn.value=cur.learn;
   $("#cePub").checked=cur.st!=="draft";$("#ceOpen").checked=cur.st!=="closed";$("#ceHot").checked=!!cur.hot;$("#ceImg").src=cimg(cur);
   setTab(cTab);drawCurr();drawTasks();drawFiles();
-  const st=STUDENTS.filter(x=>x.c===cur.id);
-  $("#ceStu").innerHTML=st.length?st.map(x=>`<tr><td><div class="tc"><span class="av">${ini(x.n)}</span><div><b>${esc(x.n)}</b><small class="en">${x.id}</small></div></div></td><td><div class="mini"><div class="bar"><i data-w="${x.p}"></i></div><b class="en">${x.p}%</b></div></td><td>${pill(PST[x.pay])}</td><td>${pill(SST[x.st])}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">ما في طلاب مسجّلين بهالدورة لسا.</td></tr>`;
+  drawCStu();
 }
+/* تبويب «الطلاب» بالدورة: نفس طلاب صفحة الطلاب لهالدورة، والضغط على طالب بيفتح تفاصيله */
+function drawCStu(){if(!cur)return;const st=STUDENTS.filter(x=>x.c===cur.id);$("#nStu").textContent=st.length;
+  $("#ceStu").innerHTML=st.length?st.map(x=>`<tr class="click" data-stu="${x.id}"><td><div class="tc"><span class="av">${ini(x.n)}</span><div><b>${esc(x.n)}</b><small class="en">${x.id}</small></div></div></td><td><div class="mini"><div class="bar"><i data-w="${x.p}"></i></div><b class="en">${x.p}%</b></div></td><td>${pill(PST[x.pay])}</td><td>${pill(SST[x.st])}</td></tr>`).join(""):`<tr><td colspan="4" class="empty">ما في طلاب مسجّلين بهالدورة لسا. لما توافق على طلب تسجيل بيظهر هون.</td></tr>`;anim()}
 const setTab=t=>{cTab=t;$$("#ceTabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));$$(".cpane").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));anim()};
 $("#ceTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setTab(b.dataset.t)});
 const saveCourse=async(patch,msg)=>{if(LIVE){const ok=await api("PUT","/courses/"+cur.id,patch);openCourse(cur.id);if(!ok)return}else{Object.assign(cur,patch);if(patch.hot!==undefined)cur.hot=patch.hot?1:null;openCourse(cur.id)}if(msg)toast(msg)};
@@ -209,18 +211,46 @@ function drawCurr(){
   const s=cstate(cur.id),n=s.curr.reduce((a,m)=>a+m.les.length,0);$("#nLes").textContent=n;
   const isT=l=>l[8]==="t";
   $("#curr").innerHTML=s.curr.map((m,mi)=>`<div class="mod" data-i="${mi}"><header><button class="grip" aria-label="اسحب لترتيب الوحدة">${GRIP}</button><b>الوحدة ${mi+1}: ${esc(m.t)}</b><small><span class="en">${m.les.length}</span> خطوات</small><button class="ia" data-ed-mod="${mi}" aria-label="تعديل الوحدة">${I("edit")}</button><button class="ia del" data-del-mod="${mi}" aria-label="حذف الوحدة">${I("trash")}</button></header>
-    <div class="lessons" data-m="${mi}">${m.les.map((l,li)=>`<div class="les${isT(l)?" is-task":""}" data-i="${li}"><button class="grip" aria-label="اسحب لترتيب الخطوة">${GRIP}</button><span class="ico">${I((LTYPE[l[1]]||LTYPE.video)[0])}</span><div class="bd"><p>${esc(l[0])}</p><small>${(LTYPE[l[1]]||LTYPE.video)[1]}${l[2]?` · <span>${esc(l[2])}</span>`:""}${l[7]?` · <a class="lnk" href="${esc(l[7])}" target="_blank" rel="noopener">مرفق</a>`:""}</small></div>${l[3]?'<span class="pill ok">معاينة مجانية</span>':""}${isT(l)?`<button class="ia" data-ed-task-id="${l[4]}" aria-label="تعديل المهمة">${I("edit")}</button><button class="ia del" data-del-task-id="${l[4]}" aria-label="حذف المهمة">${I("trash")}</button>`:`<button class="ia" data-ed-les="${mi}-${li}" aria-label="تعديل الدرس">${I("edit")}</button><button class="ia del" data-del-les="${mi}-${li}" aria-label="حذف الدرس">${I("trash")}</button>`}</div>`).join("")||'<p class="muted" style="padding:10px 4px;font-size:14px">ما في خطوات بهالوحدة لسا.</p>'}</div>
+    <div class="lessons" data-m="${mi}">${m.les.map((l,li)=>`<div class="les${isT(l)?" is-task":""}" data-i="${li}"><button class="grip" aria-label="اسحب لترتيب الخطوة">${GRIP}</button><span class="ico">${I((LTYPE[l[1]]||LTYPE.video)[0])}</span><div class="bd"><p>${esc(l[0])}</p><small>${(LTYPE[l[1]]||LTYPE.video)[1]}${l[9]?` · <span>${esc(fmtAt(l[9]))}</span>`:""}${l[10]?` · <span>${esc(l[10])}</span>`:""}${l[2]?` · <span>${esc(l[2])}</span>`:""}${l[7]?` · <a class="lnk" href="${esc(l[7])}" target="_blank" rel="noopener">مرفق</a>`:""}</small></div>${l[3]?'<span class="pill ok">معاينة مجانية</span>':""}${isT(l)?`<button class="ia" data-ed-task-id="${l[4]}" aria-label="تعديل المهمة">${I("edit")}</button><button class="ia del" data-del-task-id="${l[4]}" aria-label="حذف المهمة">${I("trash")}</button>`:`<button class="ia" data-ed-les="${mi}-${li}" aria-label="تعديل الدرس">${I("edit")}</button><button class="ia del" data-del-les="${mi}-${li}" aria-label="حذف الدرس">${I("trash")}</button>`}</div>`).join("")||'<p class="muted" style="padding:10px 4px;font-size:14px">ما في خطوات بهالوحدة لسا.</p>'}</div>
     <div class="add"><button class="addrow" data-add-les="${mi}">${I("plus")}إضافة درس</button>${LIVE?`<button class="addrow" data-add-task-m="${mi}">${I("edit")}إضافة مهمة لهالوحدة</button>`:""}</div></div>`).join("")||`<div class="empty">ابدأ بإضافة وحدة للدورة.</div>`;
   sortable($("#curr"),".mod",async idx=>{const ids=idx.map(i=>s.curr[i].id);reorder(s.curr,idx);drawCurr();if(LIVE&&await api("POST",`/courses/${cur.id}/modules/order`,{ids}))drawCurr()});
   $$("#curr .lessons").forEach(b=>sortable(b,".les",async idx=>{const m=s.curr[+b.dataset.m],ids=idx.map(i=>(isT(m.les[i])?"t":"l")+m.les[i][4]);reorder(m.les,idx);drawCurr();if(LIVE&&await api("POST",`/modules/${m.id}/lessons/order`,{ids}))drawCurr()}));
 }
-const lessonForm=(l=["","video","",0],mi=0)=>fld("عنوان الدرس","t","text",l[0],{full:1,req:1})+fld("الوحدة","m","select",mi,{opts:cstate(cur.id).curr.map((m,i)=>[i,`الوحدة ${i+1}: ${m.t}`])})+fld("نوع الدرس","ty","select",l[1],{opts:Object.entries(LTYPE).filter(([k])=>k!=="task").map(([k,v])=>[k,v[1]])})+fld("المدة","du","text",l[2])+fld("الرابط (يوتيوب، فيميو، الجلسة أو الاختبار)","url","url",l[5]||"",{ltr:1})+fld("وصف الدرس","d","textarea",l[6]||"",{full:1})+fld(l[7]?"تغيير المرفق":"مرفق للدرس","file","file","",{full:1})+fld("معاينة مجانية للزوار","free","check",l[3],{full:1,hint:"الدرس بيظهر بصفحة الدورة بدون تسجيل"});
+/* حقول الدرس بتتغير حسب نوعه. show: الحقول الظاهرة، lab: تسمياتها، req: المطلوب. الحقول المخفية بتتعطل فما بتنبعت، والسيرفر بيمسح اللي ما بيخص النوع */
+const LF={
+  video:{show:"du url d file free",hint:"الطالب بيشوف الفيديو جوّا صفحة الدورة. حط رابط يوتيوب أو فيميو، أو ارفع ملف الفيديو.",lab:{du:"مدة الفيديو",url:"رابط الفيديو (يوتيوب، فيميو أو رابط MP4)",d:"وصف الفيديو (اختياري)",file:"أو ارفع ملف الفيديو"},ph:{du:"مثال: 12 دقيقة",url:"https://youtu.be/…"},accept:"video/*"},
+  text:{show:"du d file free",hint:"درس مكتوب بيقرأه الطالب بصفحة الدورة.",lab:{du:"وقت القراءة",d:"نص الدرس",file:"مرفق للدرس (اختياري)"},ph:{du:"مثال: 5 دقائق",d:"اكتب الشرح هون. كل سطر جديد بيظهر سطر جديد عند الطالب."},req:"d",rows:12},
+  live:{show:"at loc du url d file",hint:"جلسة مع المدرّب بالقاعة أو أونلاين. الطالب بيشوف الموعد والمكان، وزر الانضمام لو في رابط.",lab:{at:"موعد الجلسة",loc:"المكان (القاعة أو العنوان)",du:"مدة الجلسة",url:"رابط الانضمام (إذا الجلسة أونلاين)",d:"ملاحظات للطلاب (اختياري)",file:"مرفق للجلسة (اختياري)"},ph:{loc:"مثال: مختبر المهارات، الطابق الثاني",du:"مثال: ساعتين",url:"https://meet.google.com/…",d:"شو لازم يحضّروا أو يجيبوا معهم"}},
+  quiz:{show:"du url d",hint:"اختبار على رابط خارجي (Google Forms أو غيره). الطالب بيفتحه بزر «ابدأ الاختبار».",lab:{du:"مدة الاختبار",url:"رابط الاختبار",d:"تعليمات الاختبار (اختياري)"},ph:{du:"مثال: 20 دقيقة",url:"https://forms.gle/…",d:"عدد الأسئلة، علامة النجاح، أي ملاحظة"},req:"url"},
+  file:{show:"d file free",hint:"ملف بيحمّله الطالب (PDF، عرض، صور…).",lab:{d:"وصف الملف (اختياري)",file:"الملف للتحميل"},req:"file"}};
+const LKEYS=["at","loc","du","url","d","file","rmfile","free"];
+const lessonForm=(l=["","video","",0],mi=0)=>fld("عنوان الدرس","t","text",l[0],{full:1,req:1})+fld("الوحدة","m","select",mi,{opts:cstate(cur.id).curr.map((m,i)=>[i,`الوحدة ${i+1}: ${m.t}`])})+fld("نوع الدرس","ty","select",l[1],{opts:Object.entries(LTYPE).filter(([k])=>k!=="task").map(([k,v])=>[k,v[1]])})
+  +`<p class="full muted lhint" id="lHint"></p>`+fld("موعد الجلسة","at","datetime-local",l[9]||"",{ltr:1})+fld("المكان","loc","text",l[10]||"")+fld("المدة","du","text",l[2])+fld("الرابط","url","url",l[5]||"",{ltr:1})+fld("الوصف","d","textarea",l[6]||"",{full:1})+fld("مرفق","file","file","",{full:1})
+  +(l[7]?fld("شيل المرفق الحالي","rmfile","check",0,{full:1,hint:`المرفق الحالي: ${esc(l[11]||"ملف")}`}):"")+fld("معاينة مجانية للزوار","free","check",l[3],{full:1,hint:"الدرس بيظهر بصفحة الدورة ويقدر الزائر يفتحه بدون تسجيل"});
+/* بيطبّق حقول النوع المختار على نافذة الدرس */
+function lessonUI(form,l){
+  const had=!!(l&&l[7]),box=k=>form.elements[k]?.closest("label,.tg");
+  const apply=()=>{const ty=form.elements.ty.value,c=LF[ty]||LF.video,show=c.show.split(" ");
+    form.querySelector("#lHint").textContent=c.hint;
+    LKEYS.forEach(k=>{const el=form.elements[k],b=box(k);if(!el||!b)return;
+      const on=k==="rmfile"?show.includes("file")&&ty!=="file"&&had:show.includes(k);
+      b.style.display=on?"":"none";el.disabled=!on;if(!on&&k==="rmfile")el.checked=false;
+      if(b.tagName==="LABEL"&&b.firstChild.nodeType===3){let t=c.lab[k]||b.firstChild.nodeValue;if(k==="file"&&had)t=ty==="file"?"تغيير الملف (اختياري)":"تغيير المرفق (اختياري)";b.firstChild.nodeValue=t}
+      if(el.tagName!=="SELECT"&&el.type!=="checkbox"&&el.type!=="file")el.placeholder=c.ph?.[k]||"";
+      el.required=on&&c.req===k&&!(k==="file"&&had)});
+    form.elements.d.rows=c.rows||4;form.elements.file.accept=ty==="video"?c.accept:"";
+    vReq()};
+  // الفيديو: الرابط مطلوب إلا لو في ملف فيديو مرفوع أو مختار
+  const vReq=()=>{if(form.elements.ty.value!=="video")return;const f=form.elements.file,rm=form.elements.rmfile;form.elements.url.required=!(f.files.length||(had&&!(rm&&rm.checked)))};
+  form.elements.ty.addEventListener("change",apply);form.elements.file.addEventListener("change",vReq);form.elements.rmfile?.addEventListener("change",vReq);apply()}
+const fmtAt=v=>{const d=new Date(v);return isNaN(d)?"":d.toLocaleString("ar-EG-u-nu-latn",{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})};
 function lessonModal(mi,li){const s=cstate(cur.id),ed=li!=null,l=ed?s.curr[mi].les[li]:undefined;
   if(!s.curr.length){toast("أضف وحدة للدورة أول.");return}
   openModal(ed?"تعديل الدرس":"درس جديد",lessonForm(l,mi),async(d,form)=>{
     if(LIVE){const to=s.curr[+d.m];const f=fd(form,{m:to.id});
       const j=ed?await api("POST",`/lessons/${l[4]}`,f):await api("POST",`/modules/${to.id}/lessons`,f);if(!j)return false;drawCurr();toast(ed?"انحفظ الدرس.":"انضاف الدرس.");return}
-    const nl=[d.t,d.ty,d.du||"",d.free?1:0];if(ed)s.curr[mi].les.splice(li,1);if(ed&&+d.m===mi)s.curr[mi].les.splice(li,0,nl);else s.curr[+d.m].les.push(nl);drawCurr();toast(ed?"انحفظ الدرس.":"انضاف الدرس.")},ed?"حفظ":"إضافة الدرس")}
+    const nl=[d.t,d.ty,d.du||"",d.free?1:0];if(ed)s.curr[mi].les.splice(li,1);if(ed&&+d.m===mi)s.curr[mi].les.splice(li,0,nl);else s.curr[+d.m].les.push(nl);drawCurr();toast(ed?"انحفظ الدرس.":"انضاف الدرس.")},ed?"حفظ":"إضافة الدرس");
+  lessonUI(mdF,l)}
 function taskModal(i,mi){const s=cstate(cur.id),t=i!=null?s.tasks[i]:{t:"",d:"",due:"",grade:10,m:mi!=null&&s.curr[mi]?s.curr[mi].id:0};
   const modF=LIVE?fld("مكانها بخطوات الدورة","m","select",t.m||"",{full:1,opts:[["","بدون وحدة (بقسم «مهام الدورة» آخر الدورة)"],...s.curr.map((m,k)=>[m.id,`ضمن الوحدة ${k+1}: ${m.t}`])]}):"";
   openModal(i!=null?"تعديل المهمة":"مهمة جديدة",fld("عنوان المهمة","t","text",t.t,{full:1,req:1})+modF+fld("التعليمات","d","textarea",t.d,{full:1})+fld("موعد التسليم","due","date",t.dueRaw||"")+fld("العلامة","grade","number",t.grade)+fld("طريقة التسليم","how","select",t.how||"رفع ملف",{opts:["رفع ملف","نص مكتوب","رابط"]})+fld(t.file?"تغيير الملف المرفق":"ملف مرفق (اختياري)","file","file","")+fld("السماح بالتسليم المتأخر","late","check",t.late,{full:1}),
@@ -311,7 +341,7 @@ function stuDrawer(id){const s=STUDENTS.find(x=>x.id===id);if(!s)return closeDw(
 document.addEventListener("click",async e=>{
   const s=e.target.closest("[data-stu-st]");if(s){const[id,st]=s.dataset.stuSt.split("|"),x=STUDENTS.find(y=>y.id===id);
     if(LIVE){if(!(await api("PUT",`/students/${x.eid}`,{status:st})))return}else x.st=st;
-    stuDrawer(id);drawStudents();toast({active:"انفعّل حساب الطالب.",suspended:"انوقف الطالب.",graduated:"انسجّل تخرّجه، وشهادته جاهزة للإصدار."}[st]);return}
+    stuDrawer(id);drawStudents();drawCStu();toast({active:"انفعّل حساب الطالب.",suspended:"انوقف الطالب.",graduated:"انسجّل تخرّجه، وشهادته جاهزة للإصدار."}[st]);return}
   const r=e.target.closest("[data-stu]");if(r){stuDrawer(r.dataset.stu);return}
   const p=e.target.closest("[data-pay-for]");if(p){const x=STUDENTS.find(y=>y.id===p.dataset.payFor);closeDw();payModal(x)}
 });

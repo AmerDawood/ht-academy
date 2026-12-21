@@ -4,6 +4,29 @@ import { C, catName, img, url, currentCourseId } from '../core/data.js';
 import { card, price } from '../components/course-card.js';
 import { watch } from '../components/reveal.js';
 
+// معاينة درس مجاني للزائر: فيديو، نص، أو ملف
+let cur = null;
+function preview(li) {
+  const [i, j] = li.dataset.pv.split("-").map(Number), x = cur?.mods[i]?.[1][j], pv = x?.pv;
+  if (!pv) return;
+  if (pv.k === "link") { open(pv.u, "_blank", "noopener"); return; }
+  let d = document.getElementById("pvDlg");
+  if (!d) {
+    d = document.createElement("dialog"); d.id = "pvDlg"; d.className = "pv-dlg";
+    d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-x]")) d.close(); });
+    d.addEventListener("close", () => { d.querySelector(".pv-b").innerHTML = ""; });
+    d.innerHTML = `<div class="pv-in"><header><b></b><button type="button" data-x aria-label="إغلاق">${ic("x")}</button></header><div class="pv-b"></div></div>`;
+    document.body.append(d);
+  }
+  d.querySelector("header b").textContent = x.t;
+  const body = pv.k === "embed" ? `<div class="pv-media"><iframe src="${esc(pv.u)}" title="${esc(x.t)}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>`
+    : pv.k === "video" ? `<div class="pv-media"><video src="${esc(pv.u)}" controls autoplay></video></div>`
+    : pv.k === "file" ? `${pv.b ? `<p class="pv-t">${esc(pv.b).replace(/\n/g, "<br>")}</p>` : ""}<a class="btn btn-p" href="${esc(pv.u)}" target="_blank" rel="noopener" download>${ic("download")}حمّل الملف</a>`
+    : `<div class="pv-t">${esc(pv.b).replace(/\n/g, "<br>")}</div>`;
+  d.querySelector(".pv-b").innerHTML = body;
+  d.showModal();
+}
+
 export default function init() {
   const show = () => {
     const c = C.find(x => x.id === currentCourseId()) || C[0];
@@ -20,9 +43,13 @@ export default function init() {
     $("#c-learn").innerHTML = c.learn.map(l => `<li>${ic("check-c")}${esc(l)}</li>`).join("");
     $("#c-req").textContent = c.req;
     $("#c-who").innerHTML = c.who.map(w => `<span class="pill">${esc(w)}</span>`).join("");
+    // الدروس جاية من لوحة الإدارة: {t, ty, du, free, pv}. البيانات التجريبية فيها عناوين بس
+    const L = l => typeof l === "string" ? { t: l } : l;
+    const TI = { video: "play", text: "doc", live: "users", quiz: "quiz", file: "download" };
     const nL = c.mods.reduce((a, m) => a + m[1].length, 0);
     $("#c-sum").textContent = `${c.mods.length} وحدات · ${nL} درسًا · ${c.hours} ساعة`;
-    $("#c-mods").innerHTML = c.mods.map((m, i) => `<div class="mod${i === 0 ? " open" : ""}"><button aria-expanded="${i === 0}"><span class="n">${String(i + 1).padStart(2, "0")}</span>${esc(m[0])}<small>${m[1].length} دروس</small>${ic("chev", "cv")}</button><ul>${m[1].map((l, j) => `<li>${ic(j === m[1].length - 1 && i === c.mods.length - 1 ? "flask" : "play")}${esc(l)}${i === 0 && j === 0 ? "<em>معاينة</em>" : ""}<span>${(j + 2) * 15} دقيقة</span></li>`).join("")}</ul></div>`).join("");
+    $("#c-mods").innerHTML = c.mods.map((m, i) => `<div class="mod${i === 0 ? " open" : ""}"><button aria-expanded="${i === 0}"><span class="n">${String(i + 1).padStart(2, "0")}</span>${esc(m[0])}<small>${m[1].length} دروس</small>${ic("chev", "cv")}</button><ul>${m[1].map((x, j) => { const l = L(x); return `<li${l.pv ? ` class="pv" data-pv="${i}-${j}" role="button" tabindex="0"` : ""}>${ic(TI[l.ty] || "play")}${esc(l.t)}${l.free ? `<em>${l.pv ? "شاهد مجانًا" : "معاينة"}</em>` : ""}${l.du ? `<span>${esc(l.du)}</span>` : ""}</li>`; }).join("")}</ul></div>`).join("");
+    cur = c;
     $("#c-cert").textContent = c.t;
     $("#c-pimg").src = img(c.mode === "أونلاين" ? "04" : "10", 1);
     $("#c-ptext").textContent = c.mode === "أونلاين" ? "الدورة أونلاين بالكامل، مع تمارين تفاعلية وحالات دراسية وجلسة مراجعة مباشرة مع المدرّب. يمكنك إضافة جلسة عملية حضورية اختيارية في مختبر المهارات." : "جزء أساسي من الدورة يتم في مختبر المهارات على دمى ومحاكيات وأدوات حقيقية، بمجموعات صغيرة وبإشراف مباشر من المدرّب، حتى تتقن المهارة قبل تطبيقها في بيئة العمل.";
@@ -30,7 +57,8 @@ export default function init() {
     watch();
     scrollTo({ top: 0 });
   };
-  $("#c-mods").addEventListener("click", e => { const b = e.target.closest(".mod>button"); if (!b) return; const m = b.parentElement; m.classList.toggle("open"); b.setAttribute("aria-expanded", m.classList.contains("open")); });
+  $("#c-mods").addEventListener("click", e => { const p = e.target.closest("li[data-pv]"); if (p) return preview(p); const b = e.target.closest(".mod>button"); if (!b) return; const m = b.parentElement; m.classList.toggle("open"); b.setAttribute("aria-expanded", m.classList.contains("open")); });
+  $("#c-mods").addEventListener("keydown", e => { const p = e.target.closest("li[data-pv]"); if (p && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); preview(p); } });
   $(".play").addEventListener("click", () => toast("الفيديو التعريفي يُضاف عند توفره"));
   addEventListener("hashchange", show); show();
 }

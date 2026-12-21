@@ -4,6 +4,8 @@ namespace App\Support;
 
 use App\Models\Category;
 use App\Models\Course;
+use App\Models\Lesson;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 /**
@@ -44,8 +46,35 @@ class Courses
             'learn' => $c->learn ?? [],
             'who' => $c->audience ?? [],
             'req' => (string) $c->requirements,
-            'mods' => $c->modules->map(fn ($m) => [$m->title, $m->lessons->pluck('title')->all()])->all(),
+            'mods' => $c->modules->map(fn ($m) => [$m->title, $m->lessons->map(fn (Lesson $l) => static::lesson($l))->all()])->all(),
         ];
+    }
+
+    /**
+     * درس بقائمة محتوى الدورة: العنوان والنوع والمدة. الدرس المجاني (معاينة) بيحمل كمان اللي بيلزم الزائر يفتحه:
+     * رابط تشغيل الفيديو، نص الدرس المكتوب، أو رابط الملف.
+     */
+    private static function lesson(Lesson $l): array
+    {
+        $row = ['t' => $l->title, 'ty' => $l->type, 'du' => (string) $l->duration, 'free' => $l->is_free ? 1 : 0];
+        if (! $l->is_free) {
+            return $row;
+        }
+        $att = $l->attachment ? Storage::disk('public')->url($l->attachment) : null;
+        $row['pv'] = match ($l->type) {
+            'video' => ($e = Learning::embedUrl($l->video_url)) ? ['k' => 'embed', 'u' => $e]
+                : (Learning::isDirectVideo($l->video_url) ? ['k' => 'video', 'u' => $l->video_url]
+                : ($att && Learning::isDirectVideo($l->attachment) ? ['k' => 'video', 'u' => $att]
+                : ($l->video_url ? ['k' => 'link', 'u' => $l->video_url] : null))),
+            'text' => $l->description ? ['k' => 'text', 'b' => (string) $l->description] : null,
+            'file' => $att ? ['k' => 'file', 'u' => $att, 'b' => (string) $l->description] : null,
+            default => null,
+        };
+        if ($row['pv'] === null) {
+            unset($row['pv']);
+        }
+
+        return $row;
     }
 
     public static function find(string $id): ?array

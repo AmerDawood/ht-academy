@@ -26,6 +26,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -141,7 +142,7 @@ class ApiController extends Controller
                 $nm = $copy->modules()->create(['title' => $m->title, 'sort' => $m->sort]);
                 $map[$m->id] = $nm->id;
                 foreach ($m->lessons as $l) {
-                    $nm->lessons()->create($l->only(['title', 'type', 'duration', 'video_url', 'description', 'attachment', 'is_free', 'sort']));
+                    $nm->lessons()->create($l->only(['title', 'type', 'duration', 'starts_at', 'location', 'video_url', 'description', 'attachment', 'is_free', 'sort']));
                 }
             }
             foreach ($c->tasks as $t) {
@@ -201,20 +202,54 @@ class ApiController extends Controller
         return $this->ok($request);
     }
 
-    private function lessonData(Request $request): array
+    /**
+     * حقول الدرس حسب نوعه. الحقول اللي ما بتخص النوع بتنمسح، عشان ما يضل رابط فيديو قديم على درس صار مكتوب مثلًا.
+     * video: رابط أو ملف فيديو، text: نص الدرس، live: موعد ومكان و/أو رابط، quiz: رابط الاختبار، file: ملف للتحميل.
+     */
+    private function lessonData(Request $request, ?Lesson $lesson = null): array
     {
-        $d = $request->validate(['t' => 'required|string|max:190', 'ty' => 'required|in:video,text,live,quiz,file', 'du' => 'nullable|string|max:40',
-            'url' => 'nullable|url|max:500', 'd' => 'nullable|string', 'free' => 'nullable', 'file' => 'nullable|file|max:204800']);
+        $type = (string) $request->input('ty');
+        $hasFile = $request->hasFile('file') || ($lesson?->attachment && ! $request->boolean('rmfile'));
+        $d = $request->validate([
+            't' => 'required|string|max:190', 'ty' => 'required|in:video,text,live,quiz,file', 'du' => 'nullable|string|max:40',
+            'url' => ['nullable', 'url', 'max:500', Rule::requiredIf($type === 'quiz' || ($type === 'video' && ! $hasFile))],
+            'd' => [Rule::requiredIf($type === 'text'), 'nullable', 'string'],
+            'at' => 'nullable|date', 'loc' => 'nullable|string|max:190',
+            'free' => 'nullable', 'rmfile' => 'nullable',
+            'file' => [Rule::requiredIf($type === 'file' && ! $hasFile), 'nullable', 'file', 'max:204800'],
+        ], [
+            'url.required' => $type === 'quiz' ? 'حط رابط الاختبار.' : 'حط رابط الفيديو أو ارفع ملف الفيديو.',
+            'd.required' => 'اكتب نص الدرس.',
+            'file.required' => 'ارفع الملف اللي بدك الطلاب يحمّلوه.',
+        ]);
+        $uses = [
+            'video' => ['du', 'url', 'd', 'file', 'free'], 'text' => ['du', 'd', 'file', 'free'],
+            'live' => ['du', 'at', 'loc', 'url', 'd', 'file'], 'quiz' => ['du', 'url', 'd'], 'file' => ['d', 'file', 'free'],
+        ][$type];
+        $on = fn (string $k) => in_array($k, $uses, true);
 
-        return ['title' => $d['t'], 'type' => $d['ty'], 'duration' => $d['du'] ?? null, 'video_url' => $d['url'] ?? null,
-            'description' => $d['d'] ?? null, 'is_free' => $request->boolean('free')];
+        $data = [
+            'title' => $d['t'], 'type' => $type,
+            'duration' => $on('du') ? ($d['du'] ?? null) : null,
+            'starts_at' => $on('at') && ! empty($d['at']) ? $d['at'] : null,
+            'location' => $on('loc') ? ($d['loc'] ?? null) : null,
+            'video_url' => $on('url') ? ($d['url'] ?? null) : null,
+            'description' => $d['d'] ?? null,
+            'is_free' => $on('free') && $request->boolean('free'),
+        ];
+        if (! $on('file') || $request->boolean('rmfile')) {
+            $data['attachment'] = null;
+        }
+        if ($on('file') && $request->hasFile('file')) {
+            $data['attachment'] = $this->store($request->file('file'), 'lessons');
+        }
+
+        return $data;
     }
 
     public function lessonStore(Request $request, CourseModule $module): JsonResponse
     {
-        $module->lessons()->create($this->lessonData($request) + [
-            'attachment' => $this->store($request->file('file'), 'lessons'), 'sort' => $module->nextSort(),
-        ]);
+        $module->lessons()->create($this->lessonData($request) + ['sort' => $module->nextSort()]);
         Learning::syncCourse($module->course);
 
         return $this->ok($request);
@@ -222,10 +257,7 @@ class ApiController extends Controller
 
     public function lessonUpdate(Request $request, Lesson $lesson): JsonResponse
     {
-        $data = $this->lessonData($request);
-        if ($file = $request->file('file')) {
-            $data['attachment'] = $this->store($file, 'lessons');
-        }
+        $data = $this->lessonData($request, $lesson);
         $to = (int) $request->input('m');
         if ($to && $to !== $lesson->course_module_id && CourseModule::whereKey($to)->where('course_id', $lesson->module->course_id)->exists()) {
             $data['course_module_id'] = $to;

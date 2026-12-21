@@ -9,6 +9,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\TaskSubmission;
 use App\Models\User;
+use App\Support\Courses;
 use App\Support\Learning;
 use Database\Seeders\AcademySeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -131,6 +132,33 @@ class StudentTest extends TestCase
             ->assertSee('data-start="l'.$c['video']->id.'"', false);
     }
 
+    public function test_each_lesson_type_shows_what_it_needs_to_the_student(): void
+    {
+        $c = $this->buildCurriculum();
+        $c['m']->lessons()->create(['title' => 'جلسة المختبر', 'type' => 'live', 'starts_at' => '2027-01-12 17:30', 'location' => 'مختبر المهارات', 'video_url' => 'https://meet.google.com/abc-defg-hij', 'sort' => 4]);
+        $c['m']->lessons()->create(['title' => 'اختبار قصير', 'type' => 'quiz', 'video_url' => 'https://forms.gle/quiz1', 'description' => 'عشرة أسئلة', 'sort' => 5]);
+        $c['m']->lessons()->create(['title' => 'قراءة مهمة', 'type' => 'text', 'description' => "السطر الأول\nالسطر الثاني", 'sort' => 6]);
+        $this->enroll();
+
+        $this->actingAs($this->student)->get('/dashboard/courses/'.$this->course->slug)->assertOk()
+            ->assertSee('youtube-nocookie.com/embed/dQw4w9WgXcQ', false)
+            ->assertSee('مختبر المهارات')->assertSee('ادخل الجلسة')->assertSee('https://meet.google.com/abc-defg-hij', false)
+            ->assertSee('ابدأ الاختبار')->assertSee('عشرة أسئلة')
+            ->assertSee('السطر الأول<br />', false);
+    }
+
+    public function test_free_lessons_open_as_a_preview_on_the_course_page(): void
+    {
+        $c = $this->buildCurriculum();
+        $c['video']->update(['is_free' => true]);
+        $c['m']->lessons()->create(['title' => 'درس مقفول', 'type' => 'text', 'description' => 'محتوى سري للمسجلين', 'sort' => 7]);
+
+        $this->get('/courses/'.$this->course->slug)->assertOk();
+        $lessons = collect(Courses::find($this->course->slug)['mods'][0][1])->keyBy('t');
+        $this->assertSame(['k' => 'embed', 'u' => 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0'], $lessons['درس الفيديو']['pv']);
+        $this->assertSame(['t' => 'درس مقفول', 'ty' => 'text', 'du' => '', 'free' => 0], $lessons['درس مقفول']); // المحتوى ما بيطلع للزائر
+    }
+
     public function test_admin_reorders_lessons_and_tasks_together(): void
     {
         $c = $this->buildCurriculum();
@@ -206,7 +234,7 @@ class StudentTest extends TestCase
         $this->actingAs($this->student)->postJson("/dashboard/courses/{$this->course->slug}/steps/l{$c['video']->id}", ['done' => true])->assertJson(['progress' => 25]);
 
         $this->actingAs(Admin::create(['name' => 'مدير', 'email' => 'a@example.com', 'password' => 'Admin-Pass-2026']), 'admin')
-            ->post("/admin/api/modules/{$c['m']->id}/lessons", ['t' => 'درس جديد', 'ty' => 'text'], ['Accept' => 'application/json'])->assertOk();
+            ->post("/admin/api/modules/{$c['m']->id}/lessons", ['t' => 'درس جديد', 'ty' => 'text', 'd' => 'نص الدرس'], ['Accept' => 'application/json'])->assertOk();
         $this->assertSame(20, $e->fresh()->progress);
     }
 
