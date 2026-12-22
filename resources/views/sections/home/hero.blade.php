@@ -1,12 +1,15 @@
 {{-- الهيرو: صورة وحدة بالخلفية تحت طبقة كحلي + العنوان + زرين + البحث، وآخره موجة --}}
 @php
-    // النصوص من «محتوى الموقع». الخلفية صورة وحدة ثابتة (21 ديسمبر) بدل أعمدة الصور المتحركة
+    // النصوص من «محتوى الموقع». الخلفية صورة البانر (22 ديسمبر): مدرّبين، موجات خضرا وأيقونات طبية
     $f = $c['f'];
 @endphp
 <section class="hero hero3">
     <div class="ov"></div>
     <div class="hero-photo" aria-hidden="true">
-        <img src="{{ asset('assets/img/photos/04.webp') }}" alt="" width="1600" height="900" fetchpriority="high">
+        <picture>
+            <source media="(max-width:700px)" srcset="{{ asset('assets/img/hero-banner-m.webp') }}">
+            <img src="{{ asset('assets/img/hero-banner.webp') }}" alt="" width="1752" height="897" fetchpriority="high">
+        </picture>
     </div>
 
     <div class="wrap hero-in">

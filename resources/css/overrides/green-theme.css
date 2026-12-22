@@ -105,3 +105,16 @@
 .lessons div.cur{background:var(--green)}
 .quiz .steps i.d{background:var(--green)}
 .unlock{background:var(--green);color:#fff}
+
+/* ---------- خلفية الهيرو: صورة البانر (22 ديسمبر) ---------- */
+/* الصورة فيها موجات خضرا وأيقونات، فالطبقة فوقها أخف، وبتغمق بس ورا الكلام بالنص */
+@media(min-width:701px){[data-page=home] .hero3{min-height:min(110svh,max(720px,54vw))}}
+[data-page=home] .hero3 .hero-photo img{inset:0;height:100%;object-position:42% 50%;filter:none;
+  -webkit-mask-image:none;mask-image:none}
+[data-page=home] .hero3 .ov{background:
+  radial-gradient(40% 46% at 50% 52%,rgba(1,40,58,.58),transparent 80%),
+  linear-gradient(180deg,rgba(1,51,72,.42) 0,rgba(1,51,72,.16) 30%,rgba(1,51,72,.14) 65%,rgba(1,51,72,.5) 100%)}
+@media(max-width:700px){
+  [data-page=home] .hero3 .hero-photo img{object-position:16% 50%}
+  [data-page=home] .hero3 .ov{background:linear-gradient(180deg,rgba(1,51,72,.55) 0,rgba(1,51,72,.42) 45%,rgba(1,51,72,.62) 100%)}
+}
