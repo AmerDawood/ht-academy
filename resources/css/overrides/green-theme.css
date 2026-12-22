@@ -127,3 +127,6 @@
     radial-gradient(60% 24% at 0 38%,rgba(91,186,141,.16),transparent 70%),
     linear-gradient(180deg,rgba(1,51,72,.10) 0,rgba(1,51,72,.22) 45%,rgba(1,51,72,.16) 70%,rgba(1,51,72,.40) 100%)}
 }
+
+/* الجوال: اسم الأكاديمية مع «للتدريب والتأهيل الطبي» تحته، زي الكمبيوتر */
+@media(max-width:520px){.brand small{display:block;font-size:11.5px}.brand b{font-size:16px}}
