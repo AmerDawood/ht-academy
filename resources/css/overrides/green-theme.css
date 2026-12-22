@@ -115,6 +115,12 @@
   radial-gradient(40% 46% at 50% 52%,rgba(1,40,58,.58),transparent 80%),
   linear-gradient(180deg,rgba(1,51,72,.42) 0,rgba(1,51,72,.16) 30%,rgba(1,51,72,.14) 65%,rgba(1,51,72,.5) 100%)}
 @media(max-width:700px){
-  [data-page=home] .hero3 .hero-photo img{object-position:16% 50%}
-  [data-page=home] .hero3 .ov{background:linear-gradient(180deg,rgba(1,51,72,.55) 0,rgba(1,51,72,.42) 45%,rgba(1,51,72,.62) 100%)}
+  /* بالجوال: الصورة أبعد (مش مغطية كل الهيرو)، تحت، وفوقها بيذوب بالكحلي */
+  [data-page=home] .hero3{background:#06394f}
+  [data-page=home] .hero3 .hero-photo img{inset:auto 0 0;height:64%;object-position:20% 50%;
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%);mask-image:linear-gradient(180deg,transparent 0,#000 30%)}
+  [data-page=home] .hero3 .ov{background:
+    radial-gradient(70% 30% at 100% 0,rgba(91,186,141,.30),transparent 70%),
+    radial-gradient(60% 24% at 0 38%,rgba(91,186,141,.16),transparent 70%),
+    linear-gradient(180deg,rgba(1,51,72,.10) 0,rgba(1,51,72,.22) 45%,rgba(1,51,72,.16) 70%,rgba(1,51,72,.40) 100%)}
 }
