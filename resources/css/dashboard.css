@@ -455,3 +455,15 @@ a.li:hover .bd p{color:var(--acc)}
 .f .iti input[type=tel]{width:100%;padding-left:96px}
 .iti__dropdown-content{border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);direction:rtl}
 .iti__dial-code{direction:ltr;unicode-bidi:isolate}
+
+/* ===== ثيم الأخضر (22 ديسمبر): الأزرار الرئيسية والكلمة المميّزة أخضر، ولطشات أخضر خفيفة على الخلفيات الغامقة ===== */
+:root{--green:#5bba8d;--green-d:#4aa87c}
+.b-p{background:var(--green);color:#fff}.b-p:hover{background:var(--green-d)}
+.wel h2 mark{background:var(--green);color:#fff}
+.wel{background:radial-gradient(45% 140% at 0 0,color-mix(in srgb,var(--mint) 26%,transparent),transparent 65%),radial-gradient(40% 120% at 100% 100%,rgba(91,186,141,.14),transparent 70%),var(--card)}
+.wel .ring .vl{stroke:var(--green)}
+.sb{background:radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/22px 22px,
+  radial-gradient(80% 40% at 100% 0,rgba(166,230,215,.16),transparent 70%),
+  radial-gradient(90% 30% at 0 100%,rgba(91,186,141,.22),transparent 70%),
+  linear-gradient(180deg,#013348 0%,#063f58 55%,#0a4a63 100%)}
+.bar i,:root[dir=rtl] .bar i{background:linear-gradient(270deg,#6fcb9f,var(--green-d))}

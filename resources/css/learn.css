@@ -167,3 +167,6 @@ button.ck:hover{border-color:var(--acc)}
 .ltask small{display:block;font-size:12px;color:var(--acc);font-weight:700}
 .ltask b{display:block;color:var(--head);font-size:14.5px}
 .ltask>.ic{color:var(--acc)}
+
+/* ===== ثيم الأخضر (22 ديسمبر): لطشة أخضر خفيفة بالشريط العلوي ===== */
+.lh{background:radial-gradient(30% 140% at 0 100%,rgba(91,186,141,.26),transparent 70%),radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(90deg,#013348,#0a4a63)}

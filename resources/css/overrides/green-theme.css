@@ -1,0 +1,77 @@
+/*
+ * ثيم الأخضر (22 ديسمبر): نفس ألوان الهوية (كحلي وفيروزي)، والأزرار الرئيسية والكلمة المميّزة صاروا أخضر،
+ * وعلى الخلفيات الغامقة لطشات أخضر خفيفة. والهيدر: القائمة جوا صندوق بالنص وزر أخضر.
+ * للتراجع: شيل سطر الاستيراد من app.css وأعد البناء.
+ */
+:root{--green:#5bba8d;--green-d:#4aa87c;--green-soft:rgba(91,186,141,.22)}
+
+/* ---------- الأزرار ---------- */
+.btn-p{background:var(--green);color:#fff}
+.btn-p:hover{background:var(--green-d)}
+.btn-a{background:linear-gradient(135deg,#6fcb9f,var(--green));box-shadow:0 10px 30px -12px rgba(74,168,124,.75)}
+.btn .dot{color:var(--green-d)}
+.btn-w .dot{background:var(--green);color:#fff}
+.hbtn-p{background:var(--green);box-shadow:0 0 0 6px rgba(91,186,141,.22),0 18px 40px -18px rgba(4,30,40,.7)}
+.hbtn-p:hover{background:var(--green-d)}
+
+/* الكلمة المميّزة بالعناوين */
+.hl,.hero h1 .hl,.hero3 h1 .hl{background:var(--green);color:#fff}
+
+/* ---------- لطشات الأخضر على الخلفيات الغامقة ---------- */
+[data-page=home] .hero3 .ov{background:
+  radial-gradient(38% 46% at 8% 88%,rgba(91,186,141,.34),transparent 70%),
+  radial-gradient(30% 36% at 94% 14%,rgba(91,186,141,.22),transparent 72%),
+  radial-gradient(26% 22% at 70% 78%,rgba(143,209,96,.14),transparent 75%),
+  radial-gradient(48% 52% at 50% 50%,rgba(1,51,72,.28),transparent 85%),
+  linear-gradient(180deg,rgba(1,51,72,.52) 0,rgba(4,70,98,.46) 50%,rgba(1,51,72,.70) 100%)}
+[data-page=home] .hero-wave .w2{fill:var(--green);opacity:.35}
+
+.ph-hero:not(.ph-plain){background:
+  radial-gradient(34% 70% at 6% 100%,rgba(91,186,141,.32),transparent 70%),
+  radial-gradient(26% 60% at 96% 0,rgba(91,186,141,.18),transparent 72%),
+  radial-gradient(70% 120% at 100% 0,#0a628e,transparent 70%),
+  linear-gradient(160deg,#0a4a63 0%,#013348 100%)}
+.auth .vis{background:
+  radial-gradient(50% 40% at 0 100%,rgba(91,186,141,.34),transparent 70%),
+  radial-gradient(40% 30% at 100% 0,rgba(91,186,141,.16),transparent 72%),
+  radial-gradient(70% 60% at 100% 0,rgba(10,98,142,.55),transparent 70%),
+  linear-gradient(160deg,#0a4a63 0%,#013348 100%)}
+.auth .vis h2 span{color:#9fe0bf}
+.cta{background:
+  radial-gradient(40% 90% at 4% 100%,rgba(91,186,141,.38),transparent 70%),
+  radial-gradient(30% 70% at 98% 0,rgba(91,186,141,.18),transparent 72%),
+  linear-gradient(135deg,#013348 0%,#0a4a63 55%,#0a628e 100%)}
+.cta .btn-w{color:#013348}
+.ftr{background:
+  radial-gradient(30% 60% at 0 100%,rgba(91,186,141,.26),transparent 70%),
+  radial-gradient(24% 50% at 100% 0,rgba(91,186,141,.14),transparent 72%),
+  linear-gradient(160deg,#0a4a63 0%,#013348 100%)}
+.ftr .soc a:hover{color:#013348}
+
+/* ---------- الهيدر: القائمة بصندوق بالنص، والأزرار بنفس الشكل ---------- */
+@media(min-width:1021px){
+  .hdr .wrap{height:88px}
+  .hdr .nav{gap:2px;padding:6px;border-radius:16px;background:var(--soft);border:1px solid var(--line)}
+  .hdr .nav a{padding:9px 16px;border-radius:11px;color:var(--brand);font-weight:500}
+  .hdr .nav a:hover{background:var(--card);color:var(--brand)}
+  .hdr .nav a[aria-current=page]{background:var(--card);color:var(--accent);font-weight:700;box-shadow:0 4px 14px -8px rgba(1,51,72,.35)}
+  .hdr .acts .btn{min-height:50px;border-radius:14px;padding:0 22px}
+  .hdr .acts .btn-o{border-color:var(--line);color:var(--brand);background:var(--soft)}
+  .hdr .acts .btn-o:hover{background:var(--card);border-color:var(--line);color:var(--brand)}
+  .hdr .acts .btn-p .dot{display:none}
+
+  /* فوق الهيرو والهيدر الغامق عند التمرير */
+  .hdr.over .nav{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .hdr.over .nav a{color:rgba(255,255,255,.88)}
+  .hdr.over .nav a:hover{background:rgba(255,255,255,.12);color:#fff}
+  .hdr.over .nav a[aria-current=page]{background:rgba(255,255,255,.18);color:#fff;box-shadow:none}
+  .hdr.over .acts .btn-o{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.14);color:#fff;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  .hdr.over .acts .btn-o:hover{background:rgba(255,255,255,.2);color:#fff}
+}
+.hdr .acts .btn-p,.hdr.over .btn-p,.hdr.over .acts .btn-p{background:var(--green);color:#fff}
+.hdr .acts .btn-p:hover,.hdr.over .acts .btn-p:hover{background:var(--green-d)}
+.hdr.over .btn-p .dot{background:#fff;color:var(--green-d)}
+
+/* زر إعلان التسجيل */
+.announce-go{background:var(--green);box-shadow:0 10px 24px -10px rgba(74,168,124,.7)}
+.announce:hover .announce-go{background:var(--green-d)}
