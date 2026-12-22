@@ -75,3 +75,33 @@
 /* زر إعلان التسجيل */
 .announce-go{background:var(--green);box-shadow:0 10px 24px -10px rgba(74,168,124,.7)}
 .announce:hover .announce-go{background:var(--green-d)}
+
+/* ---------- الهيدر عند التمرير: زجاجي فاتح بدل الكحلي الصلب ---------- */
+.hdr:not(.over),.hdr.over.solid{background:color-mix(in srgb,var(--bg) 62%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+  border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:0 12px 32px -24px rgba(1,51,72,.45)}
+.hdr.over.solid .brand .c{display:block}.hdr.over.solid .brand .w{display:none}
+.hdr.over.solid .brand b{color:var(--brand)}.hdr.over.solid .brand small{color:var(--accent)}
+.hdr.over.solid .burger{background:color-mix(in srgb,var(--card) 70%,transparent);border-color:var(--line);color:var(--brand)}
+@media(min-width:1021px){
+  .hdr:not(.over) .nav,.hdr.over.solid .nav{background:color-mix(in srgb,var(--soft) 72%,transparent);border-color:color-mix(in srgb,var(--line) 85%,transparent)}
+  .hdr.over.solid .nav a{color:var(--brand)}
+  .hdr.over.solid .nav a:hover{background:var(--card);color:var(--brand)}
+  .hdr.over.solid .nav a[aria-current=page]{background:var(--card);color:var(--accent);box-shadow:0 4px 14px -8px rgba(1,51,72,.35)}
+  .hdr.over.solid .acts .btn-o{background:color-mix(in srgb,var(--soft) 72%,transparent);border-color:var(--line);color:var(--brand)}
+  .hdr.over.solid .acts .btn-o:hover{background:var(--card);color:var(--brand)}
+}
+
+/* ---------- من نحن: الصورة واضحة، واللوح اللي وراها أخضر، والأيقونات أخضر فاتح ---------- */
+.about-photo::after{display:none}
+.about-photo img{filter:none}
+.about-media::before{background:radial-gradient(90% 90% at 100% 0,#8fdcb6,transparent 70%),linear-gradient(150deg,#6fcb9f 0%,var(--green) 45%,#3f9c70 100%)}
+.about .i{background:light-dark(#e6f6ee,#123a2c);color:light-dark(#3f9c70,#8fdcb6)}
+
+/* ---------- رحلة التعلّم: الخط والنقاط والإشارات أخضر ---------- */
+.tl .fill{background:linear-gradient(#6fcb9f,var(--green-d))}
+.st.on .nd{border-color:var(--green);background:var(--green);box-shadow:0 0 0 8px rgba(91,186,141,.22)}
+.st .tx small{color:light-dark(#3f9c70,#8fdcb6)}
+.lessons div.cur{background:var(--green)}
+.quiz .steps i.d{background:var(--green)}
+.unlock{background:var(--green);color:#fff}
