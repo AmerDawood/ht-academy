@@ -41,8 +41,12 @@
             </div>
             <div class="rq-a">
               <span class="pill {{ $RS[$r['state']][0] }}">{{ $RS[$r['state']][1] }}</span>
-              @if ($r['file'])<a class="lnk" href="{{ $r['file'] }}" target="_blank" rel="noopener"><x-icon name="eye" style="width:16px" />شوف الإشعار</a>@endif
-              @if ($r['state'] === 'review')<button class="lnk dn" type="button" data-cancel="{{ $r['id'] }}" data-title="{{ $r['title'] }}">إلغاء الطلب</button>@endif
+              @if ($r['file'] || $r['state'] === 'review')
+                <div class="rq-b">
+                  @if ($r['file'])<a class="btn b-o" href="{{ $r['file'] }}" target="_blank" rel="noopener"><x-icon name="eye" />شوف الإشعار</a>@endif
+                  @if ($r['state'] === 'review')<button class="btn b-dn" type="button" data-cancel="{{ $r['id'] }}" data-title="{{ $r['title'] }}"><x-icon name="x" />إلغاء الطلب</button>@endif
+                </div>
+              @endif
             </div>
           </div>
         @endforeach
