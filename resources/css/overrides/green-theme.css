@@ -119,7 +119,7 @@
   [data-page=home] .hero3{background:#06394f}
   /* الكلام فوق مباشرة تحت الهيدر، والصورة تحت الأزرار والبحث */
   [data-page=home] .hero3{min-height:0;align-content:start}
-  [data-page=home] .hero3 .hero-in{padding:96px 0 calc(54vw + 44px)}
+  [data-page=home] .hero3 .hero-in{padding:126px 0 calc(54vw + 44px)}
   [data-page=home] .hero3 .hero-photo img{inset:auto 0 0;height:calc(54vw + 170px);object-position:20% 50%;
     -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%);mask-image:linear-gradient(180deg,transparent 0,#000 30%)}
   [data-page=home] .hero3 .ov{background:
