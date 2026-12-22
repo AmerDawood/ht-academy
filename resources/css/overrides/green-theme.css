@@ -108,7 +108,7 @@
 
 /* ---------- خلفية الهيرو: صورة البانر (22 ديسمبر) ---------- */
 /* الصورة فيها موجات خضرا وأيقونات، فالطبقة فوقها أخف، وبتغمق بس ورا الكلام بالنص */
-@media(min-width:701px){[data-page=home] .hero3{min-height:min(110svh,max(720px,54vw))}}
+@media(min-width:701px){[data-page=home] .hero3{min-height:min(110svh,max(800px,60vw))}}
 [data-page=home] .hero3 .hero-photo img{inset:0;height:100%;object-position:42% 50%;filter:none;
   -webkit-mask-image:none;mask-image:none}
 [data-page=home] .hero3 .ov{background:
