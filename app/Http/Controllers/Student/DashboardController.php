@@ -135,6 +135,14 @@ class DashboardController extends Controller
         return view('pages.student.certificate', ['certificate' => $certificate->load('course')]);
     }
 
+    /** إشعار الدفع اللي رفعه الطالب مع طلب التسجيل (هو بس بيشوفه) */
+    public function receipt(Request $request, Enrollment $enrollment): StreamedResponse
+    {
+        abort_unless($enrollment->user_id === $request->user()->id && $enrollment->receipt && Storage::disk('local')->exists($enrollment->receipt), 404);
+
+        return Storage::disk('local')->response($enrollment->receipt, $enrollment->receipt_name ?: basename($enrollment->receipt));
+    }
+
     /** ملف سلّمه الطالب بمهمة (محفوظ على القرص الخاص) */
     public function submissionFile(Request $request, TaskSubmission $submission): StreamedResponse
     {

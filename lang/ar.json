@@ -1,0 +1,5 @@
+{
+    "(and :count more error)": "(وفي غلط ثاني)",
+    "(and :count more errors)": "(وفي :count أغلاط ثانية)",
+    "The given data was invalid.": "راجع الحقول وجرّب مرة ثانية."
+}

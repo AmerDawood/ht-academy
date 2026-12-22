@@ -3,7 +3,7 @@
  * بمشروع Laravel (LIVE): كل تعديل بينبعت لـ /admin/api/... وبيرجع السيرفر البيانات كاملة، فبنحدّث الشاشة منها.
  * بنسخة المعاينة: التعديلات بالذاكرة فقط.
  */
-import { notify, confirmBox, success, loading, closeAlert } from '../components/alert.js';
+import { notify, confirmBox, success, loading, closeAlert, formErrors } from '../components/alert.js';
 import '../components/upload.js';
 import { ADM, LIVE, VIEWS, GROUPS, CATS, TRAINERS, COURSES, CST, S_CURRICULUM, DEF_CURR, LTYPE, TASKS, FILES, STUDENTS, SST, PST, REQUESTS, PAYMENTS, INV, MONTHS, REV, ENR, REV_W, CERTS, MSGS, ADMINS, NOTES, SECTIONS, STATS, METHODS, ACADEMY, ME } from './data.js';
 
@@ -53,7 +53,8 @@ async function api(method,path,body,withContent=false){
     const j=await r.json().catch(()=>({}));
     if(!r.ok){
       if(r.status===401||r.status===419){toast("انتهت الجلسة، سجّل دخولك من جديد.","error");setTimeout(()=>location.reload(),1600);return false}
-      closeAlert();toast(j.errors?Object.values(j.errors)[0][0]:(r.status===413?"الملف أكبر من المسموح.":(j.message&&!/server error/i.test(j.message)?j.message:"صار خطأ، جرّب مرة ثانية.")),"error");return false}
+      closeAlert();if(j.errors&&Object.keys(j.errors).length){formErrors(j.errors);return false}
+      toast((r.status===413?"الملف أكبر من المسموح.":(j.message&&!/server error/i.test(j.message)?j.message:"صار خطأ، جرّب مرة ثانية.")),"error");return false}
     if(up)closeAlert();
     if(j.courses)applyBoot(j,withContent);
     return j;

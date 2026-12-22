@@ -27,8 +27,6 @@
     </div>
   </div>
 
-  @include('sections.student.partials.requests')
-
   <div class="g k" style="margin-top:18px">
     @foreach ($d['stats']['cards'] as $i => $s)
       <div class="card stat s3" style="--d:{{ 60 + $i * 60 }}ms"><div class="top"><span class="ico"><x-icon :name="$s[0]" /></span>@if ($s[3])<span class="tr">{!! preg_replace('/^([+-]?\d+%?)/u', '<span class="en">$1</span>', e($s[3])) !!}</span>@endif</div><div class="v">{{ $s[1] }}</div><div class="l">{{ $s[2] }}</div></div>

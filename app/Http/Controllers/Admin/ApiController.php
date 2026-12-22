@@ -460,7 +460,7 @@ class ApiController extends Controller
 
     public function trainerSave(Request $request, ?Trainer $trainer = null): JsonResponse
     {
-        $d = $request->validate(['n' => 'required|string|max:120', 'r' => 'nullable|string|max:120', 'b' => 'nullable|string', 'img' => 'nullable|image|max:5120']);
+        $d = $request->validate(['n' => 'required|string|max:120', 'r' => 'nullable|string|max:120', 'b' => 'nullable|string', 'img' => 'nullable|image|max:5120'], [], ['r' => 'اللقب']);
         $trainer ??= new Trainer;
         $trainer->fill(['name' => $d['n'], 'title' => $d['r'] ?? null, 'bio' => $d['b'] ?? null]);
         if ($request->file('img')) {
@@ -602,7 +602,7 @@ class ApiController extends Controller
 
     public function messageReply(Request $request, ContactMessage $message): JsonResponse
     {
-        $message->update(['reply' => $request->validate(['r' => 'required|string|max:5000'])['r'], 'replied_at' => now(), 'read_at' => $message->read_at ?? now()]);
+        $message->update(['reply' => $request->validate(['r' => 'required|string|max:5000'], [], ['r' => 'الرد'])['r'], 'replied_at' => now(), 'read_at' => $message->read_at ?? now()]);
 
         return $this->ok($request);
     }

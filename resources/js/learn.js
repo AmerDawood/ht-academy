@@ -4,7 +4,7 @@
  */
 import './components/upload.js';
 import './dashboard/table-labels.js';
-import { send, $, $$, toast, showErrors } from './dashboard/api.js';
+import { send, $, $$, toast, showErrors, failed } from './dashboard/api.js';
 import { success, alertError, confirmBox, loading } from './components/alert.js';
 
 const lr = $("#lr");
@@ -117,7 +117,7 @@ $$(".tform").forEach(f => {
     if (hasFile) loading("جاري رفع تسليمك…");
     const r = await send("POST", `${lr.dataset.taskUrl}/${f.dataset.task}`, fd);
     btn.disabled = false; showErrors(f, r.errors);
-    if (!r.ok) { alertError(r.message || "ما قدرنا نسلّم، جرّب مرة ثانية"); return; }
+    if (!r.ok) { failed(r, "ما قدرنا نسلّم، جرّب مرة ثانية"); return; }
     await success("وصل تسليمك للمدرّب", "بتشوف العلامة هون أول ما يصحّح.");
     location.reload();
   });

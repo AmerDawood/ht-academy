@@ -2,7 +2,8 @@
 import { $, $$, esc, toast } from '../core/dom.js';
 import { phoneValue, phoneOk } from '../components/phone.js';
 import { C, MODES, catName, img, currentCourseId } from '../core/data.js';
-import { setErr, isMail, isPhone } from '../components/forms.js';
+import { setErr, isMail, isPhone, popFieldErrors, showFail } from '../components/forms.js';
+import { formErrors } from '../components/alert.js';
 import { post } from '../core/api.js';
 import { url } from '../core/data.js';
 
@@ -29,7 +30,7 @@ export default function init() {
   const go = n => {
     if (n > step && step === 1) {
       const ok = [setErr($("#en"), $("#en").value.trim().split(/\s+/).length < 2 ? "اكتب الاسم الأول والعائلة على الأقل" : ""), setErr($("#ep"), !phoneOk($("#ep")) ? "رقم الجوال غير صحيح" : ""), setErr($("#em"), !me && !$("#em").value.trim() ? "اكتب بريدك الإلكتروني، عليه بينعمل حسابك" : ($("#em").value && !isMail($("#em").value) ? "البريد الإلكتروني غير صحيح" : ""))].every(Boolean);
-      if (!ok) return;
+      if (!ok) { popFieldErrors($$(".stp")[step]); return; }
     }
     step = n;
     $$(".stp").forEach((s, i) => s.classList.toggle("on", i === step));
@@ -46,8 +47,10 @@ export default function init() {
   $("#eform").addEventListener("submit", async e => {
     e.preventDefault();
     const rc = $("#ercpt");
-    if (!rc.files.length) { $("#ercpt-e").textContent = "ارفع صورة إشعار الدفع"; rbox()?.classList.add("bad"); toast("ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك", "warning"); return; }
-    if (!$("#eagree").checked) { toast("يلزم الموافقة على الشروط والأحكام وسياسة الخصوصية", "warning"); return; }
+    const miss = [];
+    if (!rc.files.length) { $("#ercpt-e").textContent = "ارفع صورة إشعار الدفع"; rbox()?.classList.add("bad"); miss.push("ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك"); }
+    if (!$("#eagree").checked) miss.push("لازم توافق على الشروط والأحكام وسياسة الخصوصية");
+    if (miss.length) { formErrors(miss); return; }
     const { c, mode, coh } = sum(), btn = $("#eform button[type=submit]");
     if (btn) btn.disabled = true;
     const fd = new FormData();
@@ -57,10 +60,9 @@ export default function init() {
     const r = await post(url.enrollPost(), fd);
     if (btn) btn.disabled = false;
     if (!r.ok) {
-      const first = Object.values(r.errors)[0];
       if (r.errors.name || r.errors.phone || r.errors.email) { go(1); if (r.errors.email) setErr($("#em"), r.errors.email); }
       if (r.errors.receipt) { $("#ercpt-e").textContent = r.errors.receipt; rbox()?.classList.add("bad"); }
-      toast(first || r.message || "صار خطأ، جرّب مرة ثانية.", "error");
+      showFail(r);
       return;
     }
     $("#eform").hidden = true; $(".steps-h").hidden = true; $("#edone").classList.add("on");

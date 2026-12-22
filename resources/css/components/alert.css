@@ -31,4 +31,7 @@
 .hts-out{animation:hts-out .18s ease forwards}
 @keyframes hts-in{from{opacity:0;transform:translateY(14px) scale(.96)}}
 @keyframes hts-out{to{opacity:0;transform:scale(.96)}}
+.hts .hts-l{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:8px;text-align:start}
+.hts .hts-l li{position:relative;padding:9px 14px;padding-inline-start:34px;border-radius:14px;background:light-dark(#fdf1f1,#3a1a1d);color:light-dark(#7a2a2a,#f3c4c4);font-size:14.5px;line-height:1.6}
+.hts .hts-l li::before{content:"!";position:absolute;inset-inline-start:11px;top:10px;width:16px;height:16px;border-radius:50%;background:#d64545;color:#fff;font:700 11px/16px system-ui;text-align:center}
 @media (prefers-reduced-motion:reduce){.hts-in,.hts-out{animation:none}}

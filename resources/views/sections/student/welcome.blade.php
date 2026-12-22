@@ -16,6 +16,7 @@
         @endif
         <div class="acts">
           <a class="btn b-p" href="#explore"><x-icon name="layers" />{{ $pending ? 'تصفّح دورات ثانية' : 'اختر دورتك' }}</a>
+          @if ($pending)<a class="lnk" href="#payments">وين وصل إشعار الدفع؟<x-icon name="arrow-l" style="width:16px" /></a>@endif
           <a class="lnk" href="#support">عندك سؤال؟<x-icon name="arrow-l" style="width:16px" /></a>
         </div>
       </div>
@@ -27,8 +28,6 @@
       </ol>
     </div>
   </div>
-
-  @include('sections.student.partials.requests')
 
   @if ($picks->isNotEmpty())
     <div class="ch" style="margin:26px 2px 14px"><h3><x-icon name="star" />{{ $pending ? 'دورات ممكن تعجبك كمان' : 'دورات مقترحة لك' }}</h3><a class="lnk" href="#explore">كل الدورات<x-icon name="arrow-l" style="width:16px" /></a></div>

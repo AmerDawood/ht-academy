@@ -1,6 +1,6 @@
 /* صفحة تسجيل الدخول: بريد + كلمة سر، وبتبعت لـ Laravel (POST /login) */
 import { $, toast } from '../core/dom.js';
-import { setErr, isMail } from '../components/forms.js';
+import { setErr, isMail, popFieldErrors, showFail } from '../components/forms.js';
 import { post } from '../core/api.js';
 import { url } from '../core/data.js';
 
@@ -12,14 +12,14 @@ export default function init() {
       setErr($("#lm"), !isMail($("#lm").value) ? "البريد الإلكتروني غير صحيح" : ""),
       setErr($("#lpw"), !$("#lpw").value ? "اكتب كلمة السر" : ""),
     ].every(Boolean);
-    if (!ok) return;
+    if (!ok) { popFieldErrors(f); return; }
     btn.disabled = true;
     const r = await post(url.login(), { email: $("#lm").value.trim(), password: $("#lpw").value, remember: $("#lrem").checked });
     btn.disabled = false;
     if (r.ok) { f.hidden = true; $("#ldone").classList.add("on"); location.href = r.data.redirect || url.dashboard(); return; }
     setErr($("#lm"), r.errors.email || "");
     setErr($("#lpw"), r.errors.password || "");
-    if (r.message) toast(r.message, "error");
+    showFail(r);
   });
   $("#forgot").addEventListener("click", e => { e.preventDefault(); toast("تواصل مع الأكاديمية عشان نعيد تعيين كلمة السر", "info"); });
 }

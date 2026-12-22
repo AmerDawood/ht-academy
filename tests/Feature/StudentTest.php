@@ -86,14 +86,48 @@ class StudentTest extends TestCase
         $this->assertSame('+970 599123456', $e->phone);
         $this->assertStringContainsString('بفضّل المسائي', $e->note);
 
-        $this->get('/dashboard')->assertOk()->assertSee('طلبك قيد المراجعة')->assertSee('مع إشعار الدفع')->assertSee('إلغاء الطلب');
+        // بطاقة «طلبات التسجيل» انشالت، والإشعار بيظهر بقسم المدفوعات مع حالته
+        $this->get('/dashboard')->assertOk()->assertSee('طلبك قيد المراجعة')->assertDontSee('class="card reqs"', false)
+            ->assertSee('id="v-payments"', false)->assertSee('إشعارات الدفع اللي بعتها')->assertSee('قيد المراجعة')
+            ->assertSee(route('dashboard.receipt', $e), false)->assertSee('data-cancel="'.$e->id.'"', false);
         Storage::disk('local')->assertExists($e->receipt);
+        $this->get(route('dashboard.receipt', $e))->assertOk();
+        // طالب ثاني ما بيشوف إشعار غيره
+        $this->actingAs(User::factory()->create())->get(route('dashboard.receipt', $e))->assertNotFound();
+        $this->actingAs($this->student);
         // ما بيقدر يفتح الدورة قبل الموافقة
         $this->get('/dashboard/courses/'.$this->course->slug)->assertRedirect('/dashboard');
 
         $this->postJson("/dashboard/requests/{$e->id}/cancel")->assertOk();
         $this->assertModelMissing($e);
         Storage::disk('local')->assertMissing($e->receipt);
+    }
+
+    public function test_rejected_receipt_shows_as_rejected_in_payments(): void
+    {
+        Storage::fake('local');
+        $this->actingAs($this->student)->post('/dashboard/apply', ['course' => $this->course->slug, 'receipt' => $this->receipt()], ['Accept' => 'application/json'])->assertOk();
+        $e = Enrollment::firstWhere('user_id', $this->student->id);
+        $this->actingAs(Admin::create(['name' => 'مدير', 'email' => 'a@example.com', 'password' => 'Admin-Pass-2026']), 'admin')
+            ->postJson("/admin/api/requests/{$e->id}/reject")->assertOk();
+
+        $this->actingAs($this->student)->get('/dashboard')->assertOk()->assertSee('مرفوض')->assertSee('ما انقبل الطلب')->assertDontSee('data-cancel="'.$e->id.'"', false);
+    }
+
+    public function test_validation_messages_are_arabic_and_arabic_digits_are_accepted(): void
+    {
+        $this->actingAs($this->student);
+        $r = $this->putJson('/dashboard/profile', ['name' => 'سلمى ناصر', 'email' => 'salma@example.com', 'phone' => '٠٥٩٩١٢٣٤٥٦', 'country' => 'فلسطين'])->assertOk();
+        $this->assertSame('0599123456', $this->student->fresh()->phone);
+
+        $admin = Admin::create(['name' => 'مدير', 'email' => 'a@example.com', 'password' => 'Admin-Pass-2026']);
+        $res = $this->actingAs($admin, 'admin')->postJson('/admin/api/courses', ['t' => '', 'price' => 'abc'])->assertStatus(422);
+        $this->assertSame('عبّي العنوان.', $res->json('errors.t.0'));
+        $this->assertSame('السعر لازم يكون رقم صحيح.', $res->json('errors.price.0'));
+        $this->assertStringNotContainsString('more', $res->json('message'));
+        // السعر بالأرقام العربية بينقبل
+        $this->postJson('/admin/api/courses', ['t' => 'دورة بالأرقام العربية', 'price' => '٣٥٠'])->assertOk();
+        $this->assertSame(350, Course::where('title', 'دورة بالأرقام العربية')->value('price'));
     }
 
     public function test_enroll_form_does_not_duplicate_requests_for_a_signed_in_student(): void
@@ -117,7 +151,8 @@ class StudentTest extends TestCase
             ->assertSee('id="v-courses"', false)->assertSee('id="v-tasks"', false)
             ->assertSee('أهلاً بعودتك يا سلمى')
             ->assertSee('انقبل طلبك بدورة')
-            ->assertSee('مدفوعة');
+            ->assertSee('مدفوعة')
+            ->assertSee('تأكّد الدفع');
     }
 
     public function test_course_page_shows_steps_in_the_admin_order(): void

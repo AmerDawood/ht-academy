@@ -1,7 +1,7 @@
 /* صفحة إنشاء حساب: الاسم، البريد، الهاتف، الدولة، الجنس، كلمة السر. بتبعت لـ Laravel (POST /register) */
 import { $, $$, toast } from '../core/dom.js';
 import { phoneValue, phoneOk } from '../components/phone.js';
-import { setErr, isMail, isPhone } from '../components/forms.js';
+import { setErr, isMail, isPhone, popFieldErrors, showFail } from '../components/forms.js';
 import { post } from '../core/api.js';
 import { url } from '../core/data.js';
 
@@ -31,7 +31,7 @@ export default function init() {
       setErr(pw, strength(pw.value) < 4 ? "8 أحرف فأكثر، فيها حرف كبير وصغير ورقم" : ""),
       !!gender, ag.checked,
     ].every(Boolean);
-    if (!ok) return;
+    if (!ok) { popFieldErrors($("#rform")); return; }
     const btn = $("#rbtn"); btn.disabled = true;
     const r = await post(url.register(), { name: $("#rn").value.trim(), email: $("#rm").value.trim(), phone: phoneValue($("#rp")), country: $("#rc").value, gender: gender.value, password: pw.value });
     btn.disabled = false;
@@ -39,7 +39,7 @@ export default function init() {
       const map = { name: "#rn", email: "#rm", phone: "#rp", country: "#rc", password: "#rpw" };
       for (const [k, sel] of Object.entries(map)) if (r.errors[k]) setErr($(sel), r.errors[k]);
       if (r.errors.gender) { gs.classList.add("bad"); $("#rg-e").textContent = r.errors.gender; }
-      if (r.message) toast(r.message, "error");
+      showFail(r);
       return;
     }
     // نافذة ترحيب، وبعد ثواني بننقله على لوحة الطالب (أو فورًا لو ضغط الزر)

@@ -348,7 +348,12 @@ label.f{display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-weight:
 .track li{display:flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line);color:var(--muted)}
 .track li.ok{background:var(--okb);border-color:transparent;color:var(--ok)}
 .track li.on{background:var(--warnb);border-color:transparent;color:var(--warn);font-weight:600}
+.track li.no{background:var(--badb);border-color:transparent;color:var(--bad);font-weight:600}
 .track li:not(:last-child)::after{content:"←";margin-inline-start:2px;opacity:.5}
+.rq-a{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
+.rq-a .lnk{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.lnk.dn{color:var(--bad)}
+@media(max-width:600px){.rq-a{flex-direction:row;align-items:center;flex-wrap:wrap;width:100%}}
 
 .xc .ds{font-size:13.5px;line-height:1.7}
 .xc .price{font:800 17px var(--fl);color:var(--head)}

@@ -2,7 +2,8 @@
  * لوحة الطالب: التنقل بين الأقسام (#overview, #courses ...)، القائمة، الإشعارات، الفلاتر،
  * التقديم على دورة، الدعم، والإعدادات. المحتوى نفسه جاي من Laravel (resources/views/sections/student).
  */
-import { send, $, $$, toast, showErrors } from './api.js';
+import { send, $, $$, toast, showErrors, failed } from './api.js';
+import { formErrors } from '../components/alert.js';
 import { confirmBox } from '../components/alert.js';
 import { initPhones, phoneValue } from '../components/phone.js';
 
@@ -118,10 +119,10 @@ document.addEventListener("click", e => {
 $("#applyForm")?.addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, btn = $("#apBtn"); btn.disabled = true;
-  if (!f.receipt.files.length) { showErrors(f, { receipt: "ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك" }); f.receipt.closest(".up")?.classList.add("bad"); btn.disabled = false; return; }
+  if (!f.receipt.files.length) { const er = { receipt: "ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك" }; showErrors(f, er); f.receipt.closest(".up")?.classList.add("bad"); btn.disabled = false; formErrors(er); return; }
   const r = await send("POST", R.apply, new FormData(f));
   btn.disabled = false;
-  if (!r.ok) { showErrors(f, r.errors); if (!Object.keys(r.errors).length) toast(r.message || "ما قدرنا نبعت الطلب.", "error"); return; }
+  if (!r.ok) { failed(r, "ما قدرنا نبعت الطلب.", f); return; }
   closeModal(); toast("وصل طلبك! الإدارة بتراجعه وبتبلغك.");
   setTimeout(() => { location.hash = "overview"; location.reload(); }, 900);
 });
@@ -134,7 +135,7 @@ document.addEventListener("click", async e => {
   if (!(await confirmBox({ title: "تلغي طلب التسجيل؟", text: `طلبك لدورة «${b.dataset.title}» رح ينلغى، وبتقدر تقدّم من جديد بعدين.`, confirm: "إلغاء الطلب", cancel: "رجوع", icon: "warning", danger: true }))) return;
   b.disabled = true;
   const r = await send("POST", `${R.cancel}/${b.dataset.cancel}/cancel`);
-  if (!r.ok) { b.disabled = false; toast(r.message, "error"); return; }
+  if (!r.ok) { b.disabled = false; failed(r); return; }
   toast(`انلغى طلبك لدورة «${b.dataset.title}».`);
   setTimeout(() => location.reload(), 700);
 });
@@ -156,7 +157,7 @@ function form(id, method, url, done) {
     const r = await send(method, url, body);
     btn.disabled = false;
     showErrors(f, r.errors);
-    if (!r.ok) { if (r.message) toast(r.message, "error"); return; }
+    if (!r.ok) { failed(r); return; }
     done(f, r.data);
   });
 }
@@ -175,7 +176,7 @@ if (pw) {
     const f = e.target, btn = $("button[type=submit]", f); btn.disabled = true;
     const r = await send("POST", R.setPassword, Object.fromEntries(new FormData(f)));
     btn.disabled = false; showErrors(f, r.errors);
-    if (!r.ok) { if (r.message && !Object.keys(r.errors).length) toast(r.message, "error"); return; }
+    if (!r.ok) { failed(r); return; }
     pw.classList.remove("on"); document.body.style.overflow = "";
     setTimeout(() => pw.remove(), 250);
     toast("تمام، صار لحسابك كلمة سر. بتدخل فيها مع بريدك.");

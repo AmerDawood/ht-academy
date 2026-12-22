@@ -40,6 +40,7 @@ Route::post('/logout', [StudentAuthController::class, 'logout'])->middleware('au
 Route::middleware('auth')->prefix('dashboard')->group(function () {
     Route::get('/', [StudentDashboard::class, 'index'])->name('dashboard');
     Route::post('/apply', [StudentDashboard::class, 'apply'])->middleware('throttle:10,1')->name('dashboard.apply');
+    Route::get('/requests/{enrollment}/receipt', [StudentDashboard::class, 'receipt'])->name('dashboard.receipt');
     Route::post('/requests/{enrollment}/cancel', [StudentDashboard::class, 'cancel'])->name('dashboard.cancel');
     Route::post('/support', [StudentDashboard::class, 'support'])->middleware('throttle:10,1')->name('dashboard.support');
     Route::put('/profile', [StudentDashboard::class, 'profile'])->name('dashboard.profile');

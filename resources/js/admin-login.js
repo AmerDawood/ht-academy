@@ -1,4 +1,4 @@
-import { notify } from "./components/alert.js";
+import { notify, formErrors } from "./components/alert.js";
 /*
  * تسجيل دخول الإدارة: تحقق من الحقول، إظهار كلمة السر، وبعدين POST لـ Laravel (/admin/login).
  * بنسخة المعاينة (بدون سيرفر) بينتقل للوحة مباشرة.
@@ -15,7 +15,7 @@ $("#alf").addEventListener("submit",e=>{e.preventDefault();
   const m=$("#ale").value.trim(),p=$("#alp").value;let ok=true;
   if(!m){err("ale","اكتب بريدك الإلكتروني.");ok=false}else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m)){err("ale","البريد الإلكتروني مش مكتوب صح.");ok=false}
   if(!p){err("alp","اكتب كلمة السر.");ok=false}else if(p.length<8){err("alp","كلمة السر 8 خانات على الأقل.");ok=false}
-  if(!ok){(document.querySelector(".f.bad input")||$("#ale")).focus();return}
+  if(!ok){(document.querySelector(".f.bad input")||$("#ale")).focus();formErrors([$("#ale-e").textContent,$("#alp-e").textContent]);return}
   const b=$(".alog-go"),label=b.lastChild.textContent;b.setAttribute("aria-busy","true");b.lastChild.textContent="جاري الدخول…";
   const done=()=>{b.removeAttribute("aria-busy");b.lastChild.textContent=label};
   if(!window.HTA||!window.HTA.loginUrl){setTimeout(()=>{location.href=ADMIN},700);return}
@@ -23,8 +23,8 @@ $("#alf").addEventListener("submit",e=>{e.preventDefault();
     .then(async r=>{const j=await r.json().catch(()=>({}));
       if(r.ok){location.href=j.redirect||ADMIN;return}
       done();
-      if(r.status===429){err("ale","محاولات كثيرة. استنى دقيقة وجرّب.");return}
+      if(r.status===429){err("ale","محاولات كثيرة. استنى دقيقة وجرّب.");toast("محاولات كثيرة. استنى دقيقة وجرّب.","error");return}
       if(r.status===419){toast("انتهت صلاحية الصفحة، بنحدّثها.");setTimeout(()=>location.reload(),1200);return}
-      const e=j.errors||{};err("ale",(e.email||[])[0]||"");err("alp",(e.password||[])[0]||"");if(!e.email&&!e.password)toast("صار خطأ، جرّب مرة ثانية.")})
+      const e=j.errors||{};err("ale",(e.email||[])[0]||"");err("alp",(e.password||[])[0]||"");if(Object.keys(e).length)formErrors(e);else toast("صار خطأ، جرّب مرة ثانية.","error")})
     .catch(()=>{done();toast("ما في اتصال بالسيرفر.","error")});
 });

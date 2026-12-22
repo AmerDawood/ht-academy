@@ -60,6 +60,7 @@ class StudentData
             'materials' => static::materials($open),
             'certificates' => static::certificates($open),
             'payments' => static::payments($enrollments),
+            'receipts' => static::receipts($enrollments, $open),
             'trainers' => Trainer::whereIn('id', $open->pluck('course.trainer_id')->filter()->unique())->get()
                 ->map(fn ($t) => ['ini' => AdminData::initials($t->name), 'name' => $t->name, 'title' => (string) $t->title])->all(),
             'tickets' => ContactMessage::where('user_id', $user->id)->latest('id')->limit(10)->get()->map(fn ($m) => [
@@ -232,6 +233,32 @@ class StudentData
                 'status' => $p->status,
             ])->all(),
         ];
+    }
+
+    /**
+     * إشعارات الدفع اللي بعتها الطالب مع طلبات التسجيل، وكل واحد وين وصل:
+     * review = الإدارة لسا بتراجعه، ok = انقبل الطلب وتأكّد الدفع، rejected = ما انقبل.
+     */
+    private static function receipts(Collection $enrollments, Collection $open): array
+    {
+        return $enrollments
+            ->filter(fn (Enrollment $e) => $e->receipt || $e->status === 'pending')
+            // طلب مرفوض لدورة انقبل فيها بعدين ما بيلزم يظهر
+            ->reject(fn (Enrollment $e) => $e->status === 'rejected' && $open->contains('course_id', $e->course_id))
+            ->map(function (Enrollment $e) {
+                $state = match ($e->status) {
+                    'pending' => 'review', 'rejected' => 'rejected', default => 'ok'
+                };
+                $payment = $e->payments->sortBy('id')->first();
+
+                return [
+                    'id' => $e->id, 'state' => $state, 'title' => $e->course->title, 'img' => $e->course->imageUrl(),
+                    'sent' => AdminData::date($e->created_at), 'decided' => $state === 'review' ? null : AdminData::date($e->approved_at ?? $e->updated_at),
+                    'amount' => static::money((int) ($payment?->amount ?? $e->course->price)),
+                    'file' => $e->receipt ? route('dashboard.receipt', $e) : null, 'file_name' => $e->receipt_name ?: 'إشعار الدفع',
+                    'invoice' => $state === 'ok' ? $payment?->invoice_no : null,
+                ];
+            })->values()->all();
     }
 
     public static function money(int $n): string

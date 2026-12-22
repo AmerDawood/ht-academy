@@ -7,12 +7,13 @@
 @php
     $full = $d['mode'] === 'full';
     $pendingTasks = count($d['tasks']['upcoming']);
+    $inReview = collect($d['receipts'])->where('state', 'review')->count();
     $nav = $full
         ? [['التعلّم', [['overview', 'نظرة عامة', 'home'], ['courses', 'دوراتي', 'layers', count($d['courses'])], ['tasks', 'المهام والنتائج', 'quiz', $pendingTasks ?: null], ['materials', 'المواد التعليمية', 'book'], ['explore', 'تصفّح الدورات', 'search']]],
            ['حسابي', [['certificates', 'الشهادات', 'award'], ['payments', 'المدفوعات', 'pay'], ['support', 'الدعم والتواصل', 'chat'], ['settings', 'الإعدادات', 'gear']]]]
         : [['ابدأ من هون', [['overview', 'الرئيسية', 'home'], ['explore', 'الدورات المتاحة', 'layers', count($d['catalog'])]]],
-           ['حسابي', [['support', 'الدعم والتواصل', 'chat'], ['settings', 'الإعدادات', 'gear']]]];
-    $sections = $full ? ['overview', 'courses', 'tasks', 'materials', 'explore', 'certificates', 'payments', 'support', 'settings'] : ['welcome', 'explore', 'support', 'settings'];
+           ['حسابي', [['payments', 'المدفوعات', 'pay', $inReview ?: null], ['support', 'الدعم والتواصل', 'chat'], ['settings', 'الإعدادات', 'gear']]]];
+    $sections = $full ? ['overview', 'courses', 'tasks', 'materials', 'explore', 'certificates', 'payments', 'support', 'settings'] : ['welcome', 'explore', 'payments', 'support', 'settings'];
 @endphp
 <x-layouts.dashboard :nav="$nav" :notes="$d['notes']" :unread="$d['unread']" :mode="$d['mode']">
     @foreach ($sections as $section)

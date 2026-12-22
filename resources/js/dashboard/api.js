@@ -1,4 +1,4 @@
-import { notify } from '../components/alert.js';
+import { notify, formErrors, alertError } from '../components/alert.js';
 
 /*
  * طلبات لوحة الطالب لـ Laravel (JSON أو FormData) مع رمز CSRF.
@@ -26,6 +26,12 @@ export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* رسائل الإجراءات بنوافذ SweetAlert (kind: success | error | warning | info، أو بتنحزر من الرسالة) */
 export const toast = (m, kind) => notify(m, kind);
+
+/* الطلب فشل: أخطاء الحقول بنافذة «راجع الحقول» (وكمان جنب كل حقل)، وأي خطأ ثاني بنافذة خطأ */
+export function failed(r, fallback = "صار خطأ، جرّب مرة ثانية.", form) {
+  if (form) showErrors(form, r.errors || {});
+  return Object.keys(r.errors || {}).length ? formErrors(r.errors) : alertError(r.message || fallback);
+}
 
 /* أخطاء الحقول: <span class="er" data-e="name"> جنب كل حقل */
 export function showErrors(form, errors) {
