@@ -115,17 +115,15 @@
   radial-gradient(40% 46% at 50% 52%,rgba(1,40,58,.58),transparent 80%),
   linear-gradient(180deg,rgba(1,51,72,.42) 0,rgba(1,51,72,.16) 30%,rgba(1,51,72,.14) 65%,rgba(1,51,72,.5) 100%)}
 @media(max-width:700px){
-  /* بالجوال: الصورة أبعد (مش مغطية كل الهيرو)، تحت، وفوقها بيذوب بالكحلي */
   [data-page=home] .hero3{background:#06394f}
-  /* الكلام فوق مباشرة تحت الهيدر، والصورة تحت الأزرار والبحث */
+  /* الصورة فوق تحت الهيدر، والكلام تقريبًا بنص الشاشة فوق آخر الصورة، والكحلي تحت */
   [data-page=home] .hero3{min-height:0;align-content:start}
-  [data-page=home] .hero3 .hero-in{padding:126px 0 calc(58vw + 110px)}
-  [data-page=home] .hero3 .hero-photo img{inset:auto 0 0;height:calc(58vw + 190px);object-position:2% 50%;
-    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%);mask-image:linear-gradient(180deg,transparent 0,#000 16%)}
+  [data-page=home] .hero3 .hero-in{padding:calc(44vw + 90px) 0 64px}
+  [data-page=home] .hero3 .hero-photo img{inset:0 0 auto;height:calc(58vw + 200px);object-position:2% 50%;
+    -webkit-mask-image:linear-gradient(180deg,#000 58%,transparent 100%);mask-image:linear-gradient(180deg,#000 58%,transparent 100%)}
   [data-page=home] .hero3 .ov{background:
-    radial-gradient(70% 30% at 100% 0,rgba(91,186,141,.30),transparent 70%),
-    radial-gradient(60% 24% at 0 38%,rgba(91,186,141,.16),transparent 70%),
-    linear-gradient(180deg,rgba(1,51,72,.10) 0,rgba(1,51,72,.22) 45%,rgba(1,51,72,.16) 70%,rgba(1,51,72,.40) 100%)}
+    linear-gradient(180deg,rgba(1,51,72,.45) 0,rgba(1,51,72,0) 16%,rgba(1,51,72,0) 30%,rgba(6,57,79,.55) 48%,rgba(6,57,79,.15) 75%,transparent 100%),
+    radial-gradient(70% 24% at 0 100%,rgba(91,186,141,.26),transparent 70%)}
 }
 
 /* الجوال: اسم الأكاديمية مع «للتدريب والتأهيل الطبي» تحته، زي الكمبيوتر */
