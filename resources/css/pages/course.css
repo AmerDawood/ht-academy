@@ -77,3 +77,16 @@
 .pv-media{aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000}
 .pv-media iframe,.pv-media video{width:100%;height:100%;border:0;display:block}
 .pv-t{line-height:1.9;margin-bottom:14px}
+
+/* الطالب قدّم على الدورة من قبل: حالة الطلب فوق الزر بدل التسجيل مرة ثانية */
+.mine-box{display:flex;gap:10px;align-items:flex-start;margin-top:16px;padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.5}
+.mine-box>.ic{width:20px;height:20px;flex:none;margin-top:2px}
+.mine-box b{display:block;font-size:15px}
+.mine-box small{display:block;font-size:13px;opacity:.85}
+.mine-box.wait{background:light-dark(#fff6e5,#3b2a0f);color:light-dark(#8a5108,#f2c27c)}
+.mine-box.ok{background:light-dark(#e7f6ee,#123a29);color:light-dark(#1a6a44,#8fdcb5)}
+.mine-box.off{background:light-dark(#eef1f4,#1d2a33);color:light-dark(#4e5f6c,#b5c3cc)}
+.mine-box a{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-weight:700;font-size:14px;color:inherit;text-decoration:underline;text-underline-offset:3px}
+.mine-box a .ic{width:16px;height:16px}
+#emine{margin:0}
+.stp [data-go]:disabled{opacity:.45;cursor:not-allowed}

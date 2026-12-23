@@ -1,7 +1,7 @@
 /* صفحة تفاصيل الدورة */
 import { $, ic, esc, toast } from '../core/dom.js';
-import { C, catName, img, url, currentCourseId } from '../core/data.js';
-import { card, price } from '../components/course-card.js';
+import { C, catName, img, url, currentCourseId, MINE } from '../core/data.js';
+import { card, price, mine } from '../components/course-card.js';
 import { watch } from '../components/reveal.js';
 import { t } from "../core/i18n.js";
 
@@ -28,6 +28,19 @@ function preview(li) {
   d.showModal();
 }
 
+/* زر التسجيل: لو الطالب قدّم على الدورة من قبل، بيظهر «تم التقديم» وبيصير الزر لمتابعة الطلب بدل ما يقدّم مرة ثانية */
+function enrollBtn(id) {
+  const en = $("#c-enroll"), m = mine(id), s = MINE[id];
+  en.dataset.html ??= en.innerHTML;
+  $("#c-mine")?.remove();
+  if (!m) { en.innerHTML = en.dataset.html; en.href = url.enroll(id); return; }
+  const open = s === "active" || s === "graduated";
+  const note = { pending: t("طلبك وصل والإدارة بتراجعه، ما في داعي تقدّم مرة ثانية."), suspended: t("تواصل مع الإدارة لتعرف التفاصيل.") }[s] || "";
+  en.insertAdjacentHTML("beforebegin", `<div class="mine-box ${m[0]}" id="c-mine">${ic(m[1])}<div><b>${m[2]}</b>${note ? `<small>${note}</small>` : ""}</div></div>`);
+  en.href = open ? url.learn(id) : url.dashboard() + (s === "pending" ? "#payments" : "#support");
+  en.innerHTML = `${open ? t("ادخل الدورة") : s === "pending" ? t("تابع طلبك من لوحتك") : t("تواصل مع الإدارة")} ${ic("arrow-l")}`;
+}
+
 export default function init() {
   const show = () => {
     const c = C.find(x => x.id === currentCourseId()) || C[0];
@@ -40,7 +53,7 @@ export default function init() {
     $("#c-pills").innerHTML = [["clock", c.hours + (" "+t("ساعة تدريبية"))], ["calendar", c.weeks + (c.weeks > 2 ? (" "+t("أسابيع")) : c.weeks == 2 ? (" "+t("أسبوعان")) : (" "+t("أسبوع")))], ["layers", c.mods.length + (" "+t("وحدات"))], ["map-pin", c.mode], ["signal", c.lvl], ["award", t("شهادة موثّقة")]].map(([i, t]) => `<span>${ic(i)}${esc(t)}</span>`).join("");
     $("#c-img").src = img(c.img);
     $("#c-price").innerHTML = `<b>${c.price} ₪</b><small>${t("شامل المواد والتدريب العملي")}</small>`;
-    $("#c-enroll").href = url.enroll(c.id);
+    enrollBtn(c.id);
     $("#c-learn").innerHTML = c.learn.map(l => `<li>${ic("check-c")}${esc(l)}</li>`).join("");
     $("#c-req").textContent = c.req;
     $("#c-who").innerHTML = c.who.map(w => `<span class="pill">${esc(w)}</span>`).join("");

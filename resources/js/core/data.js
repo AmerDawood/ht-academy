@@ -11,6 +11,8 @@ export const CATS = D.categories || [];
 export const LEVELS = D.levels || [];
 export const MODES = D.modes || [];
 export const FAQ = D.faq || [];
+/* حالة الطالب المسجّل دخوله بالدورات اللي قدّم عليها: { slug: "pending" | "active" | "graduated" | "suspended" } */
+export const MINE = HTA.mine || {};
 
 export const catName = id => (CATS.find(c => c.id === id) || {}).t || "";
 
@@ -30,6 +32,7 @@ export const url = {
   login: () => R.login || "/login",
   register: () => R.register || "/register",
   dashboard: () => R.dashboard || "/dashboard",
+  learn: id => (R.learn || "/dashboard/courses/__ID__").replace("__ID__", encodeURIComponent(id)),
 };
 
 /* الدورة الحالية: من رابط الصفحة (/courses/{id}) أو من # في آخر الرابط */

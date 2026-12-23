@@ -30,6 +30,7 @@ function show() {
   links.forEach(a => { if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const l = links.find(a => a.dataset.v === v);
   $("#vtitle").textContent = l ? l.dataset.title : t("نظرة عامة");
+  const back = $("#vback"); if (back) back.hidden = v === "overview";
   $$(".view:not(.on) [data-w]").forEach(i => i.style.width = 0);
   $$(".view:not(.on) [data-h]").forEach(i => i.style.height = 0);
   $$(".view:not(.on) .ring .vl").forEach(c => c.style.strokeDashoffset = 377);

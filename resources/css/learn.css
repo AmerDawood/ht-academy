@@ -173,3 +173,8 @@ button.ck:hover{border-color:var(--acc)}
 
 /* زر اللغة على الشريط الغامق */
 .lh .lang-sw.ibtn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);color:#fff}
+
+/* زر الرجوع للوحة واضح على الموبايل كمان (السهم مع كلمة «لوحتي») */
+.lh .back span{display:inline!important}
+@media(max-width:700px){.lh .back{padding:0 12px 0 10px;font-size:13.5px}}
+@media(max-width:440px){.lh .lp{display:none}}

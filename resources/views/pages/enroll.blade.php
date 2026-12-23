@@ -16,6 +16,8 @@
                     {{-- الخطوة 1: الدورة والموعد --}}
                     <div class="stp on">
                         <x-form.field for="ecourse" :label="__('الدورة')" icon="book" :error="false"><select id="ecourse"></select></x-form.field>
+                        {{-- لو الطالب قدّم على هالدورة من قبل: حالة طلبه بدل ما يكمّل ويقدّم مرة ثانية --}}
+                        <div class="mine-box" id="emine" hidden></div>
                         <div><span class="lbl">{{ __('نمط الدراسة') }}</span><div class="opts" id="emodes"></div></div>
                         <div><span class="lbl">{{ __('الدفعة القادمة') }}</span><div class="opts" id="ecoh"></div></div>
                         <div class="nav2"><span></span><x-button data-go="1" icon="arrow-l">{{ __('التالي') }}</x-button></div>

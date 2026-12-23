@@ -11,9 +11,12 @@
             login: @json(url('/login')),
             register: @json(url('/register')),
             dashboard: @json(route('dashboard')),
+            learn: @json(route('learn', '__ID__')),
         },
         data: @json(\App\Support\Courses::forFrontend()),
         {{-- الطالب المسجّل دخوله (لتعبئة النماذج تلقائيًا) --}}
         me: @json(auth('web')->user()?->only(['name', 'email', 'phone'])),
+        {{-- الدورات اللي قدّم عليها (بتظهر «تم التقديم» بدل زر التسجيل) --}}
+        mine: @json((object) \App\Support\Courses::mine()),
     };
 </script>

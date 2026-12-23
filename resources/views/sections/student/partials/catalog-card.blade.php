@@ -12,7 +12,7 @@
     <div class="ft">
       <b class="price">{{ $c['price'] ? number_format($c['price']).' ₪' : __('مجانية') }}</b>
       @switch($c['mine'])
-        @case('pending')<span class="pill wr"><x-icon name="clock" />{{ __('طلبك قيد المراجعة') }}</span>@break
+        @case('pending')<span class="pill wr"><x-icon name="clock" />{{ __('تم التقديم · بانتظار الموافقة') }}</span>@break
         @case('active')
         @case('graduated')<a class="btn b-o b-s" href="{{ route('learn', $c['slug']) }}"><x-icon name="play" />{{ __('ادخل الدورة') }}</a>@break
         @case('suspended')<span class="pill nv">{{ __('تسجيلك موقوف') }}</span>@break

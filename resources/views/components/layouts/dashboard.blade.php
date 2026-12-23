@@ -28,6 +28,9 @@
         <p class="notice" role="status"><x-icon name="info" />{{ session('notice') }}</p>
     @endif
 
+    {{-- رجوع واضح للرئيسية من أي صفحة داخل اللوحة (بيختفي بالرئيسية نفسها، resources/js/dashboard/app.js) --}}
+    <nav class="vback-w" aria-label="{{ __('رجوع') }}"><a class="vback" id="vback" href="#overview" hidden><x-icon name="arrow-l" />{{ __('رجوع للرئيسية') }}</a></nav>
+
     {{ $slot }}
 </div>
 {{ $after ?? '' }}

@@ -479,3 +479,14 @@ html:lang(en) .iti__dropdown-content,html:lang(en) .iti__search-input{direction:
 
 /* بالإنجليزي (ltr) أسهم «لقدّام» و«لورا» بتنقلب، فوق أي قلب موجود على الأيقونة نفسها */
 html:lang(en) use[href="#i-arrow-l"],html:lang(en) use[href="#i-arrow-ul"]{transform:scaleX(-1);transform-origin:center;transform-box:fill-box}
+
+/* لوحة الطالب على الموبايل: كارد خطوات «طلبك قيد المراجعة» بياخد عرض الكارد كله (كان 40% والكلام بينكسر كلمة بكل سطر) */
+@media(max-width:900px){.wel.start .journey{width:100%;align-self:stretch;padding:14px 16px}}
+
+/* زر الرجوع للرئيسية فوق كل صفحة داخل اللوحة */
+.vback-w{padding:10px clamp(16px,3vw,34px) 0}
+.vback-w:has(.vback[hidden]){display:none}
+.vback{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px 0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--head);font-weight:700;font-size:14.5px;text-decoration:none;transition:border-color .2s,color .2s}
+.vback:hover{border-color:var(--acc);color:var(--acc)}
+.vback .ic{width:18px;height:18px;transform:scaleX(-1)}
+.vback-w:not(:has([hidden]))~.view{padding-top:10px}

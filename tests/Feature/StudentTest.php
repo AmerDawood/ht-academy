@@ -434,4 +434,30 @@ class StudentTest extends TestCase
     {
         $this->get('/register')->assertOk()->assertSee('id="rmdl"', false)->assertSee('ادخل لوحتك');
     }
+
+    public function test_site_marks_courses_the_student_already_applied_to(): void
+    {
+        $this->enroll('pending');
+        $slug = $this->course->slug;
+
+        $this->actingAs($this->student)->get('/courses/'.$slug)->assertOk()->assertSee('mine: {"'.$slug.'":"pending"}', false);
+        $this->get('/dashboard')->assertSee('تم التقديم · بانتظار الموافقة');
+
+        // التقديم مرة ثانية على نفس الدورة ممنوع، من الموقع ومن اللوحة
+        $this->postJson('/enroll', ['course' => $slug, 'name' => 'سلمى ناصر', 'phone' => '+970 599123456', 'receipt' => $this->receipt()])->assertStatus(422);
+        $this->postJson('/dashboard/apply', ['course' => $slug, 'receipt' => $this->receipt()])->assertStatus(422);
+        $this->assertSame(1, Enrollment::where('user_id', $this->student->id)->where('course_id', $this->course->id)->count());
+    }
+
+    public function test_guest_has_no_applied_courses(): void
+    {
+        $this->get('/courses/'.$this->course->slug)->assertOk()->assertSee('mine: {}', false);
+    }
+
+    public function test_dashboard_has_a_back_to_home_button(): void
+    {
+        $this->enroll('pending');
+        $this->actingAs($this->student)->get('/dashboard')->assertOk()
+            ->assertSee('id="vback" href="#overview"', false)->assertSee('رجوع للرئيسية');
+    }
 }

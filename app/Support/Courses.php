@@ -85,6 +85,23 @@ class Courses
         return collect(static::all())->firstWhere('id', $id);
     }
 
+    /**
+     * حالة الطالب المسجّل دخوله بكل دورة قدّم عليها: [slug => pending|active|graduated|suspended].
+     * الموقع بيعرض منها «تم التقديم، بانتظار الموافقة» بدل زر التسجيل.
+     */
+    public static function mine(): array
+    {
+        $user = auth('web')->user();
+        if (! $user) {
+            return [];
+        }
+
+        return $user->enrollments()->whereIn('status', ['pending', 'active', 'graduated', 'suspended'])
+            ->with('course:id,slug')->orderBy('id')->get()
+            ->filter(fn ($e) => $e->course)
+            ->mapWithKeys(fn ($e) => [$e->course->slug => $e->status])->all();
+    }
+
     public static function categories(): array
     {
         try {
