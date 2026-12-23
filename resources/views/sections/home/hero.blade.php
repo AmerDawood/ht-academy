@@ -1,14 +1,14 @@
 {{-- الهيرو: صورة وحدة بالخلفية تحت طبقة كحلي + العنوان + زرين + البحث، وآخره موجة --}}
 @php
-    // النصوص من «محتوى الموقع». الخلفية صورة البانر (22 ديسمبر): مدرّبين، موجات خضرا وأيقونات طبية
+    // النصوص من «محتوى الموقع». الخلفية صورة الطبيب والمتدرّبين (23 ديسمبر) تحت طبقة كحلي غامقة
     $f = $c['f'];
 @endphp
 <section class="hero hero3">
     <div class="ov"></div>
     <div class="hero-photo" aria-hidden="true">
         <picture>
-            <source media="(max-width:700px)" srcset="{{ asset('assets/img/hero-banner-m.webp') }}">
-            <img src="{{ asset('assets/img/hero-banner.webp') }}" alt="" width="1752" height="897" fetchpriority="high">
+            <source media="(max-width:700px)" srcset="{{ asset('assets/img/hero-doctor-m.webp') }}">
+            <img src="{{ asset('assets/img/hero-doctor.webp') }}" alt="" width="1755" height="896" fetchpriority="high">
         </picture>
     </div>
 
