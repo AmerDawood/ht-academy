@@ -15,8 +15,8 @@
   --chip:light-dark(#e3f6f6,#0f3a45);
   --ok:#14a06f; --warn:#d98a12; --bad:#d64545;
   --r:20px; --shadow:0 18px 50px -24px light-dark(rgba(1,51,72,.35),rgba(0,0,0,.7));
-  --f:"IBM Plex Sans Arabic",system-ui,"Segoe UI",Tahoma,sans-serif;
-  --fl:"Montserrat","IBM Plex Sans Arabic",sans-serif;
+  --f:"Poppins","Cairo",system-ui,"Segoe UI",Tahoma,sans-serif;
+  --fl:"Poppins","Cairo",sans-serif;
 }
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
