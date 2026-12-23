@@ -1,7 +1,7 @@
 {{-- قالب لوحة الطالب: قائمة جانبية + شريط علوي + الأقسام. ستايل وسكربت خاصين (resources/css/dashboard.css و resources/js/dashboard.js) --}}
-@props(['title' => 'لوحة الطالب', 'nav' => [], 'notes' => [], 'unread' => false, 'mode' => 'full'])
+@props(['title' => __('لوحة الطالب'), 'nav' => [], 'notes' => [], 'unread' => false, 'mode' => 'full'])
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ \App\Support\Lang::dir() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">

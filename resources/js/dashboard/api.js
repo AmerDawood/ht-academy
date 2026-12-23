@@ -1,4 +1,5 @@
 import { notify, formErrors, alertError } from '../components/alert.js';
+import { t } from "../core/i18n.js";
 
 /*
  * طلبات لوحة الطالب لـ Laravel (JSON أو FormData) مع رمز CSRF.
@@ -14,10 +15,10 @@ export async function send(method, url, body) {
     const data = await r.json().catch(() => ({}));
     if (r.ok) return { ok: true, data, errors: {}, message: "" };
     const errors = Object.fromEntries(Object.entries(data.errors || {}).map(([k, v]) => [k, v[0]]));
-    const message = r.status === 429 ? "محاولات كثيرة، استنى دقيقة وجرّب." : r.status === 419 ? "انتهت صلاحية الصفحة، حدّثها وجرّب." : r.status === 413 ? "الملف كبير كثير." : (data.message && r.status < 500 ? data.message : "صار خطأ، جرّب مرة ثانية.");
+    const message = r.status === 429 ? t("محاولات كثيرة، استنى دقيقة وجرّب.") : r.status === 419 ? t("انتهت صلاحية الصفحة، حدّثها وجرّب.") : r.status === 413 ? t("الملف كبير كثير.") : (data.message && r.status < 500 ? data.message : t("صار خطأ، جرّب مرة ثانية."));
     return { ok: false, data, errors, message };
   } catch {
-    return { ok: false, data: {}, errors: {}, message: "ما في اتصال بالإنترنت، جرّب مرة ثانية." };
+    return { ok: false, data: {}, errors: {}, message: t("ما في اتصال بالإنترنت، جرّب مرة ثانية.") };
   }
 }
 
@@ -28,7 +29,7 @@ export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const toast = (m, kind) => notify(m, kind);
 
 /* الطلب فشل: أخطاء الحقول بنافذة «راجع الحقول» (وكمان جنب كل حقل)، وأي خطأ ثاني بنافذة خطأ */
-export function failed(r, fallback = "صار خطأ، جرّب مرة ثانية.", form) {
+export function failed(r, fallback = t("صار خطأ، جرّب مرة ثانية."), form) {
   if (form) showErrors(form, r.errors || {});
   return Object.keys(r.errors || {}).length ? formErrors(r.errors) : alertError(r.message || fallback);
 }

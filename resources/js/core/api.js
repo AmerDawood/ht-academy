@@ -2,6 +2,7 @@
  * إرسال نموذج لـ Laravel (JSON) مع رمز الحماية CSRF.
  * بيرجع { ok, data, errors } : errors = { الحقل: "الرسالة" } لو السيرفر رفض البيانات.
  */
+import { t } from "./i18n.js";
 export async function post(url, body) {
   const token = document.querySelector('meta[name="csrf-token"]')?.content || "";
   const isForm = body instanceof FormData; // مع ملفات: بنبعت FormData كما هي
@@ -12,9 +13,9 @@ export async function post(url, body) {
     const data = await r.json().catch(() => ({}));
     if (r.ok) return { ok: true, data, errors: {} };
     const errors = Object.fromEntries(Object.entries(data.errors || {}).map(([k, v]) => [k, v[0]]));
-    const message = r.status === 429 ? "محاولات كثيرة، استنى دقيقة وجرّب." : r.status === 419 ? "انتهت صلاحية الصفحة، حدّثها وجرّب." : (data.message && !data.errors && r.status < 500 ? data.message : "صار خطأ، جرّب مرة ثانية.");
+    const message = r.status === 429 ? t("محاولات كثيرة، استنى دقيقة وجرّب.") : r.status === 419 ? t("انتهت صلاحية الصفحة، حدّثها وجرّب.") : (data.message && !data.errors && r.status < 500 ? data.message : t("صار خطأ، جرّب مرة ثانية."));
     return { ok: false, data, errors, message: Object.keys(errors).length ? "" : message };
   } catch {
-    return { ok: false, data: {}, errors: {}, message: "ما في اتصال بالإنترنت، جرّب مرة ثانية." };
+    return { ok: false, data: {}, errors: {}, message: t("ما في اتصال بالإنترنت، جرّب مرة ثانية.") };
   }
 }

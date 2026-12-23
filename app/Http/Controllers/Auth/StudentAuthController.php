@@ -18,11 +18,11 @@ class StudentAuthController extends Controller
     public function login(Request $request): JsonResponse|RedirectResponse
     {
         $data = $request->validate(['email' => 'required|email', 'password' => 'required|string'], [
-            'email.required' => 'البريد الإلكتروني غير صحيح', 'email.email' => 'البريد الإلكتروني غير صحيح', 'password.required' => 'اكتب كلمة السر',
+            'email.required' => __('البريد الإلكتروني غير صحيح'), 'email.email' => __('البريد الإلكتروني غير صحيح'), 'password.required' => __('اكتب كلمة السر'),
         ]);
 
         if (! Auth::attempt($data, $request->boolean('remember'))) {
-            throw ValidationException::withMessages(['email' => 'البريد أو كلمة السر غلط']);
+            throw ValidationException::withMessages(['email' => __('البريد أو كلمة السر غلط')]);
         }
 
         $request->session()->regenerate();
@@ -46,8 +46,8 @@ class StudentAuthController extends Controller
             'gender' => 'required|in:male,female',
             'password' => ['required', Password::min(8)->mixedCase()->numbers()],
         ], [
-            'name.*' => 'اكتب الاسم الأول والعائلة على الأقل', 'email.unique' => 'هذا البريد مسجّل من قبل، سجّل دخولك', 'email.*' => 'البريد الإلكتروني غير صحيح',
-            'phone.*' => 'رقم الهاتف غير صحيح', 'country.*' => 'اختر دولتك', 'gender.*' => 'اختر الجنس', 'password.*' => '8 أحرف فأكثر، فيها حرف كبير وصغير ورقم',
+            'name.*' => __('اكتب الاسم الأول والعائلة على الأقل'), 'email.unique' => __('هذا البريد مسجّل من قبل، سجّل دخولك'), 'email.*' => __('البريد الإلكتروني غير صحيح'),
+            'phone.*' => __('رقم الهاتف غير صحيح'), 'country.*' => __('اختر دولتك'), 'gender.*' => __('اختر الجنس'), 'password.*' => __('8 أحرف فأكثر، فيها حرف كبير وصغير ورقم'),
         ]);
 
         $user = User::create($data);

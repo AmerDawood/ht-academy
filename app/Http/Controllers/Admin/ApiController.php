@@ -234,9 +234,9 @@ class ApiController extends Controller
             'free' => 'nullable', 'rmfile' => 'nullable',
             'file' => [Rule::requiredIf($type === 'file' && ! $hasFile), 'nullable', 'file', 'max:204800'],
         ], [
-            'url.required' => $type === 'quiz' ? 'حط رابط الاختبار.' : 'حط رابط الفيديو أو ارفع ملف الفيديو.',
-            'd.required' => 'اكتب نص الدرس.',
-            'file.required' => 'ارفع الملف اللي بدك الطلاب يحمّلوه.',
+            'url.required' => $type === 'quiz' ? __('حط رابط الاختبار.') : __('حط رابط الفيديو أو ارفع ملف الفيديو.'),
+            'd.required' => __('اكتب نص الدرس.'),
+            'file.required' => __('ارفع الملف اللي بدك الطلاب يحمّلوه.'),
         ]);
         $uses = [
             'video' => ['du', 'url', 'd', 'file', 'free'], 'text' => ['du', 'd', 'file', 'free'],
@@ -460,7 +460,7 @@ class ApiController extends Controller
 
     public function trainerSave(Request $request, ?Trainer $trainer = null): JsonResponse
     {
-        $d = $request->validate(['n' => 'required|string|max:120', 'r' => 'nullable|string|max:120', 'b' => 'nullable|string', 'img' => 'nullable|image|max:5120'], [], ['r' => 'اللقب']);
+        $d = $request->validate(['n' => 'required|string|max:120', 'r' => 'nullable|string|max:120', 'b' => 'nullable|string', 'img' => 'nullable|image|max:5120'], [], ['r' => __('اللقب')]);
         $trainer ??= new Trainer;
         $trainer->fill(['name' => $d['n'], 'title' => $d['r'] ?? null, 'bio' => $d['b'] ?? null]);
         if ($request->file('img')) {
@@ -505,7 +505,7 @@ class ApiController extends Controller
 
     public function requestDecide(Request $request, Enrollment $enrollment, string $decision): JsonResponse
     {
-        abort_unless($enrollment->status === 'pending', 422, 'الطلب انحسم من قبل');
+        abort_unless($enrollment->status === 'pending', 422, __('الطلب انحسم من قبل'));
         if ($decision === 'approve') {
             $enrollment->update(['status' => 'active', 'approved_at' => now()]);
             // الطالب رفع إشعار دفع مع طلبه: بتنسجل الرسوم مدفوعة بالتحويل، وإلا دفعة مستحقة
@@ -528,7 +528,7 @@ class ApiController extends Controller
     {
         $max = (int) $submission->task?->max_grade;
         $d = $request->validate(['grade' => 'required|integer|min:0|max:'.max($max, 0), 'feedback' => 'nullable|string|max:5000'],
-            ['grade.*' => 'العلامة لازم تكون بين 0 و'.$max]);
+            ['grade.*' => __('العلامة لازم تكون بين 0 و :max', ['max' => $max])]);
         $submission->update(['grade' => $d['grade'], 'feedback' => $d['feedback'] ?? null, 'graded_at' => now()]);
 
         return $this->ok($request);
@@ -602,7 +602,7 @@ class ApiController extends Controller
 
     public function messageReply(Request $request, ContactMessage $message): JsonResponse
     {
-        $message->update(['reply' => $request->validate(['r' => 'required|string|max:5000'], [], ['r' => 'الرد'])['r'], 'replied_at' => now(), 'read_at' => $message->read_at ?? now()]);
+        $message->update(['reply' => $request->validate(['r' => 'required|string|max:5000'], [], ['r' => __('الرد')])['r'], 'replied_at' => now(), 'read_at' => $message->read_at ?? now()]);
 
         return $this->ok($request);
     }
@@ -621,7 +621,7 @@ class ApiController extends Controller
     public function adminStore(Request $request): JsonResponse
     {
         $d = $request->validate(['n' => 'required|string|max:120', 'e' => 'required|email|unique:admins,email', 'r' => 'required|string|max:40', 'password' => 'required|string|min:8'],
-            ['e.unique' => 'هذا البريد إله حساب إدارة من قبل.', 'password.min' => 'كلمة السر 8 خانات على الأقل.']);
+            ['e.unique' => __('هذا البريد إله حساب إدارة من قبل.'), 'password.min' => __('كلمة السر 8 خانات على الأقل.')]);
         Admin::create(['name' => $d['n'], 'email' => $d['e'], 'role' => $d['r'], 'password' => $d['password']]);
 
         return $this->ok($request);

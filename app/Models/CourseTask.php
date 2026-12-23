@@ -35,7 +35,7 @@ class CourseTask extends Model
 
     public function kindLabel(): string
     {
-        return self::KINDS[$this->kind()][0];
+        return __(self::KINDS[$this->kind()][0]);
     }
 
     public function isQuiz(): bool

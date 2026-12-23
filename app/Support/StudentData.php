@@ -49,7 +49,7 @@ class StudentData
             'first' => $first,
             'courses' => $courses,
             'requests' => $requests->map(fn (Enrollment $e) => [
-                'id' => $e->id, 'status' => $e->status, 'title' => $e->course->title, 'slug' => $e->course->slug,
+                'id' => $e->id, 'status' => $e->status, 'title' => Lang::title($e->course), 'slug' => $e->course->slug,
                 'img' => $e->course->imageUrl(), 'when' => AdminData::date($e->created_at), 'receipt' => (bool) $e->receipt, 'ago' => AdminData::ago($e->updated_at),
             ])->all(),
             'catalog' => static::catalog($enrollments),
@@ -62,9 +62,9 @@ class StudentData
             'payments' => static::payments($enrollments),
             'receipts' => static::receipts($enrollments, $open),
             'trainers' => Trainer::whereIn('id', $open->pluck('course.trainer_id')->filter()->unique())->get()
-                ->map(fn ($t) => ['ini' => AdminData::initials($t->name), 'name' => $t->name, 'title' => (string) $t->title])->all(),
+                ->map(fn ($t) => ['ini' => AdminData::initials($t->name), 'name' => Lang::t($t->name), 'title' => Lang::t($t->title)])->all(),
             'tickets' => ContactMessage::where('user_id', $user->id)->latest('id')->limit(10)->get()->map(fn ($m) => [
-                'subject' => $m->subject ?: 'بدون موضوع', 'when' => AdminData::ago($m->created_at), 'reply' => (string) $m->reply, 'replied' => (bool) $m->replied_at,
+                'subject' => $m->subject ?: __('بدون موضوع'), 'when' => AdminData::ago($m->created_at), 'reply' => (string) $m->reply, 'replied' => (bool) $m->replied_at,
             ])->all(),
             'notes' => $notes = static::notes($user, $enrollments, $open),
             'unread' => collect($notes)->contains(fn ($n) => ! $user->notes_seen_at || $n['at']->gt($user->notes_seen_at)),
@@ -85,9 +85,9 @@ class StudentData
         $touched = max($e->approved_at?->timestamp ?? 0, $lastStep ? CarbonImmutable::parse($lastStep)->timestamp : 0, $e->updated_at?->timestamp ?? 0);
 
         return [
-            'id' => $e->id, 'slug' => $course->slug, 'title' => $course->title, 'img' => $course->imageUrl(), 'cat' => $course->category?->name ?? 'دورة',
-            'trainer' => $course->trainer?->name, 'status' => $e->status, 'percent' => $percent, 'total' => count($keys), 'done' => count($doneKeys), 'doneKeys' => $doneKeys,
-            'next' => $step ? $step['title'] : null, 'nextKey' => $next, 'nextType' => $step ? Learning::TYPES[$step['type']][1] : null,
+            'id' => $e->id, 'slug' => $course->slug, 'title' => Lang::title($course), 'img' => $course->imageUrl(), 'cat' => Lang::t($course->category?->name ?? 'دورة'),
+            'trainer' => $course->trainer ? Lang::t($course->trainer->name) : null, 'status' => $e->status, 'percent' => $percent, 'total' => count($keys), 'done' => count($doneKeys), 'doneKeys' => $doneKeys,
+            'next' => $step ? $step['title'] : null, 'nextKey' => $next, 'nextType' => $step ? __(Learning::TYPES[$step['type']][1]) : null,
             'url' => route('learn', $course->slug).($next ? '#'.$next : ''), 'touched' => $touched,
             'certificate' => $e->certificate,
         ];
@@ -100,9 +100,9 @@ class StudentData
 
         return Course::visible()->with(['category', 'trainer'])->withCount('modules')->orderBy('sort')->orderBy('id')->get()
             ->map(fn (Course $c) => [
-                'slug' => $c->slug, 'title' => $c->title, 'img' => $c->imageUrl(), 'cat' => $c->category?->name ?? 'دورة', 'catSlug' => $c->category?->slug,
-                'trainer' => $c->trainer?->name, 'hours' => $c->hours, 'weeks' => $c->weeks, 'mode' => $c->mode, 'level' => $c->level, 'price' => $c->price,
-                'desc' => (string) $c->description, 'closed' => $c->status === 'closed', 'hot' => $c->featured_rank,
+                'slug' => $c->slug, 'title' => Lang::title($c), 'img' => $c->imageUrl(), 'cat' => Lang::t($c->category?->name ?? 'دورة'), 'catSlug' => $c->category?->slug,
+                'trainer' => $c->trainer ? Lang::t($c->trainer->name) : null, 'hours' => $c->hours, 'weeks' => $c->weeks, 'mode' => Lang::t($c->mode), 'level' => Lang::t($c->level), 'price' => $c->price,
+                'desc' => Lang::t($c->description), 'closed' => $c->status === 'closed', 'hot' => $c->featured_rank,
                 'mine' => $mine->get($c->id)?->status,
             ])->sortBy(fn ($c) => [$c['mine'] ? 1 : 0, $c['hot'] ?? 99])->values()->all();
     }
@@ -121,10 +121,10 @@ class StudentData
         return [
             'avg' => $avg,
             'cards' => [
-                ['layers', $active->count(), 'دورات قيد الدراسة', $newThisMonth ? '+'.$newThisMonth.' هالشهر' : ''],
-                ['chart', $avg.'%', 'نسبة الإنجاز', $courses->sum('total') ? $courses->sum('done').' من '.$courses->sum('total').' خطوة' : ''],
-                ['check-c', $done->count(), 'خطوات خلّصتها', $doneWeek ? '+'.$doneWeek.' هالأسبوع' : ''],
-                ['award', $issued, 'شهادات موثّقة', $ready ? $ready.' قيد الإصدار' : ''],
+                ['layers', $active->count(), __('دورات قيد الدراسة'), $newThisMonth ? __('+:n هالشهر', ['n' => $newThisMonth]) : ''],
+                ['chart', $avg.'%', __('نسبة الإنجاز'), $courses->sum('total') ? __(':done من :total خطوة', ['done' => $courses->sum('done'), 'total' => $courses->sum('total')]) : ''],
+                ['check-c', $done->count(), __('خطوات خلّصتها'), $doneWeek ? __('+:n هالأسبوع', ['n' => $doneWeek]) : ''],
+                ['award', $issued, __('شهادات موثّقة'), $ready ? __(':n قيد الإصدار', ['n' => $ready]) : ''],
             ],
         ];
     }
@@ -138,7 +138,7 @@ class StudentData
             ->concat(TaskSubmission::whereIn('enrollment_id', $ids)->where('submitted_at', '>=', $from)->pluck('submitted_at'))
             ->map(fn ($d) => CarbonImmutable::parse($d));
         $days = collect(range(6, 0))->map(fn ($i) => now()->startOfDay()->subDays($i));
-        $week = $days->map(fn ($d) => [self::AR_DAYS[$d->dayOfWeek], $dates->filter(fn ($x) => $x->isSameDay($d))->count()])->all();
+        $week = $days->map(fn ($d) => [__(self::AR_DAYS[$d->dayOfWeek]), $dates->filter(fn ($x) => $x->isSameDay($d))->count()])->all();
         $thisWeek = array_sum(array_column($week, 1));
         $lastWeek = $dates->filter(fn ($x) => $x->lt(now()->startOfDay()->subDays(6)))->count();
 
@@ -153,7 +153,7 @@ class StudentData
         $subs = TaskSubmission::whereIn('enrollment_id', $open->pluck('id'))->whereNotNull('submitted_at')->get()->keyBy('course_task_id');
 
         $upcoming = $all->filter(fn ($t) => ! $subs->has($t->id) && $byCourse->has($t->course_id))->values()->map(fn ($t) => [
-            'title' => $t->title, 'course' => $t->course->title, 'due' => $t->due_date ? AdminData::date($t->due_date) : 'بدون موعد',
+            'title' => Lang::t($t->title), 'course' => Lang::title($t->course), 'due' => $t->due_date ? AdminData::date($t->due_date) : __('بدون موعد'),
             'late' => $t->due_date && $t->due_date->endOfDay()->isPast(), 'grade' => $t->max_grade, 'how' => $t->kindLabel(),
             'url' => route('learn', $t->course->slug).'#t'.$t->id,
         ])->all();
@@ -165,7 +165,7 @@ class StudentData
             }
 
             return [
-                'title' => $t->title, 'course' => $t->course->title, 'when' => AdminData::date($s->submitted_at), 'graded' => $s->isGraded(),
+                'title' => Lang::t($t->title), 'course' => Lang::title($t->course), 'when' => AdminData::date($s->submitted_at), 'graded' => $s->isGraded(),
                 'grade' => $s->grade, 'max' => $t->max_grade, 'percent' => $s->isGraded() && $t->max_grade ? (int) round($s->grade / $t->max_grade * 100) : null,
                 'feedback' => (string) $s->feedback, 'url' => route('learn', $t->course->slug).'#t'.$t->id,
             ];
@@ -185,14 +185,14 @@ class StudentData
             foreach ($course->modules as $m) {
                 foreach ($m->lessons as $l) {
                     if ($l->attachment) {
-                        $items[] = ['name' => $l->title, 'meta' => 'مرفق درس · '.$m->title, 'ext' => strtolower(pathinfo($l->attachment, PATHINFO_EXTENSION)) ?: 'file',
-                            'url' => Storage::disk('public')->url($l->attachment), 'course' => $course->slug, 'courseTitle' => $course->title];
+                        $items[] = ['name' => Lang::t($l->title), 'meta' => __('مرفق درس · :m', ['m' => Lang::t($m->title)]), 'ext' => strtolower(pathinfo($l->attachment, PATHINFO_EXTENSION)) ?: 'file',
+                            'url' => Storage::disk('public')->url($l->attachment), 'course' => $course->slug, 'courseTitle' => Lang::title($course)];
                     }
                 }
             }
             foreach ($course->files as $f) {
                 $items[] = ['name' => $f->name, 'meta' => strtoupper($f->ext).' · '.AdminData::size($f->size), 'ext' => $f->ext,
-                    'url' => Storage::disk('public')->url($f->path), 'course' => $course->slug, 'courseTitle' => $course->title];
+                    'url' => Storage::disk('public')->url($f->path), 'course' => $course->slug, 'courseTitle' => Lang::title($course)];
             }
         }
 
@@ -205,7 +205,7 @@ class StudentData
             $c = $e->certificate;
 
             return [
-                'title' => $e->course->title, 'name' => $e->name,
+                'title' => Lang::title($e->course), 'name' => $e->name,
                 'state' => $c?->issued_at ? 'issued' : ($c ? 'ready' : 'locked'),
                 'number' => $c?->number, 'date' => $c?->issued_at ? AdminData::date($c->issued_at) : null,
                 'percent' => (int) $e->progress, 'id' => $c?->id,
@@ -222,13 +222,13 @@ class StudentData
 
         return [
             'cards' => [
-                ['pay', static::money($total), 'مجموع الرسوم'],
-                ['check-c', static::money($paid), 'المدفوع'],
-                ['clock', static::money($total - $paid), 'المتبقي'],
-                ['calendar', $next?->due_date ? AdminData::date($next->due_date) : '—', 'الدفعة الجاية'],
+                ['pay', static::money($total), __('مجموع الرسوم')],
+                ['check-c', static::money($paid), __('المدفوع')],
+                ['clock', static::money($total - $paid), __('المتبقي')],
+                ['calendar', $next?->due_date ? AdminData::date($next->due_date) : '—', __('الدفعة الجاية')],
             ],
             'rows' => $rows->map(fn (Payment $p) => [
-                'label' => $p->note ?: 'رسوم الدورة', 'invoice' => $p->invoice_no, 'course' => $p->course?->title ?? '—',
+                'label' => $p->note ? Lang::t($p->note) : __('رسوم الدورة'), 'invoice' => $p->invoice_no, 'course' => ($p->course ? Lang::title($p->course) : '—'),
                 'date' => AdminData::date($p->status === 'paid' ? ($p->paid_at ?? $p->due_date) : $p->due_date), 'amount' => static::money($p->amount),
                 'status' => $p->status,
             ])->all(),
@@ -252,10 +252,10 @@ class StudentData
                 $payment = $e->payments->sortBy('id')->first();
 
                 return [
-                    'id' => $e->id, 'state' => $state, 'title' => $e->course->title, 'img' => $e->course->imageUrl(),
+                    'id' => $e->id, 'state' => $state, 'title' => Lang::title($e->course), 'img' => $e->course->imageUrl(),
                     'sent' => AdminData::date($e->created_at), 'decided' => $state === 'review' ? null : AdminData::date($e->approved_at ?? $e->updated_at),
                     'amount' => static::money((int) ($payment?->amount ?? $e->course->price)),
-                    'file' => $e->receipt ? route('dashboard.receipt', $e) : null, 'file_name' => $e->receipt_name ?: 'إشعار الدفع',
+                    'file' => $e->receipt ? route('dashboard.receipt', $e) : null, 'file_name' => $e->receipt_name ?: __('إشعار الدفع'),
                     'invoice' => $state === 'ok' ? $payment?->invoice_no : null,
                 ];
             })->values()->all();
@@ -272,23 +272,23 @@ class StudentData
         $n = [];
         foreach ($enrollments as $e) {
             if ($e->approved_at) {
-                $n[] = ['check-c', 'انقبل طلبك بدورة «'.$e->course->title.'»، ودروسك صارت مفتوحة', $e->approved_at, route('learn', $e->course->slug)];
+                $n[] = ['check-c', __('انقبل طلبك بدورة «:c»، ودروسك صارت مفتوحة', ['c' => Lang::title($e->course)]), $e->approved_at, route('learn', $e->course->slug)];
             }
             if ($e->status === 'rejected') {
-                $n[] = ['info', 'ما انقبل طلبك بدورة «'.$e->course->title.'». تقدر تتواصل معنا لو عندك سؤال', $e->updated_at, '#support'];
+                $n[] = ['info', __('ما انقبل طلبك بدورة «:c». تقدر تتواصل معنا لو عندك سؤال', ['c' => Lang::title($e->course)]), $e->updated_at, '#support'];
             }
             if ($e->certificate?->issued_at) {
-                $n[] = ['award', 'صدرت شهادة «'.$e->course->title.'»', $e->certificate->issued_at, '#certificates'];
+                $n[] = ['award', __('صدرت شهادة «:c»', ['c' => Lang::title($e->course)]), $e->certificate->issued_at, '#certificates'];
             }
             foreach ($e->payments->whereIn('status', ['due', 'late']) as $p) {
-                $n[] = ['pay', ($p->status === 'late' ? 'دفعة متأخرة: ' : 'دفعة مستحقة: ').static::money($p->amount).' لدورة «'.$e->course->title.'»', $p->created_at, '#payments'];
+                $n[] = ['pay', __($p->status === 'late' ? 'دفعة متأخرة: :amount لدورة «:c»' : 'دفعة مستحقة: :amount لدورة «:c»', ['amount' => static::money($p->amount), 'c' => Lang::title($e->course)]), $p->created_at, '#payments'];
             }
         }
         foreach (TaskSubmission::with('task')->whereIn('enrollment_id', $open->pluck('id'))->whereNotNull('graded_at')->get() as $s) {
-            $n[] = ['quiz', 'نزلت علامة «'.$s->task?->title.'»: '.$s->grade.' من '.$s->task?->max_grade, $s->graded_at, '#tasks'];
+            $n[] = ['quiz', __('نزلت علامة «:t»: :g من :max', ['t' => Lang::t($s->task?->title), 'g' => $s->grade, 'max' => $s->task?->max_grade]), $s->graded_at, '#tasks'];
         }
         foreach (ContactMessage::where('user_id', $user->id)->whereNotNull('replied_at')->get() as $m) {
-            $n[] = ['chat', 'ردّينا على رسالتك: '.($m->subject ?: 'بدون موضوع'), $m->replied_at, '#support'];
+            $n[] = ['chat', __('ردّينا على رسالتك: :s', ['s' => $m->subject ?: __('بدون موضوع')]), $m->replied_at, '#support'];
         }
 
         return collect($n)->map(fn ($x) => ['icon' => $x[0], 'text' => $x[1], 'at' => CarbonImmutable::parse($x[2]), 'ago' => AdminData::ago($x[2]), 'href' => $x[3]])

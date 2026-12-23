@@ -4,16 +4,18 @@
  * وبتتحدث بعد كل تعديل. بنسخة المعاينة (بدون سيرفر): بيانات تجريبية تحت.
  * VIEWS: [id, العنوان, الأيقونة, المجموعة, العدد]
  */
+import { t } from "../core/i18n.js";
+
 export const ADM = window.ADMIN || null;
 export const LIVE = !!ADM;
 const pick = (k, sample) => (ADM && ADM[k] !== undefined ? ADM[k] : sample);
 export const VIEWS=[
-  ["overview","نظرة عامة","home",1],
-  ["courses","الدورات","layers",2],["categories","التصنيفات","grid",2],["content","محتوى الموقع","edit",2],["trainers","المدرّبون","steth",2],
-  ["students","الطلاب","users",3],["requests","طلبات التسجيل","user-plus",3,"5"],["certificates","الشهادات","award",3],
-  ["payments","المدفوعات","pay",4],["reports","التقارير المالية","chart",4],
-  ["messages","الرسائل","chat",5,"3"],["settings","الإعدادات","gear",5]];
-export const GROUPS={1:"الرئيسية",2:"المحتوى",3:"الطلاب",4:"المالية",5:"النظام"};
+  ["overview",t("نظرة عامة"),"home",1],
+  ["courses",t("الدورات"),"layers",2],["categories",t("التصنيفات"),"grid",2],["content",t("محتوى الموقع"),"edit",2],["trainers",t("المدرّبون"),"steth",2],
+  ["students",t("الطلاب"),"users",3],["requests",t("طلبات التسجيل"),"user-plus",3,"5"],["certificates",t("الشهادات"),"award",3],
+  ["payments",t("المدفوعات"),"pay",4],["reports",t("التقارير المالية"),"chart",4],
+  ["messages",t("الرسائل"),"chat",5,"3"],["settings",t("الإعدادات"),"gear",5]];
+export const GROUPS={1:t("الرئيسية"),2:t("المحتوى"),3:t("الطلاب"),4:t("المالية"),5:t("النظام")};
 
 const S_CATS=[
   {id:"emergency",t:"الإسعاف والطوارئ",ic:"heart",c:"#d64545",d:"الإسعاف الأولي والإنعاش والتعامل مع الطوارئ"},
@@ -44,7 +46,7 @@ const S_COURSES=[
   {id:"lab-basics",t:"أساسيات العمل في المختبر الطبي",cat:"lab",tr:"t4",lvl:"مبتدئ",mode:"حضوري",hours:30,price:240,img:"05",st:"closed",stu:19,rev:4560,rate:4.6},
   {id:"elderly-care",t:"رعاية المسنين والتمريض المنزلي",cat:"care",tr:"t5",lvl:"مبتدئ",mode:"مدمج",hours:24,price:160,img:"01",st:"published",stu:17,rev:2720,rate:4.7},
   {id:"maternal",t:"رعاية الأم والطفل",cat:"special",tr:"t3",lvl:"متوسط",mode:"حضوري",hours:28,price:210,img:"03",st:"draft",stu:0,rev:0,rate:0}];
-export const CST={published:["منشورة","ok"],draft:["مسودة","gy"],closed:["التسجيل مغلق","wr"]};
+export const CST={published:[t("منشورة"),"ok"],draft:[t("مسودة"),"gy"],closed:[t("التسجيل مغلق"),"wr"]};
 
 /* منهج الدورة: وحدات ودروس. type: video | text | live | quiz */
 export const S_CURRICULUM={
@@ -56,7 +58,7 @@ export const S_CURRICULUM={
 export const DEF_CURR=[
   {t:"مدخل الدورة",les:[["تعريف بالدورة وأهدافها","video","06:30",1],["المفاهيم الأساسية","text","10 دقائق",0]]},
   {t:"الجزء العملي",les:[["تطبيق عملي في مختبر المهارات","live","120 دقيقة",0],["اختبار الوحدة","quiz","15 سؤال",0]]}];
-export const LTYPE={video:["play","فيديو"],text:["doc","درس مكتوب"],live:["users","جلسة مع المدرّب"],quiz:["quiz","اختبار"],file:["download","ملف للتحميل"],task:["edit","مهمة"]};
+export const LTYPE={video:["play",t("فيديو")],text:["doc",t("درس مكتوب")],live:["users",t("جلسة مع المدرّب")],quiz:["quiz",t("اختبار")],file:["download",t("ملف للتحميل")],task:["edit",t("مهمة")]};
 
 export const TASKS=[
   {t:"تطبيق ضغطات الصدر على الدمية",d:"صوّر نفسك 2 دقيقة وارفع الفيديو مع ملاحظاتك.",due:"24 ديسمبر",grade:20,sub:38,of:52},
@@ -80,8 +82,8 @@ const S_STUDENTS=[
   {id:"HT-24047",n:"نور الهدى قديح",ph:"0599 458 230",c:"pfa",p:55,pay:"paid",st:"active",j:"25 نوفمبر 2026"},
   {id:"HT-24052",n:"إسلام بركة",ph:"0595 671 902",c:"ecg",p:20,pay:"due",st:"active",j:"2 ديسمبر 2026"},
   {id:"HT-24055",n:"دعاء الحلو",ph:"0592 384 117",c:"elderly-care",p:38,pay:"paid",st:"active",j:"6 ديسمبر 2026"}];
-export const SST={active:["نشط","ok"],pending:["بانتظار الموافقة","wr"],suspended:["موقوف","bd"],graduated:["متخرّج","nv"]};
-export const PST={paid:["مدفوع","ok"],due:["مستحق","wr"],late:["متأخر","bd"]};
+export const SST={active:[t("نشط"),"ok"],pending:[t("بانتظار الموافقة"),"wr"],suspended:[t("موقوف"),"bd"],graduated:[t("متخرّج"),"nv"]};
+export const PST={paid:[t("مدفوع"),"ok"],due:[t("مستحق"),"wr"],late:[t("متأخر"),"bd"]};
 
 const S_REQUESTS=[
   {n:"مريم أبو عيدة",ph:"0599 302 118",c:"bls",when:"قبل 20 دقيقة",note:"طالبة تمريض سنة ثالثة"},
@@ -102,7 +104,7 @@ const S_PAYMENTS=[
   {id:"INV-1087",s:"يوسف الكرد",c:"phlebotomy",a:180,m:"تحويل بنكي",d:"8 ديسمبر 2026",st:"paid"},
   {id:"INV-1086",s:"خالد سلامة",c:"bls",a:150,m:"—",d:"1 ديسمبر 2026",st:"late"},
   {id:"INV-1085",s:"إسلام بركة",c:"ecg",a:110,m:"نقدًا",d:"30 نوفمبر 2026",st:"paid"}];
-export const INV={paid:["مدفوعة","ok"],due:["مستحقة","wr"],late:["متأخرة","bd"]};
+export const INV={paid:[t("مدفوعة"),"ok"],due:[t("مستحقة"),"wr"],late:[t("متأخرة"),"bd"]};
 
 /* إيرادات وتسجيلات آخر 12 شهر (₪) */
 const S_MONTHS=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];

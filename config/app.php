@@ -82,6 +82,9 @@ return [
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 
+    // لغات الموقع: عربي (الافتراضي، من اليمين لليسار) وإنجليزي (من اليسار لليمين)
+    'locales' => ['ar' => 'عربي', 'en' => 'English'],
+
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
     /*

@@ -6,6 +6,7 @@ import './components/upload.js';
 import './dashboard/table-labels.js';
 import { send, $, $$, toast, showErrors, failed } from './dashboard/api.js';
 import { success, alertError, confirmBox, loading } from './components/alert.js';
+import { t } from "./core/i18n.js";
 
 const lr = $("#lr");
 const steps = $$(".step");
@@ -45,14 +46,14 @@ function controls() {
   const i = keys.indexOf(cur);
   $("#prev").disabled = i <= 0;
   $("#next").disabled = i >= keys.length - 1;
-  $("#sPos").textContent = `الخطوة ${i + 1} من ${keys.length}`;
+  $("#sPos").textContent = `${t("الخطوة")} ${i + 1} ${t("من")} ${keys.length}`;
   const b = $("#doneBtn"), label = $("span", b);
   if (kind(cur) === "task") {
     b.classList.toggle("is-done", done.has(cur));
-    label.textContent = done.has(cur) ? "سلّمت المهمة، كمّل" : (i >= keys.length - 1 ? "سلّم المهمة لتكمل" : "تخطّاها هلأ وكمّل");
+    label.textContent = done.has(cur) ? t("سلّمت المهمة، كمّل") : (i >= keys.length - 1 ? t("سلّم المهمة لتكمل") : t("تخطّاها هلأ وكمّل"));
   } else {
     b.classList.toggle("is-done", done.has(cur));
-    label.textContent = done.has(cur) ? (i >= keys.length - 1 ? "مكتملة" : "مكتملة، التالي") : (i >= keys.length - 1 ? "علّمها مكتملة" : "علّمها مكتملة وكمّل");
+    label.textContent = done.has(cur) ? (i >= keys.length - 1 ? t("مكتملة") : t("مكتملة، التالي")) : (i >= keys.length - 1 ? t("علّمها مكتملة") : t("علّمها مكتملة وكمّل"));
   }
 }
 
@@ -114,11 +115,11 @@ $$(".tform").forEach(f => {
     const btn = $("button[type=submit]", f); btn.disabled = true;
     const fd = new FormData(f); $$("input[type=file]", f).forEach(i => { if (!i.files.length) fd.delete(i.name); });
     const hasFile = $$("input[type=file]", f).some(i => i.files.length);
-    if (hasFile) loading("جاري رفع تسليمك…");
+    if (hasFile) loading(t("جاري رفع تسليمك…"));
     const r = await send("POST", `${lr.dataset.taskUrl}/${f.dataset.task}`, fd);
     btn.disabled = false; showErrors(f, r.errors);
-    if (!r.ok) { failed(r, "ما قدرنا نسلّم، جرّب مرة ثانية"); return; }
-    await success("وصل تسليمك للمدرّب", "بتشوف العلامة هون أول ما يصحّح.");
+    if (!r.ok) { failed(r, t("ما قدرنا نسلّم، جرّب مرة ثانية")); return; }
+    await success(t("وصل تسليمك للمدرّب"), t("بتشوف العلامة هون أول ما يصحّح."));
     location.reload();
   });
 });
@@ -127,7 +128,7 @@ $$(".tform").forEach(f => {
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-start-quiz]"); if (!b) return;
   const st = b.closest(".step");
-  const ok = await confirmBox({ title: "تبدأ الاختبار هلأ؟", text: $(".qstart p", st)?.textContent.trim(), confirm: "ابدأ", icon: "question" });
+  const ok = await confirmBox({ title: t("تبدأ الاختبار هلأ؟"), text: $(".qstart p", st)?.textContent.trim(), confirm: t("ابدأ"), icon: "question" });
   if (!ok) return;
   b.disabled = true;
   const r = await send("POST", `${lr.dataset.taskUrl}/${b.dataset.startQuiz}/start`);
@@ -140,14 +141,14 @@ $$(".qform").forEach(f => {
     if (sent) return;
     if (!auto) {
       const blank = $$(".q", f).filter(q => !$$("input:checked", q).length && !($("textarea", q)?.value.trim())).length;
-      const ok = await confirmBox({ title: "تسلّم الاختبار؟", text: blank ? `في ${blank} ${blank > 1 ? "أسئلة" : "سؤال"} بدون إجابة. بعد التسليم ما بتقدر تعدّل.` : "بعد التسليم ما بتقدر تعدّل إجاباتك.", confirm: "سلّم", icon: blank ? "warning" : "question" });
+      const ok = await confirmBox({ title: t("تسلّم الاختبار؟"), text: blank ? `${t("في")} ${blank} ${blank > 1 ? t("أسئلة") : t("سؤال")} ${t("بدون إجابة. بعد التسليم ما بتقدر تعدّل.")}` : t("بعد التسليم ما بتقدر تعدّل إجاباتك."), confirm: t("سلّم"), icon: blank ? "warning" : "question" });
       if (!ok) return;
     }
     sent = true; const btn = $("button[type=submit]", f); btn.disabled = true;
     const r = await send("POST", `${lr.dataset.taskUrl}/${f.dataset.task}`, new FormData(f));
     if (!r.ok) { sent = false; btn.disabled = false; alertError(r.message); return; }
     const d = r.data;
-    await success(auto ? "خلص الوقت وانسلّم الاختبار" : "انسلّم الاختبار", d.manual ? `علامة الأسئلة التلقائية ${d.score}، والمدرّب بيصحّح الإجابات المكتوبة.` : `علامتك ${d.score} من ${d.max}`);
+    await success(auto ? t("خلص الوقت وانسلّم الاختبار") : t("انسلّم الاختبار"), d.manual ? `${t("علامة الأسئلة التلقائية")} ${d.score}${t("، والمدرّب بيصحّح الإجابات المكتوبة.")}` : `${t("علامتك")} ${d.score} ${t("من")} ${d.max}`);
     location.reload();
   };
   f.addEventListener("submit", e => { e.preventDefault(); submit(); });

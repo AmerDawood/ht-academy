@@ -21,11 +21,11 @@ class AdminAuthController extends Controller
     public function login(Request $request): JsonResponse|RedirectResponse
     {
         $data = $request->validate(['email' => 'required|email', 'password' => 'required|string'], [
-            'email.required' => 'اكتب بريدك الإلكتروني.', 'email.email' => 'البريد الإلكتروني مش مكتوب صح.', 'password.required' => 'اكتب كلمة السر.',
+            'email.required' => __('اكتب بريدك الإلكتروني.'), 'email.email' => __('البريد الإلكتروني مش مكتوب صح.'), 'password.required' => __('اكتب كلمة السر.'),
         ]);
 
         if (! Auth::guard('admin')->attempt($data, $request->boolean('remember'))) {
-            throw ValidationException::withMessages(['email' => 'البريد أو كلمة السر غلط.']);
+            throw ValidationException::withMessages(['email' => __('البريد أو كلمة السر غلط.')]);
         }
 
         $request->session()->regenerate();

@@ -3,14 +3,15 @@ import { $, toast } from '../core/dom.js';
 import { setErr, isMail, popFieldErrors, showFail } from '../components/forms.js';
 import { post } from '../core/api.js';
 import { url } from '../core/data.js';
+import { t } from "../core/i18n.js";
 
 export default function init() {
   const f = $("#lform"), btn = $("button[type=submit]", f);
   f.addEventListener("submit", async e => {
     e.preventDefault();
     const ok = [
-      setErr($("#lm"), !isMail($("#lm").value) ? "البريد الإلكتروني غير صحيح" : ""),
-      setErr($("#lpw"), !$("#lpw").value ? "اكتب كلمة السر" : ""),
+      setErr($("#lm"), !isMail($("#lm").value) ? t("البريد الإلكتروني غير صحيح") : ""),
+      setErr($("#lpw"), !$("#lpw").value ? t("اكتب كلمة السر") : ""),
     ].every(Boolean);
     if (!ok) { popFieldErrors(f); return; }
     btn.disabled = true;

@@ -22,23 +22,23 @@ class FormController extends Controller
             // الزائر بيصير إله حساب بهالبريد، فبيلزم
             'email' => [$request->user('web') ? 'nullable' : 'required', 'email', 'max:190'], 'qualification' => 'nullable|string|max:120', 'mode' => 'nullable|string|max:30',
             'cohort' => 'nullable|string|max:120', 'note' => 'nullable|string|max:2000', 'receipt' => Enrollment::RECEIPT_RULE,
-        ], ['name.*' => 'اكتب الاسم الأول والعائلة على الأقل', 'phone.*' => 'رقم الجوال غير صحيح', 'email.required' => 'اكتب بريدك الإلكتروني، عليه بينعمل حسابك', 'email.*' => 'البريد الإلكتروني غير صحيح'] + Enrollment::RECEIPT_MESSAGES);
+        ], ['name.*' => __('اكتب الاسم الأول والعائلة على الأقل'), 'phone.*' => __('رقم الجوال غير صحيح'), 'email.required' => __('اكتب بريدك الإلكتروني، عليه بينعمل حسابك'), 'email.*' => __('البريد الإلكتروني غير صحيح')] + array_map('__', Enrollment::RECEIPT_MESSAGES));
 
         $course = Course::visible()->where('slug', $data['course'])->first();
-        abort_unless($course, 422, 'الدورة مش متاحة');
-        abort_if($course->status === 'closed', 422, 'التسجيل بهالدورة مغلق حاليًا');
+        abort_unless($course, 422, __('الدورة مش متاحة'));
+        abort_if($course->status === 'closed', 422, __('التسجيل بهالدورة مغلق حاليًا'));
 
         $user = $request->user('web');
         // زائر: بنعمل له حساب ببياناته وبندخّله للوحته، وهناك بيعمل كلمة سر (إجباري)
         $created = false;
         if (! $user) {
             if (User::where('email', $data['email'])->exists()) {
-                throw ValidationException::withMessages(['email' => 'هذا البريد إله حساب عندنا. سجّل دخولك وقدّم على الدورة من لوحتك.']);
+                throw ValidationException::withMessages(['email' => __('هذا البريد إله حساب عندنا. سجّل دخولك وقدّم على الدورة من لوحتك.')]);
             }
         }
         if ($user) {
             $current = $user->enrollments()->where('course_id', $course->id)->whereIn('status', ['pending', 'active', 'graduated', 'suspended'])->first();
-            abort_if($current, 422, $current?->status === 'pending' ? 'قدّمت على هالدورة من قبل وطلبك قيد المراجعة' : 'أنت مسجّل بهالدورة من قبل');
+            abort_if($current, 422, $current?->status === 'pending' ? __('قدّمت على هالدورة من قبل وطلبك قيد المراجعة') : __('أنت مسجّل بهالدورة من قبل'));
         }
         $note = collect(['المؤهل' => $data['qualification'] ?? null, 'النمط' => $data['mode'] ?? null, 'الدفعة' => $data['cohort'] ?? null, 'ملاحظات' => $data['note'] ?? null])
             ->filter()->map(fn ($v, $k) => "{$k}: {$v}")->implode(' · ');
@@ -63,7 +63,7 @@ class FormController extends Controller
         $data = $request->validate([
             'name' => 'required|string|min:3|max:120', 'phone' => 'required|string|min:8|max:30', 'email' => 'nullable|email|max:190',
             'subject' => 'nullable|string|max:190', 'body' => 'required|string|min:10|max:5000',
-        ], ['name.*' => 'اكتب اسمك الكامل', 'phone.*' => 'رقم الجوال غير صحيح', 'email.*' => 'البريد الإلكتروني غير صحيح', 'body.*' => 'اكتب رسالتك (10 أحرف على الأقل)']);
+        ], ['name.*' => __('اكتب اسمك الكامل'), 'phone.*' => __('رقم الجوال غير صحيح'), 'email.*' => __('البريد الإلكتروني غير صحيح'), 'body.*' => __('اكتب رسالتك (10 أحرف على الأقل)')]);
 
         ContactMessage::create($data + ['source' => $request->user('web') ? 'طالب' : 'نموذج تواصل معنا']);
 

@@ -42,12 +42,12 @@ class Learning
             $steps = $m->lessons->map(fn (Lesson $l) => static::lessonStep($l))
                 ->concat($m->tasks->map(fn (CourseTask $t) => static::taskStep($t)))
                 ->sortBy([['sort', 'asc'], ['kind', 'asc'], ['id', 'asc']])->values()->all();
-            $sections[] = ['id' => $m->id, 'title' => $m->title, 'steps' => $steps];
+            $sections[] = ['id' => $m->id, 'title' => Lang::t($m->title), 'steps' => $steps];
         }
 
         $loose = $course->tasks->whereNull('course_module_id')->sortBy([['sort', 'asc'], ['id', 'asc']])->values();
         if ($loose->isNotEmpty()) {
-            $sections[] = ['id' => null, 'title' => 'مهام الدورة', 'steps' => $loose->map(fn (CourseTask $t) => static::taskStep($t))->all()];
+            $sections[] = ['id' => null, 'title' => __('مهام الدورة'), 'steps' => $loose->map(fn (CourseTask $t) => static::taskStep($t))->all()];
         }
 
         return $sections;
@@ -57,12 +57,12 @@ class Learning
     {
         $type = array_key_exists($l->type, self::TYPES) ? $l->type : 'video';
 
-        return ['key' => 'l'.$l->id, 'id' => $l->id, 'kind' => 'lesson', 'type' => $type, 'title' => $l->title, 'duration' => (string) $l->duration, 'sort' => $l->sort, 'model' => $l];
+        return ['key' => 'l'.$l->id, 'id' => $l->id, 'kind' => 'lesson', 'type' => $type, 'title' => Lang::t($l->title), 'duration' => Lang::t((string) $l->duration), 'sort' => $l->sort, 'model' => $l];
     }
 
     private static function taskStep(CourseTask $t): array
     {
-        return ['key' => 't'.$t->id, 'id' => $t->id, 'kind' => 'task', 'type' => 'task', 'title' => $t->title, 'duration' => $t->due_date ? 'التسليم '.AdminData::date($t->due_date) : '', 'sort' => $t->sort, 'model' => $t];
+        return ['key' => 't'.$t->id, 'id' => $t->id, 'kind' => 'task', 'type' => 'task', 'title' => Lang::t($t->title), 'duration' => $t->due_date ? __('التسليم :date', ['date' => AdminData::date($t->due_date)]) : '', 'sort' => $t->sort, 'model' => $t];
     }
 
     /** كل مفاتيح الخطوات بالترتيب */

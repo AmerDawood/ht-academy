@@ -30,6 +30,10 @@ class AdminData
         }
         $d = CarbonImmutable::parse($d);
 
+        if (Lang::isEn()) {
+            return $d->format('j M Y');
+        }
+
         return $d->day.' '.self::AR_MONTHS[$d->month - 1].' '.$d->year;
     }
 
@@ -39,12 +43,31 @@ class AdminData
         $m = (int) $d->diffInMinutes(now());
 
         return match (true) {
-            $m < 1 => 'الآن',
-            $m < 60 => "قبل {$m} دقيقة",
-            $m < 24 * 60 => 'قبل '.intdiv($m, 60).' ساعة',
-            $m < 48 * 60 => 'أمس',
+            $m < 1 => __('الآن'),
+            $m < 60 => __('قبل :n دقيقة', ['n' => $m]),
+            $m < 24 * 60 => __('قبل :n ساعة', ['n' => intdiv($m, 60)]),
+            $m < 48 * 60 => __('أمس'),
             default => self::date($d),
         };
+    }
+
+    /** محتوى الموقع للمحرّر: أسماء الأقسام والحقول بلغة اللوحة، والقيم نفسها زي ما هي (بتنحفظ) */
+    private static function contentLabels(array $sections): array
+    {
+        if (! Lang::isEn()) {
+            return $sections;
+        }
+
+        return array_map(function ($s) {
+            foreach (['t', 'd', 'lt', 'la'] as $k) {
+                if (isset($s[$k])) {
+                    $s[$k] = Lang::t($s[$k]);
+                }
+            }
+            $s['f'] = array_map(fn ($f) => [$f[0], Lang::t($f[1]), $f[2], $f[3]], $s['f'] ?? []);
+
+            return $s;
+        }, $sections);
     }
 
     public static function boot(?Admin $me = null): array
@@ -76,10 +99,10 @@ class AdminData
         $revPrev = $rev[10] ?? 0;
 
         $notes = array_values(array_filter([
-            $pending ? ['user-plus', "{$pending} طلبات تسجيل جديدة بانتظار موافقتك", self::agoOr(Enrollment::where('status', 'pending')->max('created_at')), 'requests'] : null,
-            $late ? ['pay', "{$late} دفعات متأخرة", 'تحتاج متابعة', 'payments'] : null,
-            $unread ? ['chat', "{$unread} رسائل جديدة", self::agoOr(ContactMessage::whereNull('read_at')->max('created_at')), 'messages'] : null,
-            $ready ? ['award', "{$ready} شهادات جاهزة للإصدار", 'بانتظار الإصدار', 'certificates'] : null,
+            $pending ? ['user-plus', __(':n طلبات تسجيل جديدة بانتظار موافقتك', ['n' => $pending]), self::agoOr(Enrollment::where('status', 'pending')->max('created_at')), 'requests'] : null,
+            $late ? ['pay', __(':n دفعات متأخرة', ['n' => $late]), __('تحتاج متابعة'), 'payments'] : null,
+            $unread ? ['chat', __(':n رسائل جديدة', ['n' => $unread]), self::agoOr(ContactMessage::whereNull('read_at')->max('created_at')), 'messages'] : null,
+            $ready ? ['award', __(':n شهادات جاهزة للإصدار', ['n' => $ready]), __('بانتظار الإصدار'), 'certificates'] : null,
         ]));
 
         return [
@@ -100,10 +123,10 @@ class AdminData
             'curriculum' => $courses->mapWithKeys(fn (Course $c) => [$c->slug => [
                 // خطوات كل وحدة: الدروس والمهام مع بعض بالترتيب. آخر خانة: l درس، t مهمة
                 'curr' => $c->modules->map(fn ($m) => ['id' => $m->id, 't' => $m->title, 'les' => $m->lessons->map(fn ($l) => ['sort' => $l->sort, 'k' => 0, 'row' => [$l->title, $l->type, (string) $l->duration, $l->is_free ? 1 : 0, $l->id, (string) $l->video_url, (string) $l->description, $l->attachment ? Storage::disk('public')->url($l->attachment) : '', 'l', $l->starts_at?->format('Y-m-d\TH:i') ?? '', (string) $l->location, $l->attachment ? basename($l->attachment) : '']])
-                    ->concat($m->tasks->map(fn ($t) => ['sort' => $t->sort, 'k' => 1, 'row' => [$t->title, 'task', $t->due_date ? 'التسليم '.self::date($t->due_date) : '', 0, $t->id, '', (string) $t->instructions, $t->attachment ? Storage::disk('public')->url($t->attachment) : '', 't', $t->kindLabel(), $t->lesson_id ? 1 : 0]]))
+                    ->concat($m->tasks->map(fn ($t) => ['sort' => $t->sort, 'k' => 1, 'row' => [$t->title, 'task', $t->due_date ? __('التسليم :date', ['date' => self::date($t->due_date)]) : '', 0, $t->id, '', (string) $t->instructions, $t->attachment ? Storage::disk('public')->url($t->attachment) : '', 't', $t->kindLabel(), $t->lesson_id ? 1 : 0]]))
                     ->sortBy([['sort', 'asc'], ['k', 'asc']])->pluck('row')->values()->all()])->all(),
                 'tasks' => $c->tasks->map(fn ($t) => [
-                    'id' => $t->id, 't' => $t->title, 'd' => (string) $t->instructions, 'due' => $t->due_date ? self::date($t->due_date) : 'بدون موعد', 'dueRaw' => $t->due_date?->format('Y-m-d') ?? '',
+                    'id' => $t->id, 't' => $t->title, 'd' => (string) $t->instructions, 'due' => $t->due_date ? self::date($t->due_date) : __('بدون موعد'), 'dueRaw' => $t->due_date?->format('Y-m-d') ?? '',
                     'grade' => $t->max_grade, 'how' => $t->kind(), 'howT' => $t->kindLabel(), 'late' => $t->allow_late,
                     'pos' => $t->lesson_id ? 'l'.$t->lesson_id : ($t->course_module_id ? 'm'.$t->course_module_id : ''), 'lt' => (string) $t->lesson?->title,
                     'tl' => $t->time_limit, 'sa' => $t->show_answers,
@@ -128,14 +151,14 @@ class AdminData
                 'rc' => $e->receipt ? route('admin.receipt', $e) : '', 'rcn' => (string) $e->receipt_name,
             ])->all(),
             'payments' => $payments->map(fn (Payment $p) => [
-                'id' => $p->invoice_no, 'db' => $p->id, 's' => $p->payer_name, 'c' => $p->course?->slug, 'a' => $p->amount, 'm' => $p->method ?: '—',
+                'id' => $p->invoice_no, 'db' => $p->id, 's' => $p->payer_name, 'c' => $p->course?->slug, 'a' => $p->amount, 'm' => $p->method ? Lang::t($p->method) : '—',
                 'd' => self::date($p->paid_at ?? $p->due_date ?? $p->created_at), 'st' => $p->status,
             ])->all(),
             'certs' => Certificate::with('course')->latest('id')->get()->map(fn ($c) => [
-                'db' => $c->id, 'no' => $c->number ?: '—', 's' => $c->student_name, 'c' => $c->course?->slug, 'd' => $c->issued_at ? self::date($c->issued_at) : 'جاهزة للإصدار', 'v' => $c->issued_at ? 1 : 0,
+                'db' => $c->id, 'no' => $c->number ?: '—', 's' => $c->student_name, 'c' => $c->course?->slug, 'd' => $c->issued_at ? self::date($c->issued_at) : __('جاهزة للإصدار'), 'v' => $c->issued_at ? 1 : 0,
             ])->all(),
             'msgs' => ContactMessage::latest('id')->limit(200)->get()->map(fn ($m) => [
-                'db' => $m->id, 'n' => $m->name, 'f' => $m->source, 's' => $m->subject ?: 'بدون موضوع', 'b' => $m->body, 'w' => self::ago($m->created_at), 'nw' => $m->read_at ? 0 : 1,
+                'db' => $m->id, 'n' => $m->name, 'f' => $m->source, 's' => $m->subject ?: __('بدون موضوع'), 'b' => $m->body, 'w' => self::ago($m->created_at), 'nw' => $m->read_at ? 0 : 1,
                 'ct' => trim(($m->phone ?? '').' '.($m->email ?? '')), 'r' => (string) $m->reply,
             ])->all(),
             'admins' => Admin::orderBy('id')->get()->map(fn ($a) => ['n' => $a->name, 'e' => $a->email, 'r' => $a->role, 'ini' => self::initials($a->name)])->all(),
@@ -156,14 +179,14 @@ class AdminData
                 'collected' => (int) $payments->where('status', 'paid')->sum('amount'),
                 'invMonth' => $payments->where('created_at', '>=', $thisMonth)->count(),
             ],
-            'months' => $months->map(fn ($m) => self::AR_MONTHS[$m->month - 1])->all(),
+            'months' => $months->map(fn ($m) => Lang::isEn() ? $m->format('M') : self::AR_MONTHS[$m->month - 1])->all(),
             'rev' => $rev,
             'enr' => $enr,
-            'revW' => $week->map(fn ($d) => [self::AR_DAYS[$d->dayOfWeek], (int) $paid->filter(fn ($p) => $p->paid_at->isSameDay($d))->sum('amount')])->all(),
-            'methods' => $methods->map(fn ($n, $m) => [$m, (int) round($n / $methodTotal * 100)])->values()->all(),
-            'content' => SiteContent::draft(),
+            'revW' => $week->map(fn ($d) => [__(self::AR_DAYS[$d->dayOfWeek]), (int) $paid->filter(fn ($p) => $p->paid_at->isSameDay($d))->sum('amount')])->all(),
+            'methods' => $methods->map(fn ($n, $m) => [Lang::t($m), (int) round($n / $methodTotal * 100)])->values()->all(),
+            'content' => self::contentLabels(SiteContent::draft()),
             'contentDirty' => SiteContent::isDirty(),
-            'contentMeta' => ($meta = SiteContent::meta()) ? 'آخر نشر: '.self::date($meta['at']).'، '.CarbonImmutable::parse($meta['at'])->timezone(config('app.timezone'))->format('g:i').' بواسطة '.$meta['by'] : 'ما انتشرت أي تغييرات من اللوحة لسا',
+            'contentMeta' => ($meta = SiteContent::meta()) ? __('آخر نشر: :date، :time بواسطة :by', ['date' => self::date($meta['at']), 'time' => CarbonImmutable::parse($meta['at'])->timezone(config('app.timezone'))->format('g:i'), 'by' => $meta['by']]) : __('ما انتشرت أي تغييرات من اللوحة لسا'),
             'academy' => SiteContent::academy(),
         ];
     }

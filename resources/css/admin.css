@@ -341,3 +341,8 @@ tr.click{cursor:pointer}
 .alog-art h2 mark{background:var(--green);color:#fff}
 .alog-art{background:radial-gradient(45% 40% at 100% 0,rgba(91,186,141,.2),transparent 70%),radial-gradient(50% 50% at 0 100%,rgba(91,186,141,.3),transparent 70%),
   radial-gradient(circle at 1px 1px,rgba(255,255,255,.08) 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(150deg,#013348 0%,#0a4a63 55%,#0a628e 100%)}
+
+/* بالإنجليزي الحقول الإنجليزية (بريد، أرقام) بتصطف على الشمال */
+html:lang(en) .dl dd.en,html:lang(en) .alog-in input{text-align:left}
+html:lang(en) .alog-in input{padding:10px 14px 10px 44px}
+html:lang(en) .alog-in:has(.ia) input{padding-right:50px}

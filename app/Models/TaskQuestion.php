@@ -28,7 +28,7 @@ class TaskQuestion extends Model
     /** الخيارات زي ما بتظهر للطالب (صح أو خطأ إلها خيارين ثابتين) */
     public function choices(): array
     {
-        return $this->type === 'tf' ? ['صح', 'خطأ'] : array_values($this->options ?? []);
+        return $this->type === 'tf' ? [__('صح'), __('خطأ')] : array_values($this->options ?? []);
     }
 
     /** null = بدها تصحيح المدرّب، true/false = صح أو غلط */

@@ -4,6 +4,7 @@
  * loading: جاري… (لحد ما تنفتح نافذة ثانية أو closeAlert)، notify: بتختار النوع من الرسالة.
  */
 import Swal from 'sweetalert2';
+import { t } from "../core/i18n.js";
 
 const base = Swal.mixin({
   buttonsStyling: false,
@@ -13,10 +14,10 @@ const base = Swal.mixin({
 });
 
 export const success = (title, text = "") => base.fire({ icon: "success", title, text, timer: text ? 2600 : 1800, timerProgressBar: true, showConfirmButton: false });
-export const info = (title, text = "") => base.fire({ icon: "info", title, text, confirmButtonText: "تمام" });
-export const warn = (title, text = "") => base.fire({ icon: "warning", title, text, confirmButtonText: "تمام" });
-export const alertError = (text = "صار خطأ، جرّب مرة ثانية.", title = "ما زبطت") => base.fire({ icon: "error", title, text, confirmButtonText: "تمام" });
-export const loading = (title = "لحظة…") => base.fire({ title, allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
+export const info = (title, text = "") => base.fire({ icon: "info", title, text, confirmButtonText: t("تمام") });
+export const warn = (title, text = "") => base.fire({ icon: "warning", title, text, confirmButtonText: t("تمام") });
+export const alertError = (text = t("صار خطأ، جرّب مرة ثانية."), title = t("ما زبطت")) => base.fire({ icon: "error", title, text, confirmButtonText: t("تمام") });
+export const loading = (title = t("لحظة…")) => base.fire({ title, allowOutsideClick: false, allowEscapeKey: false, showConfirmButton: false, didOpen: () => Swal.showLoading() });
 export const closeAlert = () => Swal.close();
 
 /*
@@ -45,7 +46,7 @@ if (typeof document !== "undefined" && !window.__htDigits) {
   }, true);
 }
 
-export async function confirmBox({ title, text = "", confirm = "تأكيد", cancel = "إلغاء", icon = "question", danger = false, html } = {}) {
+export async function confirmBox({ title, text = "", confirm = t("تأكيد"), cancel = t("إلغاء"), icon = "question", danger = false, html } = {}) {
   const r = await base.fire({ icon, title, text, html, showCancelButton: true, confirmButtonText: confirm, cancelButtonText: cancel, focusCancel: danger,
     customClass: { popup: 'hts', title: 'hts-t', htmlContainer: 'hts-x', actions: 'hts-a', confirmButton: `hts-b ${danger ? "hts-d" : "hts-p"}`, cancelButton: 'hts-b hts-o', icon: 'hts-i' } });
   return r.isConfirmed;
@@ -57,11 +58,11 @@ const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ '&': '&amp;', '
  * أخطاء نموذج: نافذة وحدة «راجع الحقول» فيها كل رسالة بسطر.
  * errors: { الحقل: "رسالة" أو ["رسالة"] } أو مصفوفة رسائل. الرسائل المكررة بتظهر مرة.
  */
-export function formErrors(errors, title = "راجع الحقول") {
+export function formErrors(errors, title = t("راجع الحقول")) {
   const list = [...new Set((Array.isArray(errors) ? errors : Object.values(errors || {})).flat().map(m => String(m || "").trim()).filter(Boolean))];
   if (!list.length) return null;
-  if (list.length === 1) return base.fire({ icon: "error", title, text: list[0], confirmButtonText: "تمام" });
-  return base.fire({ icon: "error", title, html: `<ul class="hts-l">${list.map(m => `<li>${escHtml(m)}</li>`).join("")}</ul>`, confirmButtonText: "تمام" });
+  if (list.length === 1) return base.fire({ icon: "error", title, text: list[0], confirmButtonText: t("تمام") });
+  return base.fire({ icon: "error", title, html: `<ul class="hts-l">${list.map(m => `<li>${escHtml(m)}</li>`).join("")}</ul>`, confirmButtonText: t("تمام") });
 }
 
 /* بعد ما يفشل التحقق بنموذج: بنجمع رسائل الأخطاء الظاهرة جنب الحقول وبنعرضها بنافذة وحدة */

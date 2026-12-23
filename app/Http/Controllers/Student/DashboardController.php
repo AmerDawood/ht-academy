@@ -29,14 +29,14 @@ class DashboardController extends Controller
     /** تقديم طلب تسجيل بدورة من اللوحة (بيصير طلب بانتظار موافقة الإدارة) */
     public function apply(Request $request): JsonResponse
     {
-        $data = $request->validate(['course' => 'required|string', 'note' => 'nullable|string|max:1000', 'receipt' => Enrollment::RECEIPT_RULE], Enrollment::RECEIPT_MESSAGES);
+        $data = $request->validate(['course' => 'required|string', 'note' => 'nullable|string|max:1000', 'receipt' => Enrollment::RECEIPT_RULE], array_map('__', Enrollment::RECEIPT_MESSAGES));
         $user = $request->user();
         $course = Course::visible()->where('slug', $data['course'])->first();
-        abort_unless($course, 422, 'الدورة مش متاحة');
-        abort_if($course->status === 'closed', 422, 'التسجيل بهالدورة مغلق حاليًا');
+        abort_unless($course, 422, __('الدورة مش متاحة'));
+        abort_if($course->status === 'closed', 422, __('التسجيل بهالدورة مغلق حاليًا'));
 
         $current = $user->enrollments()->where('course_id', $course->id)->whereIn('status', ['pending', 'active', 'graduated', 'suspended'])->first();
-        abort_if($current, 422, $current?->status === 'pending' ? 'قدّمت على هالدورة من قبل وطلبك قيد المراجعة' : 'أنت مسجّل بهالدورة من قبل');
+        abort_if($current, 422, $current?->status === 'pending' ? __('قدّمت على هالدورة من قبل وطلبك قيد المراجعة') : __('أنت مسجّل بهالدورة من قبل'));
 
         Enrollment::create([
             'user_id' => $user->id, 'course_id' => $course->id, 'name' => $user->name, 'phone' => $user->phone, 'email' => $user->email,
@@ -50,7 +50,7 @@ class DashboardController extends Controller
     public function cancel(Request $request, Enrollment $enrollment): JsonResponse
     {
         abort_unless($enrollment->user_id === $request->user()->id, 404);
-        abort_unless($enrollment->status === 'pending', 422, 'الطلب انحسم من قبل');
+        abort_unless($enrollment->status === 'pending', 422, __('الطلب انحسم من قبل'));
         if ($enrollment->receipt) {
             Storage::disk('local')->delete($enrollment->receipt);
         }
@@ -63,7 +63,7 @@ class DashboardController extends Controller
     public function support(Request $request): JsonResponse
     {
         $data = $request->validate(['topic' => 'required|string|max:60', 'course' => 'nullable|string|max:190', 'body' => 'required|string|min:10|max:5000'],
-            ['body.*' => 'اكتب رسالتك (10 أحرف على الأقل)']);
+            ['body.*' => __('اكتب رسالتك (10 أحرف على الأقل)')]);
         $user = $request->user();
 
         ContactMessage::create([
@@ -82,7 +82,7 @@ class DashboardController extends Controller
             'email' => ['required', 'email', 'max:190', Rule::unique('users', 'email')->ignore($user->id)],
             'phone' => 'required|string|min:8|max:30',
             'country' => 'nullable|string|max:60',
-        ], ['name.*' => 'اكتب الاسم الأول والعائلة على الأقل', 'email.unique' => 'هذا البريد مستخدم بحساب ثاني', 'email.*' => 'البريد الإلكتروني غير صحيح', 'phone.*' => 'رقم الهاتف غير صحيح']);
+        ], ['name.*' => __('اكتب الاسم الأول والعائلة على الأقل'), 'email.unique' => __('هذا البريد مستخدم بحساب ثاني'), 'email.*' => __('البريد الإلكتروني غير صحيح'), 'phone.*' => __('رقم الهاتف غير صحيح')]);
 
         $user->update($data);
         // الطلبات اللي لسا قيد المراجعة بتاخد البيانات الجديدة
@@ -96,11 +96,11 @@ class DashboardController extends Controller
         $data = $request->validate([
             'current' => 'required|string',
             'password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()],
-        ], ['current.required' => 'اكتب كلمة السر الحالية', 'password.confirmed' => 'التأكيد مش مطابق', 'password.*' => '8 أحرف فأكثر، فيها حرف كبير وصغير ورقم']);
+        ], ['current.required' => __('اكتب كلمة السر الحالية'), 'password.confirmed' => __('التأكيد مش مطابق'), 'password.*' => __('8 أحرف فأكثر، فيها حرف كبير وصغير ورقم')]);
 
         $user = $request->user();
         if (! Hash::check($data['current'], $user->password)) {
-            return response()->json(['message' => 'كلمة السر الحالية غلط', 'errors' => ['current' => ['كلمة السر الحالية غلط']]], 422);
+            return response()->json(['message' => __('كلمة السر الحالية غلط'), 'errors' => ['current' => [__('كلمة السر الحالية غلط')]]], 422);
         }
         $user->update(['password' => $data['password']]);
 
@@ -113,7 +113,7 @@ class DashboardController extends Controller
         $user = $request->user();
         abort_unless($user->must_set_password, 403);
         $data = $request->validate(['password' => ['required', 'confirmed', Password::min(8)->mixedCase()->numbers()]],
-            ['password.confirmed' => 'التأكيد مش مطابق', 'password.*' => '8 أحرف فأكثر، فيها حرف كبير وصغير ورقم']);
+            ['password.confirmed' => __('التأكيد مش مطابق'), 'password.*' => __('8 أحرف فأكثر، فيها حرف كبير وصغير ورقم')]);
         $user->forceFill(['password' => $data['password'], 'must_set_password' => false])->save();
 
         return response()->json(['ok' => true]);

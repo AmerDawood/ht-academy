@@ -10,7 +10,7 @@
 
         <div class="about-grid">
             <div class="about-media rv">
-                <div class="about-photo"><img src="{{ \App\Support\SiteContent::image($f['img'], false) }}" alt="مدرّب بالزي الطبي" loading="lazy" width="720" height="865"></div>
+                <div class="about-photo"><img src="{{ \App\Support\SiteContent::image($f['img'], false) }}" alt="{{ __('مدرّب بالزي الطبي') }}" loading="lazy" width="720" height="865"></div>
                 <div class="about-badge"><span class="i"><x-icon name="steth" /></span><span><b>{{ $f['badge'] }}</b><small>{{ $f['badge_s'] }}</small></span></div>
             </div>
 
@@ -26,8 +26,8 @@
                 </div>
 
                 <div class="about-cta">
-                    <x-button :href="route('courses.index')" arrow>تصفّح الدورات</x-button>
-                    <x-button variant="o" :href="route('contact')">تواصل معنا</x-button>
+                    <x-button :href="route('courses.index')" arrow>{{ __('تصفّح الدورات') }}</x-button>
+                    <x-button variant="o" :href="route('contact')">{{ __('تواصل معنا') }}</x-button>
                 </div>
             </div>
         </div>

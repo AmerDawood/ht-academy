@@ -28,25 +28,28 @@ class Courses
 
     public static function toArray(Course $c): array
     {
+        // بالإنجليزي: الاسم الإنجليزي للدورة، والاسم العربي بيصير هو السطر الصغير تحته. باقي النصوص من القاموس
+        $en = Lang::isEn();
+
         return [
             'id' => $c->slug,
-            't' => $c->title,
-            'en' => (string) $c->title_en,
+            't' => $en ? ((string) $c->title_en ?: Lang::t($c->title)) : $c->title,
+            'en' => $en ? $c->title : (string) $c->title_en,
             'cat' => $c->category?->slug,
-            'lvl' => $c->level,
-            'mode' => $c->mode,
+            'lvl' => Lang::t($c->level),
+            'mode' => Lang::t($c->mode),
             'hours' => $c->hours,
             'weeks' => $c->weeks,
             'price' => $c->price,
             'img' => str_contains($c->image, '/') ? $c->imageUrl(false) : $c->image,
             'hot' => $c->featured_rank,
             'closed' => $c->status === 'closed' ? 1 : 0,
-            'tr' => $c->trainer?->name,
-            'd' => (string) $c->description,
-            'learn' => $c->learn ?? [],
-            'who' => $c->audience ?? [],
-            'req' => (string) $c->requirements,
-            'mods' => $c->modules->map(fn ($m) => [$m->title, $m->lessons->map(fn (Lesson $l) => static::lesson($l))->all()])->all(),
+            'tr' => $c->trainer ? Lang::t($c->trainer->name) : null,
+            'd' => Lang::t($c->description),
+            'learn' => Lang::list($c->learn),
+            'who' => Lang::list($c->audience),
+            'req' => Lang::t($c->requirements),
+            'mods' => $c->modules->map(fn ($m) => [Lang::t($m->title), $m->lessons->map(fn (Lesson $l) => static::lesson($l))->all()])->all(),
         ];
     }
 
@@ -56,7 +59,7 @@ class Courses
      */
     private static function lesson(Lesson $l): array
     {
-        $row = ['t' => $l->title, 'ty' => $l->type, 'du' => (string) $l->duration, 'free' => $l->is_free ? 1 : 0];
+        $row = ['t' => Lang::t($l->title), 'ty' => $l->type, 'du' => Lang::t((string) $l->duration), 'free' => $l->is_free ? 1 : 0];
         if (! $l->is_free) {
             return $row;
         }
@@ -66,8 +69,8 @@ class Courses
                 : (Learning::isDirectVideo($l->video_url) ? ['k' => 'video', 'u' => $l->video_url]
                 : ($att && Learning::isDirectVideo($l->attachment) ? ['k' => 'video', 'u' => $att]
                 : ($l->video_url ? ['k' => 'link', 'u' => $l->video_url] : null))),
-            'text' => $l->description ? ['k' => 'text', 'b' => (string) $l->description] : null,
-            'file' => $att ? ['k' => 'file', 'u' => $att, 'b' => (string) $l->description] : null,
+            'text' => $l->description ? ['k' => 'text', 'b' => Lang::t($l->description)] : null,
+            'file' => $att ? ['k' => 'file', 'u' => $att, 'b' => Lang::t($l->description)] : null,
             default => null,
         };
         if ($row['pv'] === null) {
@@ -87,12 +90,12 @@ class Courses
         try {
             $cats = Category::orderBy('sort')->orderBy('id')->get(['slug', 'name']);
             if ($cats->isNotEmpty()) {
-                return $cats->map(fn ($c) => ['id' => $c->slug, 't' => $c->name])->all();
+                return $cats->map(fn ($c) => ['id' => $c->slug, 't' => Lang::t($c->name)])->all();
             }
         } catch (Throwable) {
         }
 
-        return config('courses.categories', []);
+        return Lang::deep(config('courses.categories', []));
     }
 
     /** البيانات اللي بتنمرر للـ JavaScript (resources/js/core/data.js) */
@@ -102,8 +105,8 @@ class Courses
 
         return [
             'categories' => static::categories(),
-            'levels' => config('courses.levels', []),
-            'modes' => config('courses.modes', []),
+            'levels' => Lang::list(config('courses.levels', [])),
+            'modes' => Lang::list(config('courses.modes', [])),
             'courses' => static::all(),
             'faq' => array_map(fn ($q) => [$q['t'], $q['s'] ?? ''], $faq['l']),
         ];

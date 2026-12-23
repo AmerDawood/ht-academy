@@ -11,6 +11,7 @@
  * input._up.set(url, name) بيغيّر الملف الحالي، و input._up.reset() بيرجّع الحقل لحالته الأولى.
  */
 import { confirmBox, alertError } from './alert.js';
+import { t } from "../core/i18n.js";
 
 const svg = n => `<svg class="ic" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
@@ -31,17 +32,17 @@ function enhance(input) {
   const box = document.createElement(host ? "div" : "label");
   const accept = input.accept || "";
   const only = t => accept && accept.split(",").every(a => a.trim().startsWith(t));
-  const what = only("image") ? "الصورة" : only("video") ? "الفيديو" : "الملف";
+  const what = only("image") ? t("الصورة") : only("video") ? t("الفيديو") : t("الملف");
   const zoneIc = only("image") ? "image" : only("video") ? "play" : "upload";
   box.className = "up" + ("upBig" in input.dataset ? " big" : "");
-  box.innerHTML = `<div class="up-zone"><span class="up-ic">${svg(zoneIc)}</span><span class="up-tx"><b>اسحب ${what} هون أو <u>اختار من جهازك</u></b>${input.dataset.upHint ? `<small>${esc(input.dataset.upHint)}</small>` : ""}</span></div>
+  box.innerHTML = `<div class="up-zone"><span class="up-ic">${svg(zoneIc)}</span><span class="up-tx"><b>${t("اسحب")} ${what} ${t("هون أو")} <u>${t("اختار من جهازك")}</u></b>${input.dataset.upHint ? `<small>${esc(input.dataset.upHint)}</small>` : ""}</span></div>
     <div class="up-card" hidden><div class="up-pv"></div><div class="up-meta"><b class="up-n"></b><small class="up-s"></small></div>
-    <div class="up-acts"><button type="button" class="up-btn" data-up-re>${svg("upload")}<span>استبدال</span></button><button type="button" class="up-btn del" data-up-del>${svg("trash")}<span>حذف</span></button></div></div>`;
+    <div class="up-acts"><button type="button" class="up-btn" data-up-re>${svg("upload")}<span>${t("استبدال")}</span></button><button type="button" class="up-btn del" data-up-del>${svg("trash")}<span>${t("حذف")}</span></button></div></div>`;
   input.after(box); box.prepend(input);
   if (host) host.classList.add("up-host");
 
   const card = box.querySelector(".up-card"), zone = box.querySelector(".up-zone"), pv = box.querySelector(".up-pv");
-  let current = input.dataset.upCurrent ? { url: input.dataset.upCurrent, name: input.dataset.upName || "الملف الحالي" } : (input.dataset.upName ? { url: "", name: input.dataset.upName } : null);
+  let current = input.dataset.upCurrent ? { url: input.dataset.upCurrent, name: input.dataset.upName || t("الملف الحالي") } : (input.dataset.upName ? { url: "", name: input.dataset.upName } : null);
   let removed = false, blob = null;
 
   const rmField = on => {
@@ -63,22 +64,22 @@ function enhance(input) {
   const render = () => {
     if (blob) { URL.revokeObjectURL(blob); blob = null; }
     const f = input.files[0];
-    if (f) { const k = kindOf(input, f.name, f.type); if (k !== "file") blob = URL.createObjectURL(f); show(f.name, blob, size(f.size) + " · جاهز للرفع", k, true); return; }
-    if (current && !removed) { show(current.name, current.url, current.url ? "الملف الحالي" : "مرفوع من قبل", kindOf(input, current.url || current.name), false); return; }
+    if (f) { const k = kindOf(input, f.name, f.type); if (k !== "file") blob = URL.createObjectURL(f); show(f.name, blob, size(f.size) + (" "+t("· جاهز للرفع")), k, true); return; }
+    if (current && !removed) { show(current.name, current.url, current.url ? t("الملف الحالي") : t("مرفوع من قبل"), kindOf(input, current.url || current.name), false); return; }
     zone.hidden = false; card.hidden = true; box.classList.remove("has", "is-new");
   };
   const take = files => {
     const f = files?.[0]; if (!f) return;
     const max = +input.dataset.upMax;
-    if (max && f.size > max * 1048576) { alertError(`حجم ${what} أكبر من ${max} ميغا.`, "الملف كبير"); return; }
+    if (max && f.size > max * 1048576) { alertError(`${t("حجم")} ${what} ${t("أكبر من")} ${max} ${t("ميغا.")}`, t("الملف كبير")); return; }
     const acc = input.accept || "";
-    if (acc && !acc.split(",").some(a => { a = a.trim(); return a.endsWith("/*") ? f.type.startsWith(a.slice(0, -1)) : a.startsWith(".") ? f.name.toLowerCase().endsWith(a) : f.type === a; })) { alertError(`نوع الملف مش مناسب، اختار ${what}.`); return; }
+    if (acc && !acc.split(",").some(a => { a = a.trim(); return a.endsWith("/*") ? f.type.startsWith(a.slice(0, -1)) : a.startsWith(".") ? f.name.toLowerCase().endsWith(a) : f.type === a; })) { alertError(`${t("نوع الملف مش مناسب، اختار")} ${what}.`); return; }
     const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files;
     input.dispatchEvent(new Event("change", { bubbles: true }));
   };
 
   input.addEventListener("change", () => { const max = +input.dataset.upMax, f = input.files[0];
-    if (f && max && f.size > max * 1048576) { input.value = ""; alertError(`حجم ${what} أكبر من ${max} ميغا.`, "الملف كبير"); }
+    if (f && max && f.size > max * 1048576) { input.value = ""; alertError(`${t("حجم")} ${what} ${t("أكبر من")} ${max} ${t("ميغا.")}`, t("الملف كبير")); }
     render(); });
   ["dragenter", "dragover"].forEach(t => box.addEventListener(t, e => { e.preventDefault(); box.classList.add("ov"); }));
   ["dragleave", "drop"].forEach(t => box.addEventListener(t, e => { e.preventDefault(); box.classList.remove("ov"); }));
@@ -88,13 +89,13 @@ function enhance(input) {
     if (!e.target.closest("[data-up-del]")) return;
     e.preventDefault();
     if (input.files.length) { input.value = ""; input.dispatchEvent(new Event("change", { bubbles: true })); return; }
-    if (!(await confirmBox({ title: `تحذف ${what}؟`, text: current?.name || "", confirm: "حذف", icon: "warning", danger: true }))) return;
+    if (!(await confirmBox({ title: `${t("تحذف")} ${what}${t("؟")}`, text: current?.name || "", confirm: t("حذف"), icon: "warning", danger: true }))) return;
     if ("upInstant" in input.dataset) { input.dispatchEvent(new CustomEvent("up-remove", { bubbles: true })); return; }
     removed = true; rmField(true); render(); input.dispatchEvent(new Event("change", { bubbles: true }));
   });
 
   input._up = {
-    set(url, name) { current = url || name ? { url: url || "", name: name || "الملف الحالي" } : null; removed = false; rmField(false); input.value = ""; render(); },
+    set(url, name) { current = url || name ? { url: url || "", name: name || t("الملف الحالي") } : null; removed = false; rmField(false); input.value = ""; render(); },
     reset() { removed = false; rmField(false); input.value = ""; render(); },
     get removed() { return removed; },
   };

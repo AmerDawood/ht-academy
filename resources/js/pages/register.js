@@ -4,6 +4,7 @@ import { phoneValue, phoneOk } from '../components/phone.js';
 import { setErr, isMail, isPhone, popFieldErrors, showFail } from '../components/forms.js';
 import { post } from '../core/api.js';
 import { url } from '../core/data.js';
+import { t } from "../core/i18n.js";
 
 const RULES = [v => v.length >= 8, v => /[A-Z]/.test(v), v => /[a-z]/.test(v), v => /\d/.test(v)];
 const strength = v => RULES.filter(f => f(v)).length;
@@ -21,14 +22,14 @@ export default function init() {
     e.preventDefault();
     const gender = $("input[name=gender]:checked");
     gs.classList.toggle("bad", !gender);
-    $("#rg-e").textContent = gender ? "" : "اختر الجنس";
-    $("#ragree-e").textContent = ag.checked ? "" : "لازم توافق على الشروط";
+    $("#rg-e").textContent = gender ? "" : t("اختر الجنس");
+    $("#ragree-e").textContent = ag.checked ? "" : t("لازم توافق على الشروط");
     const ok = [
-      setErr($("#rn"), $("#rn").value.trim().split(/\s+/).length < 2 ? "اكتب الاسم الأول والعائلة على الأقل" : ""),
-      setErr($("#rm"), !isMail($("#rm").value) ? "البريد الإلكتروني غير صحيح" : ""),
-      setErr($("#rp"), !phoneOk($("#rp")) ? "رقم الهاتف غير صحيح" : ""),
-      setErr($("#rc"), !$("#rc").value ? "اختر دولتك" : ""),
-      setErr(pw, strength(pw.value) < 4 ? "8 أحرف فأكثر، فيها حرف كبير وصغير ورقم" : ""),
+      setErr($("#rn"), $("#rn").value.trim().split(/\s+/).length < 2 ? t("اكتب الاسم الأول والعائلة على الأقل") : ""),
+      setErr($("#rm"), !isMail($("#rm").value) ? t("البريد الإلكتروني غير صحيح") : ""),
+      setErr($("#rp"), !phoneOk($("#rp")) ? t("رقم الهاتف غير صحيح") : ""),
+      setErr($("#rc"), !$("#rc").value ? t("اختر دولتك") : ""),
+      setErr(pw, strength(pw.value) < 4 ? t("8 أحرف فأكثر، فيها حرف كبير وصغير ورقم") : ""),
       !!gender, ag.checked,
     ].every(Boolean);
     if (!ok) { popFieldErrors($("#rform")); return; }

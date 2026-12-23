@@ -85,5 +85,6 @@
 .iti__selected-dial-code{font-family:var(--fl);font-size:15px;color:var(--ink)}
 .iti__dropdown-content{border-radius:14px;border:1px solid var(--line);box-shadow:0 24px 50px -24px rgba(1,51,72,.45);background:var(--card);color:var(--ink);direction:rtl;font-family:var(--f)}
 .iti__search-input{font-family:var(--f);direction:rtl}
+html:lang(en) .iti__dropdown-content,html:lang(en) .iti__search-input{direction:ltr}
 .iti__country.iti__highlight{background:var(--chip)}
 .iti__dial-code{direction:ltr;unicode-bidi:isolate}

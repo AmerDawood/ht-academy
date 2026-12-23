@@ -24,7 +24,7 @@
 
         <form class="hsearch" id="hsearch" role="search">
             <label for="hq"><x-icon name="search" /><input id="hq" type="search" placeholder="{{ $f['ph'] }}" autocomplete="off"></label>
-            <button class="hs-go" type="submit">ابحث</button>
+            <button class="hs-go" type="submit">{{ __('ابحث') }}</button>
         </form>
     </div>
 

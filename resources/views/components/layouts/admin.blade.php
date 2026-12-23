@@ -1,7 +1,7 @@
 {{-- قالب لوحة الإدارة: قائمة جانبية + شريط علوي + الأقسام. ستايل وسكربت خاصين (resources/css/admin.css و resources/js/admin.js) --}}
-@props(['title' => 'لوحة الإدارة', 'boot' => []])
+@props(['title' => __('لوحة الإدارة'), 'boot' => []])
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ \App\Support\Lang::dir() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">

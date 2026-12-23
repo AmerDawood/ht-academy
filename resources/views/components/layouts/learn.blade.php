@@ -1,7 +1,7 @@
 {{-- قالب صفحة الدورة للطالب (زي Udemy): شريط علوي + محتوى الخطوة + قائمة الأقسام. resources/css/learn.css و resources/js/learn.js --}}
-@props(['title' => 'الدورة'])
+@props(['title' => __('الدورة')])
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ \App\Support\Lang::dir() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">

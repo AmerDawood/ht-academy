@@ -18,7 +18,7 @@ class Quiz
     {
         $list = is_string($json) ? json_decode($json, true) : $json;
         if (! is_array($list) || $list === []) {
-            throw ValidationException::withMessages(['qs' => 'أضف سؤال واحد على الأقل للاختبار.']);
+            throw ValidationException::withMessages(['qs' => __('أضف سؤال واحد على الأقل للاختبار.')]);
         }
 
         $rows = [];
@@ -27,7 +27,7 @@ class Quiz
             $type = in_array($q['type'] ?? '', array_keys(TaskQuestion::TYPES), true) ? $q['type'] : 'single';
             $text = trim((string) ($q['text'] ?? ''));
             if ($text === '') {
-                throw ValidationException::withMessages(['qs' => "اكتب نص السؤال رقم {$n}."]);
+                throw ValidationException::withMessages(['qs' => __('اكتب نص السؤال رقم :n.', ['n' => $n])]);
             }
             $options = $type === 'tf' ? null : array_values(array_filter(array_map(fn ($o) => trim((string) $o), (array) ($q['options'] ?? [])), fn ($o) => $o !== ''));
             $correct = [];
@@ -38,11 +38,11 @@ class Quiz
             } else {
                 $max = $type === 'tf' ? 2 : count($options);
                 if (in_array($type, ['single', 'multi'], true) && $max < 2) {
-                    throw ValidationException::withMessages(['qs' => "السؤال رقم {$n} بده خيارين على الأقل."]);
+                    throw ValidationException::withMessages(['qs' => __('السؤال رقم :n بده خيارين على الأقل.', ['n' => $n])]);
                 }
                 $correct = collect((array) ($q['correct'] ?? []))->map(fn ($v) => (int) $v)->filter(fn ($v) => $v >= 0 && $v < $max)->unique()->values()->all();
                 if ($correct === []) {
-                    throw ValidationException::withMessages(['qs' => "حدّد الإجابة الصحيحة للسؤال رقم {$n}."]);
+                    throw ValidationException::withMessages(['qs' => __('حدّد الإجابة الصحيحة للسؤال رقم :n.', ['n' => $n])]);
                 }
                 if ($type !== 'multi') {
                     $correct = [$correct[0]];
@@ -90,7 +90,7 @@ class Quiz
         return $task->questions->map(function (TaskQuestion $q) use ($answers) {
             $a = $answers[$q->id] ?? null;
             $choices = $q->choices();
-            $pick = fn ($v) => collect((array) $v)->map(fn ($i) => $choices[(int) $i] ?? null)->filter()->implode('، ');
+            $pick = fn ($v) => collect((array) $v)->map(fn ($i) => $choices[(int) $i] ?? null)->filter()->implode(__('، '));
 
             return [
                 'id' => $q->id, 'type' => $q->type, 'text' => $q->text, 'points' => $q->points, 'choices' => $choices,

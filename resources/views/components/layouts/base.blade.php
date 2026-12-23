@@ -1,6 +1,6 @@
 {{--
     الهيكل الأساسي لكل الصفحات: <head> والأيقونات والسكربتات.
-    html باتجاه ltr عشان شريط التمرير يضل على اليمين، والمحتوى نفسه rtl من <body>.
+    html باتجاه ltr عشان شريط التمرير يضل على اليمين، واتجاه المحتوى من <body>: rtl بالعربي و ltr بالإنجليزي.
 --}}
 @props([
     'title' => null,
@@ -9,7 +9,7 @@
     'course' => null,
 ])
 <!DOCTYPE html>
-<html lang="ar" dir="ltr">
+<html lang="{{ app()->getLocale() }}" dir="ltr">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -24,7 +24,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body dir="rtl" data-page="{{ $page }}" @if ($course) data-course="{{ $course }}" @endif>
+<body dir="{{ \App\Support\Lang::dir() }}" data-page="{{ $page }}" @if ($course) data-course="{{ $course }}" @endif>
 <x-icon-sprite />
 {{ $slot }}
 @stack('scripts')

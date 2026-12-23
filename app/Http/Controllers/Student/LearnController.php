@@ -23,7 +23,7 @@ class LearnController extends Controller
     {
         $course = Course::where('slug', $slug)->firstOrFail();
         $e = $request->user()->enrollments()->where('course_id', $course->id)->whereIn('status', Enrollment::OPEN)->latest('id')->first();
-        abort_unless($e, 403, 'هالدورة مش مفتوحة لحسابك');
+        abort_unless($e, 403, __('هالدورة مش مفتوحة لحسابك'));
         $e->setRelation('course', Learning::load($course));
 
         return $e;
@@ -35,9 +35,9 @@ class LearnController extends Controller
         $e = $request->user()->enrollments()->where('course_id', $course->id)->latest('id')->first();
         if (! $e || ! $e->isOpen()) {
             $msg = match ($e?->status) {
-                'pending' => 'طلبك بهالدورة لسا قيد المراجعة، وبتفتح أول ما توافق الإدارة.',
-                'suspended' => 'تسجيلك بهالدورة موقوف حاليًا. تواصل معنا لو عندك سؤال.',
-                default => 'لازم تكون مسجّل بالدورة عشان تفتح دروسها.',
+                'pending' => __('طلبك بهالدورة لسا قيد المراجعة، وبتفتح أول ما توافق الإدارة.'),
+                'suspended' => __('تسجيلك بهالدورة موقوف حاليًا. تواصل معنا لو عندك سؤال.'),
+                default => __('لازم تكون مسجّل بالدورة عشان تفتح دروسها.'),
             };
 
             return redirect()->route('dashboard')->with('notice', $msg);
@@ -82,11 +82,11 @@ class LearnController extends Controller
     {
         $e = $this->enrollment($request, $slug);
         abort_unless($task->course_id === $e->course_id && $task->isQuiz(), 404);
-        abort_unless($e->status === 'active', 422, 'الدورة مكتملة، ما بتقدر تبدأ اختبارات جديدة');
+        abort_unless($e->status === 'active', 422, __('الدورة مكتملة، ما بتقدر تبدأ اختبارات جديدة'));
         $sub = TaskSubmission::firstOrNew(['enrollment_id' => $e->id, 'course_task_id' => $task->id]);
-        abort_if($sub->submitted_at !== null, 422, 'سلّمت هالاختبار من قبل');
+        abort_if($sub->submitted_at !== null, 422, __('سلّمت هالاختبار من قبل'));
         if (! $task->allow_late && $task->due_date && $task->due_date->endOfDay()->isPast()) {
-            abort(422, 'انتهى موعد هالاختبار');
+            abort(422, __('انتهى موعد هالاختبار'));
         }
         if (! $sub->started_at) {
             $sub->started_at = now();
@@ -104,17 +104,17 @@ class LearnController extends Controller
     {
         $e = $this->enrollment($request, $slug);
         abort_unless($task->course_id === $e->course_id, 404);
-        abort_unless($e->status === 'active', 422, 'الدورة مكتملة، ما بتقدر تسلّم مهام جديدة');
+        abort_unless($e->status === 'active', 422, __('الدورة مكتملة، ما بتقدر تسلّم مهام جديدة'));
 
         $sub = TaskSubmission::firstOrNew(['enrollment_id' => $e->id, 'course_task_id' => $task->id]);
-        abort_if($sub->isGraded(), 422, 'المهمة انصححت، ما بتقدر تعدّل التسليم');
+        abort_if($sub->isGraded(), 422, __('المهمة انصححت، ما بتقدر تعدّل التسليم'));
         if (! $task->allow_late && $task->due_date && $task->due_date->endOfDay()->isPast() && ! $sub->submitted_at && ! ($task->isQuiz() && $sub->started_at)) {
-            abort(422, 'انتهى موعد تسليم هالمهمة');
+            abort(422, __('انتهى موعد تسليم هالمهمة'));
         }
 
         if ($task->isQuiz()) {
-            abort_if($sub->submitted_at !== null, 422, 'سلّمت هالاختبار من قبل');
-            abort_unless($sub->started_at, 422, 'ابدأ الاختبار أول');
+            abort_if($sub->submitted_at !== null, 422, __('سلّمت هالاختبار من قبل'));
+            abort_unless($sub->started_at, 422, __('ابدأ الاختبار أول'));
             $answers = collect((array) $request->input('a', []))->only($task->questions->pluck('id')->map(fn ($id) => (string) $id)->all())
                 ->map(fn ($v) => is_array($v) ? array_values(array_map('strval', $v)) : mb_substr((string) $v, 0, 3000))->all();
             [$score, $manual] = Quiz::grade($task, $answers);
@@ -136,22 +136,22 @@ class LearnController extends Controller
             $rules['file'][] = function ($attr, $f, $fail) {
                 $ext = strtolower($f->getClientOriginalExtension());
                 if (! str_starts_with((string) $f->getMimeType(), 'video/') && ! in_array($ext, ['mp4', 'mov', 'm4v', 'webm', 'mkv', '3gp', 'avi', 'ogv'], true)) {
-                    $fail('ارفع ملف فيديو (MP4 أو MOV أو غيره)');
+                    $fail(__('ارفع ملف فيديو (MP4 أو MOV أو غيره)'));
                 }
             };
         }
-        $data = $request->validate($rules, ['file.max' => $kind === 'video' ? 'حجم الفيديو أكبر من 200 ميغا' : 'حجم الملف أكبر من 50 ميغا',
-            'link.url' => 'اكتب رابط صحيح يبدأ بـ https://']);
+        $data = $request->validate($rules, ['file.max' => $kind === 'video' ? __('حجم الفيديو أكبر من 200 ميغا') : __('حجم الملف أكبر من 50 ميغا'),
+            'link.url' => __('اكتب رابط صحيح يبدأ بـ https://')]);
 
         $body = trim((string) ($data['body'] ?? ''));
         $link = trim((string) ($data['link'] ?? ''));
         $file = $request->file('file');
         $hasFile = $file || $sub->file;
         $need = match ($kind) {
-            'text' => $body === '' ? ['body', 'اكتب إجابتك'] : null,
-            'link' => $link === '' ? ['link', 'حط الرابط'] : null,
-            'video' => ! $hasFile && $link === '' ? ['file', 'ارفع الفيديو أو حط رابطه'] : null,
-            default => ! $hasFile ? ['file', 'ارفع الملف'] : null,
+            'text' => $body === '' ? ['body', __('اكتب إجابتك')] : null,
+            'link' => $link === '' ? ['link', __('حط الرابط')] : null,
+            'video' => ! $hasFile && $link === '' ? ['file', __('ارفع الفيديو أو حط رابطه')] : null,
+            default => ! $hasFile ? ['file', __('ارفع الملف')] : null,
         };
         if ($need) {
             return response()->json(['message' => $need[1], 'errors' => [$need[0] => [$need[1]]]], 422);

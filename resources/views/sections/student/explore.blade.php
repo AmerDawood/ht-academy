@@ -3,7 +3,7 @@
 <section class="view" id="v-explore">
   @if ($d['catalog'])
     <div class="chips" id="xFilter">
-      <button class="chip" aria-pressed="true" data-f="all">الكل</button>
+      <button class="chip" aria-pressed="true" data-f="all">{{ __('الكل') }}</button>
       @foreach ($d['categories'] as $cat)
         @if ($cats->contains($cat['id']))<button class="chip" aria-pressed="false" data-f="{{ $cat['id'] }}">{{ $cat['t'] }}</button>@endif
       @endforeach
@@ -14,6 +14,6 @@
       @endforeach
     </div>
   @else
-    <div class="card"><p class="empty">ما في دورات مفتوحة للتسجيل حاليًا. تابعنا، وبنعلن عن الدفعات الجاية قريبًا.</p></div>
+    <div class="card"><p class="empty">{{ __('ما في دورات مفتوحة للتسجيل حاليًا. تابعنا، وبنعلن عن الدفعات الجاية قريبًا.') }}</p></div>
   @endif
 </section>

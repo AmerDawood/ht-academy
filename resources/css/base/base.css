@@ -33,3 +33,6 @@ p{margin:0}
 .en{font-family:var(--fl);direction:ltr;unicode-bidi:isolate}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 :focus-visible{outline:3px solid var(--aqua);outline-offset:2px;border-radius:8px}
+
+/* بالإنجليزي (ltr) أسهم «لقدّام» و«لورا» بتنقلب، فوق أي قلب موجود على الأيقونة نفسها */
+html:lang(en) use[href="#i-arrow-l"],html:lang(en) use[href="#i-arrow-ul"]{transform:scaleX(-1);transform-origin:center;transform-box:fill-box}

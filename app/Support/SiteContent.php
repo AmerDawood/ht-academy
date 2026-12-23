@@ -150,10 +150,13 @@ class SiteContent
     {
         $s = collect(static::published())->firstWhere('id', $id) ?? [];
 
+        // بالإنجليزي: النصوص بتترجم من القاموس (lang/en.json)، والروابط والصور بتضل زي ما هي
+        $f = collect($s['f'] ?? [])->mapWithKeys(fn ($f) => [$f[0] => in_array($f[2], ['link', 'image', 'select'], true) ? $f[3] : Lang::t($f[3])])->all();
+
         return [
             'on' => (bool) ($s['on'] ?? false),
-            'f' => collect($s['f'] ?? [])->mapWithKeys(fn ($f) => [$f[0] => $f[3]])->all(),
-            'l' => array_values(array_filter($s['l'] ?? [], fn ($i) => ! empty($i['on']))),
+            'f' => $f,
+            'l' => Lang::deep(array_values(array_filter($s['l'] ?? [], fn ($i) => ! empty($i['on'])))),
         ];
     }
 
@@ -178,6 +181,12 @@ class SiteContent
             'currency' => 'شيكل (₪)',
             'payment' => 'حوّل رسوم الدورة على حساب الأكاديمية، وصوّر إشعار التحويل وارفعه مع طلبك. لتفاصيل الحساب أو أي سؤال عن الدفع تواصل معنا على واتساب.',
         ], array_filter($saved, fn ($v) => $v !== null && $v !== ''));
+    }
+
+    /** بيانات الأكاديمية للعرض بالموقع (مترجمة بالإنجليزي). لوحة الإدارة بتاخد academy() زي ما هي */
+    public static function academyShown(): array
+    {
+        return Lang::deep(static::academy(), ['phone', 'whatsapp', 'email']);
     }
 
     /** رابط من نص: /path أو #anchor أو رابط كامل */

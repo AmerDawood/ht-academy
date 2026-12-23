@@ -1,11 +1,11 @@
 {{-- شهادة الطالب الصادرة: صفحة للعرض والطباعة (Ctrl+P أو زر الطباعة) --}}
 @php $c = $certificate; @endphp
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="{{ app()->getLocale() }}" dir="{{ \App\Support\Lang::dir() }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>شهادة {{ $c->student_name }} — {{ config('academy.name') }}</title>
+    <title>{{ __('شهادة') }} {{ $c->student_name }} — {{ config('academy.name') }}</title>
     <meta name="robots" content="noindex">
     <link rel="icon" href="{{ asset('assets/img/mark-color.png') }}">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,17 +33,17 @@
     </style>
 </head>
 <body>
-<div class="bar"><button type="button" onclick="window.print()">طباعة أو حفظ PDF</button><a href="{{ route('dashboard') }}#certificates">رجوع للوحتي</a></div>
+<div class="bar"><button type="button" onclick="window.print()">{{ __('طباعة أو حفظ PDF') }}</button><a href="{{ route('dashboard') }}#certificates">{{ __('رجوع للوحتي') }}</a></div>
 <main class="cert">
     <div class="lg"><img src="{{ asset('assets/img/mark-color.png') }}" alt=""><b>{{ config('academy.name') }}<span>{{ config('academy.tagline') }}</span></b></div>
     <h1>CERTIFICATE</h1>
-    <span class="s">شهادة إتمام دورة تدريبية تُمنح إلى</span>
+    <span class="s">{{ __('شهادة إتمام دورة تدريبية تُمنح إلى') }}</span>
     <span class="nm">{{ $c->student_name }}</span>
-    <span class="s">لإتمامه بنجاح متطلبات دورة</span>
+    <span class="s">{{ __('لإتمامه بنجاح متطلبات دورة') }}</span>
     <span class="cr">{{ $c->course?->title }}</span>
     <div class="ft">
-        <div><small>رقم الشهادة</small><b>{{ $c->number }}</b><small style="margin-top:6px">تاريخ الإصدار: {{ \App\Support\AdminData::date($c->issued_at) }}</small></div>
-        <div class="sg">إدارة الأكاديمية</div>
+        <div><small>{{ __('رقم الشهادة') }}</small><b>{{ $c->number }}</b><small style="margin-top:6px">{{ __('تاريخ الإصدار:') }} {{ \App\Support\AdminData::date($c->issued_at) }}</small></div>
+        <div class="sg">{{ __('إدارة الأكاديمية') }}</div>
     </div>
 </main>
 </body>

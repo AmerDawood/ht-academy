@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PageController::class, 'home'])->name('home');
 
+// زر اللغة: عربي / English. بيرجع لنفس الصفحة
+Route::get('/lang/{locale}', [PageController::class, 'language'])->name('lang');
+
 Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
 Route::get('/courses/{course}', [CourseController::class, 'show'])->name('courses.show');
 Route::get('/enroll/{course?}', [CourseController::class, 'enroll'])->name('enroll');

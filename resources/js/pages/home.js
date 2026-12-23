@@ -3,15 +3,16 @@ import { $, $$, esc, store } from '../core/dom.js';
 import { C, CATS, img, url } from '../core/data.js';
 import { card } from '../components/course-card.js';
 import { watch } from '../components/reveal.js';
+import { t, isEn } from "../core/i18n.js";
 
 export default function init() {
   const rk = $("#trend");
-  rk.innerHTML = C.filter(c => c.hot).sort((a, b) => a.hot - b.hot).map((c, i) => `<a class="rk" href="${url.course(c.id)}"><span class="n" aria-hidden="true">${i + 1}</span><div class="p"><img src="${img(c.img, 1)}" alt="" loading="lazy"><div><b>${esc(c.t)}</b><small>${esc(c.mode)} · ${c.hours} ساعة</small></div></div></a>`).join("");
-  $$(".rnav button").forEach(b => b.addEventListener("click", () => { const w = (rk.querySelector(".rk")?.offsetWidth || 250) + 20; rk.scrollBy({ left: (b.dataset.d === "n" ? -1 : 1) * w * 2, behavior: "smooth" }); }));
+  rk.innerHTML = C.filter(c => c.hot).sort((a, b) => a.hot - b.hot).map((c, i) => `<a class="rk" href="${url.course(c.id)}"><span class="n" aria-hidden="true">${i + 1}</span><div class="p"><img src="${img(c.img, 1)}" alt="" loading="lazy"><div><b>${esc(c.t)}</b><small>${esc(c.mode)} · ${c.hours} ${t("ساعة")}</small></div></div></a>`).join("");
+  $$(".rnav button").forEach(b => b.addEventListener("click", () => { const w = (rk.querySelector(".rk")?.offsetWidth || 250) + 20; rk.scrollBy({ left: (b.dataset.d === "n" ? -1 : 1) * (isEn ? -1 : 1) * w * 2, behavior: "smooth" }); }));
   rk.addEventListener("keydown", e => { if (e.key === "ArrowLeft") rk.scrollBy({ left: -260, behavior: "smooth" }); if (e.key === "ArrowRight") rk.scrollBy({ left: 260, behavior: "smooth" }); });
 
   const chips = $("#home-chips"), grid = $("#home-grid");
-  chips.innerHTML = [{ id: "all", t: "الكل" }, ...CATS].map((c, i) => `<button class="chip" aria-pressed="${i === 0}" data-c="${c.id}">${esc(c.t)}</button>`).join("");
+  chips.innerHTML = [{ id: "all", t: t("الكل") }, ...CATS].map((c, i) => `<button class="chip" aria-pressed="${i === 0}" data-c="${c.id}">${esc(c.t)}</button>`).join("");
   const draw = c => { grid.innerHTML = C.filter(x => c === "all" || x.cat === c).slice(0, 6).map(card).join(""); watch(); };
   chips.addEventListener("click", e => { const b = e.target.closest(".chip"); if (!b) return; $$(".chip", chips).forEach(x => x.setAttribute("aria-pressed", x === b)); draw(b.dataset.c); });
   draw("all");
@@ -32,6 +33,6 @@ export default function init() {
   $$(".quiz .o").forEach(o => o.addEventListener("click", () => {
     $$(".quiz .o").forEach(x => x.classList.remove("y", "n"));
     const y = o.dataset.ok === "1"; o.classList.add(y ? "y" : "n");
-    $(".quiz .fb").textContent = y ? "إجابة صحيحة: المعدل الموصى به 100 إلى 120 ضغطة في الدقيقة." : "حاول مرة أخرى.";
+    $(".quiz .fb").textContent = y ? t("إجابة صحيحة: المعدل الموصى به 100 إلى 120 ضغطة في الدقيقة.") : t("حاول مرة أخرى.");
   }));
 }

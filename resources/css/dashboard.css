@@ -454,6 +454,7 @@ a.li:hover .bd p{color:var(--acc)}
 .f .iti{width:100%;direction:ltr}
 .f .iti input[type=tel]{width:100%;padding-left:96px}
 .iti__dropdown-content{border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);direction:rtl}
+html:lang(en) .iti__dropdown-content,html:lang(en) .iti__search-input{direction:ltr}
 .iti__dial-code{direction:ltr;unicode-bidi:isolate}
 
 /* ===== ثيم الأخضر (22 ديسمبر): الأزرار الرئيسية والكلمة المميّزة أخضر، ولطشات أخضر خفيفة على الخلفيات الغامقة ===== */
@@ -467,3 +468,14 @@ a.li:hover .bd p{color:var(--acc)}
   radial-gradient(90% 30% at 0 100%,rgba(91,186,141,.22),transparent 70%),
   linear-gradient(180deg,#013348 0%,#063f58 55%,#0a4a63 100%)}
 .bar i,:root[dir=rtl] .bar i{background:linear-gradient(270deg,#6fcb9f,var(--green-d))}
+
+/* زر اللغة (عربي / English) بالشريط العلوي */
+.lang-sw.ibtn{width:auto;padding:0 12px;gap:6px;display:inline-flex;align-items:center;font-weight:600;font-size:13.5px;text-decoration:none}
+.lang-sw.ibtn .ic{width:17px;height:17px}
+.lang-sw:lang(en){font-family:var(--fl)}
+@media(max-width:600px){.lang-sw.ibtn span{display:none}.lang-sw.ibtn{width:44px;padding:0;justify-content:center}}
+.alog-lang{position:absolute;top:22px;inset-inline-end:22px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);color:var(--head);font-weight:600;font-size:13.5px;text-decoration:none}
+.alog-lang .ic{width:16px;height:16px}
+
+/* بالإنجليزي (ltr) أسهم «لقدّام» و«لورا» بتنقلب، فوق أي قلب موجود على الأيقونة نفسها */
+html:lang(en) use[href="#i-arrow-l"],html:lang(en) use[href="#i-arrow-ul"]{transform:scaleX(-1);transform-origin:center;transform-box:fill-box}

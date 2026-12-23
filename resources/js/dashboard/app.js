@@ -6,6 +6,7 @@ import { send, $, $$, toast, showErrors, failed } from './api.js';
 import { formErrors } from '../components/alert.js';
 import { confirmBox } from '../components/alert.js';
 import { initPhones, phoneValue } from '../components/phone.js';
+import { t } from "../core/i18n.js";
 
 initPhones();
 
@@ -28,7 +29,7 @@ function show() {
   $$(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
   links.forEach(a => { if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
   const l = links.find(a => a.dataset.v === v);
-  $("#vtitle").textContent = l ? l.dataset.title : "نظرة عامة";
+  $("#vtitle").textContent = l ? l.dataset.title : t("نظرة عامة");
   $$(".view:not(.on) [data-w]").forEach(i => i.style.width = 0);
   $$(".view:not(.on) [data-h]").forEach(i => i.style.height = 0);
   $$(".view:not(.on) .ring .vl").forEach(c => c.style.strokeDashoffset = 377);
@@ -38,7 +39,7 @@ addEventListener("hashchange", show);
 
 /* greeting */
 const hr = new Date().getHours(), g = $("#greet");
-g.textContent = (hr < 12 ? "صباح الخير" : "مساء الخير") + (g.dataset.name ? "، " + g.dataset.name : "");
+g.textContent = (hr < 12 ? t("صباح الخير") : t("مساء الخير")) + (g.dataset.name ? (t("،")+" ") + g.dataset.name : "");
 
 /* sidebar drawer */
 const sb = $("#sb"), sc = $("#scrim");
@@ -71,7 +72,7 @@ function chips(bar, items, attr, empty) {
     let n = 0;
     $$(items).forEach(c => { const on = b.dataset.f === "all" || c.dataset[attr] === b.dataset.f; c.hidden = !on; if (on) n++; });
     if (empty) $(empty).hidden = n > 0;
-    if (bar.id === "mFilter") $("#mCount").innerHTML = `<span class="en">${n}</span> ملف`;
+    if (bar.id === "mFilter") $("#mCount").innerHTML = `<span class="en">${n}</span> ${t("ملف")}`;
     anim();
   });
 }
@@ -91,8 +92,8 @@ $("#q").addEventListener("keydown", e => {
   });
   $$(".chips .chip").forEach(c => c.setAttribute("aria-pressed", c.dataset.f === "all"));
   if (!q) return;
-  if (hit && ids.includes(hit)) { location.hash = hit; toast(`نتائج البحث عن «${q}»`, "info"); }
-  else toast(`ما لقينا شي باسم «${q}»`, "info");
+  if (hit && ids.includes(hit)) { location.hash = hit; toast(`${t("نتائج البحث عن «")}${q}»`, "info"); }
+  else toast(`${t("ما لقينا شي باسم «")}${q}»`, "info");
 });
 
 /* apply modal: التقديم على دورة */
@@ -119,10 +120,10 @@ document.addEventListener("click", e => {
 $("#applyForm")?.addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, btn = $("#apBtn"); btn.disabled = true;
-  if (!f.receipt.files.length) { const er = { receipt: "ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك" }; showErrors(f, er); f.receipt.closest(".up")?.classList.add("bad"); btn.disabled = false; formErrors(er); return; }
+  if (!f.receipt.files.length) { const er = { receipt: t("ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك") }; showErrors(f, er); f.receipt.closest(".up")?.classList.add("bad"); btn.disabled = false; formErrors(er); return; }
   const r = await send("POST", R.apply, new FormData(f));
   btn.disabled = false;
-  if (!r.ok) { failed(r, "ما قدرنا نبعت الطلب.", f); return; }
+  if (!r.ok) { failed(r, t("ما قدرنا نبعت الطلب."), f); return; }
   closeModal(); toast("وصل طلبك! الإدارة بتراجعه وبتبلغك.");
   setTimeout(() => { location.hash = "overview"; location.reload(); }, 900);
 });
@@ -132,11 +133,11 @@ $("#apRcpt")?.addEventListener("change", e => { e.target.closest(".up")?.classLi
 /* إلغاء طلب قيد المراجعة: بنتأكد بنافذة قبل الإلغاء */
 document.addEventListener("click", async e => {
   const b = e.target.closest("[data-cancel]"); if (!b) return;
-  if (!(await confirmBox({ title: "تلغي طلب التسجيل؟", text: `طلبك لدورة «${b.dataset.title}» رح ينلغى، وبتقدر تقدّم من جديد بعدين.`, confirm: "إلغاء الطلب", cancel: "رجوع", icon: "warning", danger: true }))) return;
+  if (!(await confirmBox({ title: t("تلغي طلب التسجيل؟"), text: `${t("طلبك لدورة «")}${b.dataset.title}${t("» رح ينلغى، وبتقدر تقدّم من جديد بعدين.")}`, confirm: t("إلغاء الطلب"), cancel: t("رجوع"), icon: "warning", danger: true }))) return;
   b.disabled = true;
   const r = await send("POST", `${R.cancel}/${b.dataset.cancel}/cancel`);
   if (!r.ok) { b.disabled = false; failed(r); return; }
-  toast(`انلغى طلبك لدورة «${b.dataset.title}».`);
+  toast(`${t("انلغى طلبك لدورة «")}${b.dataset.title}».`);
   setTimeout(() => location.reload(), 700);
 });
 

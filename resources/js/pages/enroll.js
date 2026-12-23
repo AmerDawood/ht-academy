@@ -6,6 +6,7 @@ import { setErr, isMail, isPhone, popFieldErrors, showFail } from '../components
 import { formErrors } from '../components/alert.js';
 import { post } from '../core/api.js';
 import { url } from '../core/data.js';
+import { t, DATE_LOCALE } from "../core/i18n.js";
 
 export default function init() {
   const sel = $("#ecourse");
@@ -14,22 +15,22 @@ export default function init() {
   const me = (window.HTA || {}).me; // الطالب المسجّل: نعبّي اسمه وبريده
   if (me) { if (!$("#en").value) $("#en").value = me.name || ""; if (!$("#em").value) $("#em").value = me.email || ""; }
   let step = 0;
-  const cohorts = () => { const d = new Date(); const out = []; for (let i = 1; i <= 3; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1 + ((7 - new Date(d.getFullYear(), d.getMonth() + i, 1).getDay()) % 7)); out.push(x.toLocaleDateString("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" })); } return out; };
-  $("#ecoh").innerHTML = cohorts().map((d, i) => `<label class="opt"><input type="radio" name="coh" id="coh${i}" value="${d}" ${i === 0 ? "checked" : ""}><span><b>${d}</b><small>${["الفترة الصباحية", "الفترة المسائية", "أيام السبت فقط"][i]}</small></span></label>`).join("");
+  const cohorts = () => { const d = new Date(); const out = []; for (let i = 1; i <= 3; i++) { const x = new Date(d.getFullYear(), d.getMonth() + i, 1 + ((7 - new Date(d.getFullYear(), d.getMonth() + i, 1).getDay()) % 7)); out.push(x.toLocaleDateString(DATE_LOCALE, { weekday: "long", day: "numeric", month: "long", year: "numeric" })); } return out; };
+  $("#ecoh").innerHTML = cohorts().map((d, i) => `<label class="opt"><input type="radio" name="coh" id="coh${i}" value="${d}" ${i === 0 ? "checked" : ""}><span><b>${d}</b><small>${[t("الفترة الصباحية"), t("الفترة المسائية"), t("أيام السبت فقط")][i]}</small></span></label>`).join("");
   const sum = () => {
     const c = C.find(x => x.id === sel.value), mode = ($("input[name=mode]:checked") || {}).value || c.mode, coh = ($("input[name=coh]:checked") || {}).value || "";
     $("#s-img").src = img(c.img, 1); $("#s-t").textContent = c.t;
-    $("#s-rows").innerHTML = [["التخصص", catName(c.cat)], ["النمط", mode], ["الدفعة", coh], ["المدة", c.hours + " ساعة"], ["الرسوم", c.price + " ₪"]].map(([a, b]) => `<div class="row"><span>${a}</span><b>${esc(b)}</b></div>`).join("");
+    $("#s-rows").innerHTML = [[t("التخصص"), catName(c.cat)], [t("النمط"), mode], [t("الدفعة"), coh], [t("المدة"), c.hours + (" "+t("ساعة"))], [t("الرسوم"), c.price + " ₪"]].map(([a, b]) => `<div class="row"><span>${a}</span><b>${esc(b)}</b></div>`).join("");
     return { c, mode, coh };
   };
-  $("#emodes").innerHTML = MODES.map((m, i) => `<label class="opt"><input type="radio" name="mode" id="mode${i}" value="${m}"><span><b>${m}</b><small>${["في مقر الأكاديمية ومختبر المهارات", "محاضرات مباشرة عبر الإنترنت", "نظري أونلاين وعملي حضوري"][i]}</small></span></label>`).join("");
+  $("#emodes").innerHTML = MODES.map((m, i) => `<label class="opt"><input type="radio" name="mode" id="mode${i}" value="${m}"><span><b>${m}</b><small>${[t("في مقر الأكاديمية ومختبر المهارات"), t("محاضرات مباشرة عبر الإنترنت"), t("نظري أونلاين وعملي حضوري")][i]}</small></span></label>`).join("");
   const setMode = () => { const c = C.find(x => x.id === sel.value); const r = $(`input[name=mode][value="${c.mode}"]`); if (r) r.checked = true; };
   sel.addEventListener("change", () => { setMode(); sum(); });
   $("#eform").addEventListener("change", sum);
   setMode(); sum();
   const go = n => {
     if (n > step && step === 1) {
-      const ok = [setErr($("#en"), $("#en").value.trim().split(/\s+/).length < 2 ? "اكتب الاسم الأول والعائلة على الأقل" : ""), setErr($("#ep"), !phoneOk($("#ep")) ? "رقم الجوال غير صحيح" : ""), setErr($("#em"), !me && !$("#em").value.trim() ? "اكتب بريدك الإلكتروني، عليه بينعمل حسابك" : ($("#em").value && !isMail($("#em").value) ? "البريد الإلكتروني غير صحيح" : ""))].every(Boolean);
+      const ok = [setErr($("#en"), $("#en").value.trim().split(/\s+/).length < 2 ? t("اكتب الاسم الأول والعائلة على الأقل") : ""), setErr($("#ep"), !phoneOk($("#ep")) ? t("رقم الجوال غير صحيح") : ""), setErr($("#em"), !me && !$("#em").value.trim() ? t("اكتب بريدك الإلكتروني، عليه بينعمل حسابك") : ($("#em").value && !isMail($("#em").value) ? t("البريد الإلكتروني غير صحيح") : ""))].every(Boolean);
       if (!ok) { popFieldErrors($$(".stp")[step]); return; }
     }
     step = n;
@@ -37,7 +38,7 @@ export default function init() {
     $$(".steps-h div").forEach((s, i) => s.classList.toggle("on", i <= step));
     if (step === 2) {
       const { c, mode, coh } = sum();
-      $("#erev").innerHTML = [["الدورة", c.t], ["النمط", mode], ["الدفعة", coh], ["الاسم", $("#en").value], ["الجوال", $("#ecc").value + " " + $("#ep").value], ["البريد", $("#em").value || "غير مُدخل"], ["المؤهل", $("#eq").value]].map(([a, b]) => `<div class="row"><span>${a}</span><b>${esc(b)}</b></div>`).join("");
+      $("#erev").innerHTML = [[t("الدورة"), c.t], [t("النمط"), mode], [t("الدفعة"), coh], [t("الاسم"), $("#en").value], [t("الجوال"), $("#ecc").value + " " + $("#ep").value], [t("البريد"), $("#em").value || t("غير مُدخل")], [t("المؤهل"), $("#eq").value]].map(([a, b]) => `<div class="row"><span>${a}</span><b>${esc(b)}</b></div>`).join("");
     }
     $("#eform").scrollIntoView({ behavior: "smooth", block: "start" });
   };
@@ -48,8 +49,8 @@ export default function init() {
     e.preventDefault();
     const rc = $("#ercpt");
     const miss = [];
-    if (!rc.files.length) { $("#ercpt-e").textContent = "ارفع صورة إشعار الدفع"; rbox()?.classList.add("bad"); miss.push("ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك"); }
-    if (!$("#eagree").checked) miss.push("لازم توافق على الشروط والأحكام وسياسة الخصوصية");
+    if (!rc.files.length) { $("#ercpt-e").textContent = t("ارفع صورة إشعار الدفع"); rbox()?.classList.add("bad"); miss.push(t("ارفع صورة إشعار الدفع عشان نقدر نقبل طلبك")); }
+    if (!$("#eagree").checked) miss.push(t("لازم توافق على الشروط والأحكام وسياسة الخصوصية"));
     if (miss.length) { formErrors(miss); return; }
     const { c, mode, coh } = sum(), btn = $("#eform button[type=submit]");
     if (btn) btn.disabled = true;

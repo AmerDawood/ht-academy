@@ -170,3 +170,6 @@ button.ck:hover{border-color:var(--acc)}
 
 /* ===== ثيم الأخضر (22 ديسمبر): لطشة أخضر خفيفة بالشريط العلوي ===== */
 .lh{background:radial-gradient(30% 140% at 0 100%,rgba(91,186,141,.26),transparent 70%),radial-gradient(circle at 1px 1px,rgba(255,255,255,.07) 1px,transparent 1.5px) 0 0/22px 22px,linear-gradient(90deg,#013348,#0a4a63)}
+
+/* زر اللغة على الشريط الغامق */
+.lh .lang-sw.ibtn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.15);color:#fff}

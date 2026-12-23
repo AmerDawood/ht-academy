@@ -2,7 +2,7 @@
 @php
     // النبذة والسوشال من «محتوى الموقع»، وبيانات التواصل من «الإعدادات» بلوحة الإدارة
     $content = \App\Support\SiteContent::section('footer');
-    $contact = \App\Support\SiteContent::academy();
+    $contact = \App\Support\SiteContent::academyShown();
     $href = fn ($item) => route($item['route']).(isset($item['hash']) ? '#'.$item['hash'] : '');
 @endphp
 <footer class="ftr">
@@ -30,7 +30,7 @@
             @endforeach
 
             <div>
-                <h4>تواصل معنا</h4>
+                <h4>{{ __('تواصل معنا') }}</h4>
                 <ul class="ct">
                     <li><x-icon name="phone" /><span class="en">{{ $contact['phone'] }}</span></li>
                     <li><x-icon name="wa" /><span class="en">{{ $contact['whatsapp'] }}</span></li>
@@ -44,11 +44,12 @@
         </div>
 
         <div class="bt">
-            <span>© <span data-year>{{ date('Y') }}</span> {{ $contact['full_name'] }}. {{ $content['f']['rights'] ?? 'جميع الحقوق محفوظة.' }}</span>
+            <span>© <span data-year>{{ date('Y') }}</span> {{ $contact['full_name'] }}. {{ $content['f']['rights'] ?? __('جميع الحقوق محفوظة.') }}</span>
             <nav>
                 @foreach (config('academy.legal_links') as $link)
                     <a href="{{ route($link['route']) }}">{{ $link['label'] }}</a>
                 @endforeach
+                <x-lang-switch class="in-foot" />
             </nav>
         </div>
     </div>
