@@ -1,9 +1,13 @@
 /* enroll */
-.steps-h{display:flex;gap:8px;margin-bottom:26px}
-.steps-h div{flex:1;display:flex;flex-direction:column;gap:8px;font-size:13.5px;font-weight:600;color:var(--muted)}
-.steps-h div i{height:6px;border-radius:9px;background:var(--line)}
-.steps-h div.on{color:var(--brand)}
-.steps-h div.on i{background:linear-gradient(90deg,var(--teal),var(--aqua))}
+.steps-h{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:6px;margin-bottom:24px;border-radius:18px;background:var(--soft);border:1px solid var(--line);scroll-margin-top:96px}
+.steps-h button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:6px 10px;border:0;border-radius:13px;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;transition:.2s;text-align:center;line-height:1.3}
+.steps-h button i{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:var(--card);border:1.5px solid var(--line);color:var(--muted)}
+.steps-h button.on{background:var(--card);color:var(--brand);box-shadow:0 6px 18px -10px rgba(1,51,72,.35)}
+.steps-h button.on i{background:linear-gradient(135deg,var(--teal),var(--aqua));border-color:transparent;color:#fff}
+.steps-h button.done{color:var(--brand)}
+.steps-h button.done i{background:color-mix(in srgb,var(--aqua) 18%,var(--card));border-color:var(--teal);color:var(--teal)}
+.steps-h button:focus-visible{outline:3px solid var(--aqua)}
+@media(max-width:560px){.steps-h button{flex-direction:column;gap:4px;font-size:12.5px;padding:8px 4px}}
 .stp{display:none}
 .stp.on{display:grid;gap:16px}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
@@ -14,6 +18,21 @@
 .opt input:checked+span{border-color:var(--teal);background:color-mix(in srgb,var(--aqua) 10%,var(--card));box-shadow:0 0 0 3px color-mix(in srgb,var(--aqua) 22%,transparent)}
 .opt input:focus-visible+span{outline:3px solid var(--aqua)}
 .sum{position:sticky;top:100px}
+.sum #s-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.sum .s-lbl{color:var(--muted)}
+.sum #s-t{color:var(--brand);font-size:20px;margin:4px 0 10px}
+.sum .s-meta{display:none}
+/* الموبايل: الملخص بيصير صورة صغيرة على جنب وسطرين، مش ثابت، والفورم تحته */
+@media(max-width:1020px){
+  .sum{position:static;display:flex;align-items:center;gap:14px;padding:12px;border-radius:20px;box-shadow:none}
+  .sum #s-img{width:84px;height:84px;aspect-ratio:auto;border-radius:14px;flex:none}
+  .sum .bd{padding:0;min-width:0}
+  .sum .s-lbl{font-size:12px}
+  .sum #s-t{font-size:16px;line-height:1.45;margin:2px 0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .sum .s-meta{display:block;color:var(--muted);font-size:13.5px;margin:0}
+  .sum .s-meta b{color:var(--brand)}
+  .sum #s-rows,.sum .hint{display:none}
+}
 .sum .row,.review .row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14.5px}
 .review .row:last-child{border-bottom:0}
 .review .row span{color:var(--muted)}
@@ -36,3 +55,4 @@
 /* 21 ديسمبر: حقول البيانات اتنين بكل سطر عشان كل حقل يكون عريض ومريح */
 #eform .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:700px){#eform .two{grid-template-columns:1fr}}
+@media(max-width:1020px){[data-page=enroll] .cd-lay{gap:18px}}

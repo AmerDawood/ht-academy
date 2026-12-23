@@ -5,7 +5,12 @@
     <section class="sec" style="padding-top:28px">
         <div class="wrap cd-lay">
             <div class="panel" style="padding:clamp(20px,3vw,34px)">
-                <div class="steps-h"><div class="on"><i></i>{{ __('الدورة والموعد') }}</div><div><i></i>{{ __('بياناتك') }}</div><div><i></i>{{ __('الدفع والمراجعة') }}</div></div>
+                {{-- الخطوات زي التابات: بتنتقل بينها بالضغط (لقدّام بس بعد ما تكمّل الخطوة اللي قبلها) --}}
+                <div class="steps-h" role="tablist" aria-label="{{ __('خطوات التسجيل') }}">
+                    @foreach ([__('الدورة والموعد'), __('بياناتك'), __('الدفع والمراجعة')] as $i => $label)
+                        <button type="button" role="tab" data-go="{{ $i }}" @class(['on' => $i === 0]) aria-selected="{{ $i === 0 ? 'true' : 'false' }}"><i class="en">{{ $i + 1 }}</i><span>{{ $label }}</span></button>
+                    @endforeach
+                </div>
 
                 <form id="eform" novalidate>
                     {{-- الخطوة 1: الدورة والموعد --}}
@@ -50,10 +55,11 @@
             </div>
 
             <aside class="cd-side sum">
-                <img id="s-img" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover">
+                <img id="s-img" alt="">
                 <div class="bd">
-                    <small style="color:var(--muted)">{{ __('ملخص التسجيل') }}</small>
-                    <h3 id="s-t" style="color:var(--brand);font-size:20px;margin:4px 0 10px"></h3>
+                    <small class="s-lbl">{{ __('ملخص التسجيل') }}</small>
+                    <h3 id="s-t"></h3>
+                    <p class="s-meta" id="s-meta"></p>
                     <div id="s-rows"></div>
                     <p class="hint">{{ __('الرسوم والمواعيد بيانات تجريبية.') }}</p>
                 </div>
