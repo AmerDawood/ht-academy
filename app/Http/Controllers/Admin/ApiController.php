@@ -458,17 +458,40 @@ class ApiController extends Controller
         return $this->ok($request);
     }
 
+    /** إضافة/تعديل مدرّب. لما ينضاف إيميل جديد بنبعتله رابط يعيّن منه كلمة السر ويدخل */
     public function trainerSave(Request $request, ?Trainer $trainer = null): JsonResponse
     {
-        $d = $request->validate(['n' => 'required|string|max:120', 'r' => 'nullable|string|max:120', 'b' => 'nullable|string', 'img' => 'nullable|image|max:5120'], [], ['r' => __('اللقب')]);
+        $d = $request->validate([
+            'n' => 'required|string|max:120',
+            'e' => [$trainer ? 'nullable' : 'required', 'email', 'max:190', Rule::unique('trainers', 'email')->ignore($trainer?->id)],
+            'r' => 'nullable|string|max:120', 'b' => 'nullable|string', 'img' => 'nullable|image|max:5120',
+        ], ['e.required' => __('اكتب بريد المدرّب عشان نبعتله رابط تعيين كلمة السر.'), 'e.unique' => __('هذا البريد لمدرّب ثاني.'), 'e.*' => __('البريد الإلكتروني غير صحيح')], ['r' => __('اللقب')]);
+
         $trainer ??= new Trainer;
+        $email = isset($d['e']) && $d['e'] !== '' ? Str::lower(trim($d['e'])) : null;
+        $changed = $email && $email !== $trainer->email;
         $trainer->fill(['name' => $d['n'], 'title' => $d['r'] ?? null, 'bio' => $d['b'] ?? null]);
+        if ($email || ! $trainer->exists) {
+            $trainer->email = $email;
+        }
+        if ($changed && $trainer->exists) {
+            // إيميل جديد = حساب جديد: كلمة السر القديمة بتنلغى وبيعيّن وحدة جديدة من الرابط
+            $trainer->forceFill(['password' => null, 'joined_at' => null, 'remember_token' => null]);
+        }
         if ($request->file('img')) {
             $trainer->photo = $this->store($request->file('img'), 'trainers');
         }
         $trainer->save();
 
-        return $this->ok($request);
+        return $this->ok($request, $changed ? ['mail' => $trainer->sendSetPasswordLink() ? 'sent' : 'failed'] : []);
+    }
+
+    /** إعادة إرسال رابط تعيين كلمة السر للمدرّب */
+    public function trainerInvite(Request $request, Trainer $trainer): JsonResponse
+    {
+        abort_unless($trainer->email, 422, __('أضف بريد للمدرّب أول.'));
+
+        return $this->ok($request, ['mail' => $trainer->sendSetPasswordLink() ? 'sent' : 'failed']);
     }
 
     public function trainerDestroy(Request $request, Trainer $trainer): JsonResponse

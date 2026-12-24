@@ -20,8 +20,9 @@ import contact from './pages/contact.js';
 import login from './pages/login.js';
 import register from './pages/register.js';
 import enroll from './pages/enroll.js';
+import trainer from './pages/trainer.js';
 
-const pages = { home, courses, course, contact, login, register, enroll };
+const pages = { home, courses, course, contact, login, register, enroll, trainer };
 
 initHeader();
 initFaq();

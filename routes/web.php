@@ -9,6 +9,7 @@ use App\Http\Controllers\FormController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboard;
 use App\Http\Controllers\Student\LearnController;
+use App\Http\Controllers\Trainer\TrainerController as T;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -59,6 +60,24 @@ Route::middleware('auth')->prefix('dashboard')->group(function () {
     Route::post('/courses/{slug}/tasks/{task}/start', [LearnController::class, 'start'])->middleware('throttle:20,1')->name('learn.start');
 });
 
+// حسابات المدرّبين (guard trainer): الإدارة بتضيف المدرّب بإيميله وبيوصله رابط تعيين كلمة السر
+Route::prefix('trainer')->group(function () {
+    Route::middleware('guest:trainer')->group(function () {
+        Route::get('/login', [T::class, 'showLogin'])->name('trainer.login');
+        Route::post('/login', [T::class, 'login'])->middleware('throttle:6,1');
+        Route::get('/forgot', [T::class, 'showForgot'])->name('trainer.forgot');
+        Route::post('/forgot', [T::class, 'sendForgot'])->middleware('throttle:5,1');
+    });
+    // رابط الإيميل بيشتغل حتى لو المدرّب داخل من قبل
+    Route::get('/password/{token}', [T::class, 'showPassword'])->name('trainer.password');
+    Route::post('/password', [T::class, 'setPassword'])->middleware('throttle:10,1')->name('trainer.password.set');
+
+    Route::middleware('auth:trainer')->group(function () {
+        Route::get('/', [T::class, 'home'])->name('trainer');
+        Route::post('/logout', [T::class, 'logout'])->name('trainer.logout');
+    });
+});
+
 // دخول الإدارة (حسابات منفصلة: guard admin)
 Route::middleware('guest:admin')->group(function () {
     Route::get('/admin/login', [AdminAuthController::class, 'show'])->name('admin.login');
@@ -100,6 +119,7 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
         Route::post('/trainers', [A::class, 'trainerSave']);
         Route::post('/trainers/{trainer}', [A::class, 'trainerSave']);
         Route::delete('/trainers/{trainer}', [A::class, 'trainerDestroy']);
+        Route::post('/trainers/{trainer}/invite', [A::class, 'trainerInvite'])->middleware('throttle:10,1');
 
         Route::post('/students', [A::class, 'studentStore']);
         Route::put('/students/{enrollment}', [A::class, 'studentUpdate']);

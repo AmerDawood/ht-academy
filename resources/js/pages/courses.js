@@ -9,13 +9,13 @@ export default function init() {
   const st = Object.assign({ q: "", cat: [], mode: [], lvl: [], sort: "pop" }, store.get("f", {}));
   const sq = store.get("q", ""); if (sq) { st.q = sq; store.set("q", ""); }
   const groups = [["cat", t("التخصص"), CATS.map(c => [c.id, c.t])], ["mode", t("نمط الدراسة"), MODES.map(m => [m, m])], ["lvl", t("المستوى"), LEVELS.map(l => [l, l])]];
-  $("#fgroups").innerHTML = groups.map(([k, t, opts]) => `<div class="fg"><h4>${t}</h4>${opts.map(([v, l]) => `<label class="ck"><input type="checkbox" id="f-${k}-${v}" data-k="${k}" value="${esc(v)}">${esc(l)}<span class="c">${C.filter(c => c[k] === v).length}</span></label>`).join("")}</div>`).join("");
+  $("#fgroups").innerHTML = groups.map(([k, tx, opts]) => `<div class="fg"><h4>${tx}</h4>${opts.map(([v, l]) => `<label class="ck"><input type="checkbox" id="f-${k}-${v}" data-k="${k}" value="${esc(v)}">${esc(l)}<span class="c">${C.filter(c => c[k] === v).length}</span></label>`).join("")}</div>`).join("");
   const q = $("#fq"), sort = $("#fsort");
   const sync = () => { q.value = st.q; sort.value = st.sort; $$("[data-k]").forEach(i => i.checked = st[i.dataset.k].includes(i.value)); };
   const render = () => {
     store.set("f", st);
-    const t = st.q.toLowerCase();
-    let list = C.filter(c => (!t || (c.t + c.en + c.d + catName(c.cat)).toLowerCase().includes(t)) && ["cat", "mode", "lvl"].every(k => !st[k].length || st[k].includes(c[k])));
+    const tx = st.q.toLowerCase();
+    let list = C.filter(c => (!tx || (c.t + c.en + c.d + catName(c.cat)).toLowerCase().includes(tx)) && ["cat", "mode", "lvl"].every(k => !st[k].length || st[k].includes(c[k])));
     const sorters = { pop: (a, b) => (a.hot || 99) - (b.hot || 99), low: (a, b) => a.price - b.price, high: (a, b) => b.price - a.price, short: (a, b) => a.hours - b.hours };
     list.sort(sorters[st.sort]);
     $("#count").textContent = list.length;

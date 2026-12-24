@@ -175,6 +175,11 @@ tr.click{cursor:pointer}
 .cat h4{color:var(--head);font-size:16px}
 .cat small{color:var(--muted);font-size:12.5px}
 .cat .ft{display:flex;align-items:center;justify-content:space-between;border-top:1px dashed var(--line);padding-top:10px}
+/* المدرّب: بريده وحالة حساب الدخول */
+.cat .top .trm{display:block;font-size:12.5px;color:var(--muted);overflow-wrap:anywhere}
+.tracc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.tracc small{font-size:12.5px}
+.tracc .lnk{padding:2px 0;font-size:13px}
 .swatches{display:flex;gap:8px;flex-wrap:wrap}
 .swatches label{position:relative}
 .swatches input{position:absolute;opacity:0}

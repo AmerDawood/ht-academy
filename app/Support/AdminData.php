@@ -112,7 +112,8 @@ class AdminData
             'storage' => rtrim(Storage::disk('public')->url(''), '/').'/',
             'me' => $me ? ['n' => $me->name, 'r' => $me->role, 'ini' => self::initials($me->name)] : null,
             'cats' => Category::withCount('courses')->orderBy('sort')->orderBy('id')->get()->map(fn ($c) => ['id' => $c->slug, 'db' => $c->id, 't' => $c->name, 'ic' => $c->icon, 'c' => $c->color, 'd' => (string) $c->description, 'n' => $c->courses_count])->all(),
-            'trainers' => Trainer::orderBy('id')->get()->map(fn ($t) => ['id' => 't'.$t->id, 'db' => $t->id, 'n' => $t->name, 'r' => (string) $t->title, 'b' => (string) $t->bio, 'ini' => self::initials($t->name)])->all(),
+            'trainers' => Trainer::orderBy('id')->get()->map(fn ($t) => ['id' => 't'.$t->id, 'db' => $t->id, 'n' => $t->name, 'r' => (string) $t->title, 'b' => (string) $t->bio, 'ini' => self::initials($t->name),
+                'e' => (string) $t->email, 'st' => $t->accountStatus(), 'inv' => $t->invited_at ? self::date($t->invited_at) : null, 'img' => $t->photo ? Storage::disk('public')->url($t->photo) : null])->all(),
             'courses' => $courses->map(fn (Course $c) => [
                 'id' => $c->slug, 'db' => $c->id, 't' => $c->title, 'en' => (string) $c->title_en, 'cat' => $c->category?->slug, 'tr' => $c->trainer_id ? 't'.$c->trainer_id : null,
                 'lvl' => $c->level, 'mode' => $c->mode, 'hours' => $c->hours, 'weeks' => $c->weeks, 'price' => $c->price,

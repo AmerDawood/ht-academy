@@ -14,13 +14,21 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // الزائر بيروح لصفحة الدخول المناسبة: الإدارة لـ /admin/login والطلاب لـ /login
-        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin.login') : route('login'));
+        // الزائر بيروح لصفحة الدخول المناسبة: الإدارة لـ /admin/login والمدرّبين لـ /trainer/login والطلاب لـ /login
+        $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
+            $request->is('admin', 'admin/*') => route('admin.login'),
+            $request->is('trainer', 'trainer/*') => route('trainer.login'),
+            default => route('login'),
+        });
         // الأرقام العربية بالحقول الرقمية بتصير إنجليزية قبل التحقق
         $middleware->web(append: [SetLocale::class, LatinDigits::class]);
         // كوكي اللغة مقروء بدون تشفير عشان الـ JavaScript والسيرفر يعرفوا اللغة
         $middleware->encryptCookies(except: ['lang']);
-        $middleware->redirectUsersTo(fn (Request $request) => $request->is('admin', 'admin/*') ? route('admin') : route('dashboard'));
+        $middleware->redirectUsersTo(fn (Request $request) => match (true) {
+            $request->is('admin', 'admin/*') => route('admin'),
+            $request->is('trainer', 'trainer/*') => route('trainer'),
+            default => route('dashboard'),
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

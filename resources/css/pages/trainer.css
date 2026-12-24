@@ -1,0 +1,14 @@
+/* صفحة المدرّب بعد الدخول (pages/trainer/home.blade.php) */
+.tr-out{margin-top:14px}
+.tr-h{font-size:22px;color:var(--brand);margin:0 0 16px}
+.tr-empty{color:var(--muted);background:var(--chip);border-radius:16px;padding:22px;text-align:center}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.tr-c{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.tr-c img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.tr-c .bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.tr-c .cat{font-size:13px;font-weight:600;color:var(--accent)}
+.tr-c h3{font-size:17px;color:var(--brand);margin:0;line-height:1.5}
+.tr-c .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;color:var(--muted)}
+.tr-c .meta span{display:inline-flex;align-items:center;gap:5px}
+.tr-c .meta .ic{width:16px;height:16px}
+.tr-c .lnk{color:var(--accent);font-weight:600;font-size:14px}

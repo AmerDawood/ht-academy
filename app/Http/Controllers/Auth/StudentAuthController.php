@@ -29,7 +29,7 @@ class StudentAuthController extends Controller
         // الرابط المحفوظ قبل الدخول، بس لو تابع لنفس النوع (طالب أو إدارة)
         $to = $request->session()->pull('url.intended');
         $path = $to ? ltrim((string) parse_url($to, PHP_URL_PATH), '/') : '';
-        if (! $to || ! (! str_starts_with($path, 'admin'))) {
+        if (! $to || str_starts_with($path, 'admin') || str_starts_with($path, 'trainer')) {
             $to = route('dashboard');
         }
 

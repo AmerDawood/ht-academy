@@ -48,6 +48,11 @@ return [
             'driver' => 'session',
             'provider' => 'admins',
         ],
+        // المدرّبين: حسابات بجدول trainers (الإدارة بتضيفهم بالإيميل)
+        'trainer' => [
+            'driver' => 'session',
+            'provider' => 'trainers',
+        ],
     ],
 
     /*
@@ -76,6 +81,10 @@ return [
         'admins' => [
             'driver' => 'eloquent',
             'model' => App\Models\Admin::class,
+        ],
+        'trainers' => [
+            'driver' => 'eloquent',
+            'model' => App\Models\Trainer::class,
         ],
 
         // 'users' => [
@@ -108,6 +117,13 @@ return [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
             'expire' => 60,
+            'throttle' => 60,
+        ],
+        // دعوة المدرّب: الرابط صالح 7 أيام
+        'trainers' => [
+            'provider' => 'trainers',
+            'table' => 'trainer_password_tokens',
+            'expire' => 60 * 24 * 7,
             'throttle' => 60,
         ],
     ],
