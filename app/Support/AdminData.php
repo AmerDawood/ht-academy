@@ -72,10 +72,7 @@ class AdminData
 
     public static function boot(?Admin $me = null): array
     {
-        $courses = Course::with(['category', 'trainer', 'modules.lessons', 'modules.tasks', 'tasks.submissions.enrollment', 'tasks.questions', 'tasks.lesson', 'files'])
-            ->withCount(['enrollments as stu' => fn ($q) => $q->whereIn('status', ['active', 'graduated', 'suspended'])])
-            ->withSum(['payments as rev' => fn ($q) => $q->where('status', 'paid')], 'amount')
-            ->orderBy('sort')->orderBy('id')->get();
+        $courses = self::courseQuery()->withSum(['payments as rev' => fn ($q) => $q->where('status', 'paid')], 'amount')->get();
 
         $enrollments = Enrollment::with(['course', 'payments'])->latest('id')->get();
         $students = $enrollments->whereNotIn('status', ['pending', 'rejected'])->values();
@@ -114,35 +111,8 @@ class AdminData
             'cats' => Category::withCount('courses')->orderBy('sort')->orderBy('id')->get()->map(fn ($c) => ['id' => $c->slug, 'db' => $c->id, 't' => $c->name, 'ic' => $c->icon, 'c' => $c->color, 'd' => (string) $c->description, 'n' => $c->courses_count])->all(),
             'trainers' => Trainer::orderBy('id')->get()->map(fn ($t) => ['id' => 't'.$t->id, 'db' => $t->id, 'n' => $t->name, 'r' => (string) $t->title, 'b' => (string) $t->bio, 'ini' => self::initials($t->name),
                 'e' => (string) $t->email, 'st' => $t->accountStatus(), 'inv' => $t->invited_at ? self::date($t->invited_at) : null, 'img' => $t->photo ? Storage::disk('public')->url($t->photo) : null])->all(),
-            'courses' => $courses->map(fn (Course $c) => [
-                'id' => $c->slug, 'db' => $c->id, 't' => $c->title, 'en' => (string) $c->title_en, 'cat' => $c->category?->slug, 'tr' => $c->trainer_id ? 't'.$c->trainer_id : null,
-                'lvl' => $c->level, 'mode' => $c->mode, 'hours' => $c->hours, 'weeks' => $c->weeks, 'price' => $c->price,
-                'img' => $c->image, 'imgUrl' => $c->imageUrl(), 'st' => $c->status, 'hot' => $c->featured_rank,
-                'stu' => (int) $c->stu, 'rev' => (int) $c->rev, 'rate' => 0,
-                'd' => (string) $c->description, 'learn' => implode("\n", $c->learn ?? []), 'who' => implode("\n", $c->audience ?? []), 'req' => (string) $c->requirements,
-            ])->all(),
-            'curriculum' => $courses->mapWithKeys(fn (Course $c) => [$c->slug => [
-                // خطوات كل وحدة: الدروس والمهام مع بعض بالترتيب. آخر خانة: l درس، t مهمة
-                'curr' => $c->modules->map(fn ($m) => ['id' => $m->id, 't' => $m->title, 'les' => $m->lessons->map(fn ($l) => ['sort' => $l->sort, 'k' => 0, 'row' => [$l->title, $l->type, (string) $l->duration, $l->is_free ? 1 : 0, $l->id, (string) $l->video_url, (string) $l->description, $l->attachment ? Storage::disk('public')->url($l->attachment) : '', 'l', $l->starts_at?->format('Y-m-d\TH:i') ?? '', (string) $l->location, $l->attachment ? basename($l->attachment) : '']])
-                    ->concat($m->tasks->map(fn ($t) => ['sort' => $t->sort, 'k' => 1, 'row' => [$t->title, 'task', $t->due_date ? __('التسليم :date', ['date' => self::date($t->due_date)]) : '', 0, $t->id, '', (string) $t->instructions, $t->attachment ? Storage::disk('public')->url($t->attachment) : '', 't', $t->kindLabel(), $t->lesson_id ? 1 : 0]]))
-                    ->sortBy([['sort', 'asc'], ['k', 'asc']])->pluck('row')->values()->all()])->all(),
-                'tasks' => $c->tasks->map(fn ($t) => [
-                    'id' => $t->id, 't' => $t->title, 'd' => (string) $t->instructions, 'due' => $t->due_date ? self::date($t->due_date) : __('بدون موعد'), 'dueRaw' => $t->due_date?->format('Y-m-d') ?? '',
-                    'grade' => $t->max_grade, 'how' => $t->kind(), 'howT' => $t->kindLabel(), 'late' => $t->allow_late,
-                    'pos' => $t->lesson_id ? 'l'.$t->lesson_id : ($t->course_module_id ? 'm'.$t->course_module_id : ''), 'lt' => (string) $t->lesson?->title,
-                    'tl' => $t->time_limit, 'sa' => $t->show_answers,
-                    'qs' => $t->questions->map(fn ($q) => ['id' => $q->id, 'type' => $q->type, 'text' => $q->text, 'options' => $q->options ?? [], 'correct' => $q->correct ?? [], 'points' => $q->points])->all(), 'sub' => $t->submissions->whereNotNull('submitted_at')->count(), 'of' => (int) $c->stu,
-                    'file' => $t->attachment ? Storage::disk('public')->url($t->attachment) : '',
-                    'm' => (int) $t->course_module_id, 'mt' => (string) $c->modules->firstWhere('id', $t->course_module_id)?->title,
-                    'subs' => $t->submissions->whereNotNull('submitted_at')->sortByDesc('submitted_at')->values()->map(fn ($sb) => [
-                        'id' => $sb->id, 'n' => $sb->enrollment?->name ?? '—', 'w' => self::ago($sb->submitted_at), 'b' => (string) $sb->body,
-                        'f' => $sb->file ? route('admin.submission', $sb) : '', 'fn' => (string) $sb->file_name, 'ln' => (string) $sb->link,
-                        'auto' => $sb->auto_score, 'qa' => $t->isQuiz() ? Quiz::review($t, $sb) : [],
-                        'g' => $sb->grade, 'fb' => (string) $sb->feedback, 'ok' => $sb->graded_at ? 1 : 0,
-                    ])->all(),
-                ])->all(),
-                'files' => $c->files->map(fn ($f) => [$f->name, $f->ext, self::size($f->size), $f->id, Storage::disk('public')->url($f->path)])->all(),
-            ]])->all(),
+            'courses' => self::courseRows($courses),
+            'curriculum' => self::curriculum($courses),
             'students' => $students->map(fn (Enrollment $e) => [
                 'id' => $e->code(), 'eid' => $e->id, 'n' => $e->name, 'ph' => (string) $e->phone, 'em' => (string) $e->email, 'c' => $e->course?->slug,
                 'p' => $e->progress, 'pay' => $e->paymentStatus(), 'st' => $e->status, 'j' => self::date($e->created_at),
@@ -190,6 +160,53 @@ class AdminData
             'contentMeta' => ($meta = SiteContent::meta()) ? __('آخر نشر: :date، :time بواسطة :by', ['date' => self::date($meta['at']), 'time' => CarbonImmutable::parse($meta['at'])->timezone(config('app.timezone'))->format('g:i'), 'by' => $meta['by']]) : __('ما انتشرت أي تغييرات من اللوحة لسا'),
             'academy' => SiteContent::academy(),
         ];
+    }
+
+    /** الدورات مع كل اللي بتحتاجه شاشة «إدارة الدورة» (الوحدات، الدروس، المهام وتسليماتها، الملفات) */
+    public static function courseQuery()
+    {
+        return Course::with(['category', 'trainer', 'modules.lessons', 'modules.tasks', 'tasks.submissions.enrollment', 'tasks.questions', 'tasks.lesson', 'files'])
+            ->withCount(['enrollments as stu' => fn ($q) => $q->whereIn('status', ['active', 'graduated', 'suspended'])])
+            ->orderBy('sort')->orderBy('id');
+    }
+
+    /** صفوف الدورات للوحة (الإدارة والمدرّب) */
+    public static function courseRows($courses): array
+    {
+        return $courses->map(fn (Course $c) => [
+            'id' => $c->slug, 'db' => $c->id, 't' => $c->title, 'en' => (string) $c->title_en, 'cat' => $c->category?->slug, 'tr' => $c->trainer_id ? 't'.$c->trainer_id : null,
+            'lvl' => $c->level, 'mode' => $c->mode, 'hours' => $c->hours, 'weeks' => $c->weeks, 'price' => $c->price,
+            'img' => $c->image, 'imgUrl' => $c->imageUrl(), 'st' => $c->status, 'hot' => $c->featured_rank,
+            'stu' => (int) $c->stu, 'rev' => (int) $c->rev, 'rate' => 0,
+            'd' => (string) $c->description, 'learn' => implode("\n", $c->learn ?? []), 'who' => implode("\n", $c->audience ?? []), 'req' => (string) $c->requirements,
+        ])->all();
+    }
+
+    /** خطوات كل دورة ومهامها وتسليماتها وملفاتها. subRoute: رابط تحميل ملف التسليم (للإدارة أو للمدرّب) */
+    public static function curriculum($courses, string $subRoute = 'admin.submission'): array
+    {
+        return $courses->mapWithKeys(fn (Course $c) => [$c->slug => [
+            // خطوات كل وحدة: الدروس والمهام مع بعض بالترتيب. آخر خانة: l درس، t مهمة
+            'curr' => $c->modules->map(fn ($m) => ['id' => $m->id, 't' => $m->title, 'les' => $m->lessons->map(fn ($l) => ['sort' => $l->sort, 'k' => 0, 'row' => [$l->title, $l->type, (string) $l->duration, $l->is_free ? 1 : 0, $l->id, (string) $l->video_url, (string) $l->description, $l->attachment ? Storage::disk('public')->url($l->attachment) : '', 'l', $l->starts_at?->format('Y-m-d\TH:i') ?? '', (string) $l->location, $l->attachment ? basename($l->attachment) : '']])
+                ->concat($m->tasks->map(fn ($t) => ['sort' => $t->sort, 'k' => 1, 'row' => [$t->title, 'task', $t->due_date ? __('التسليم :date', ['date' => self::date($t->due_date)]) : '', 0, $t->id, '', (string) $t->instructions, $t->attachment ? Storage::disk('public')->url($t->attachment) : '', 't', $t->kindLabel(), $t->lesson_id ? 1 : 0]]))
+                ->sortBy([['sort', 'asc'], ['k', 'asc']])->pluck('row')->values()->all()])->all(),
+            'tasks' => $c->tasks->map(fn ($t) => [
+                'id' => $t->id, 't' => $t->title, 'd' => (string) $t->instructions, 'due' => $t->due_date ? self::date($t->due_date) : __('بدون موعد'), 'dueRaw' => $t->due_date?->format('Y-m-d') ?? '',
+                'grade' => $t->max_grade, 'how' => $t->kind(), 'howT' => $t->kindLabel(), 'late' => $t->allow_late,
+                'pos' => $t->lesson_id ? 'l'.$t->lesson_id : ($t->course_module_id ? 'm'.$t->course_module_id : ''), 'lt' => (string) $t->lesson?->title,
+                'tl' => $t->time_limit, 'sa' => $t->show_answers,
+                'qs' => $t->questions->map(fn ($q) => ['id' => $q->id, 'type' => $q->type, 'text' => $q->text, 'options' => $q->options ?? [], 'correct' => $q->correct ?? [], 'points' => $q->points])->all(), 'sub' => $t->submissions->whereNotNull('submitted_at')->count(), 'of' => (int) $c->stu,
+                'file' => $t->attachment ? Storage::disk('public')->url($t->attachment) : '',
+                'm' => (int) $t->course_module_id, 'mt' => (string) $c->modules->firstWhere('id', $t->course_module_id)?->title,
+                'subs' => $t->submissions->whereNotNull('submitted_at')->sortByDesc('submitted_at')->values()->map(fn ($sb) => [
+                    'id' => $sb->id, 'eid' => $sb->enrollment_id, 'n' => $sb->enrollment?->name ?? '—', 'w' => self::ago($sb->submitted_at), 'b' => (string) $sb->body,
+                    'f' => $sb->file ? route($subRoute, $sb) : '', 'fn' => (string) $sb->file_name, 'ln' => (string) $sb->link,
+                    'auto' => $sb->auto_score, 'qa' => $t->isQuiz() ? Quiz::review($t, $sb) : [],
+                    'g' => $sb->grade, 'fb' => (string) $sb->feedback, 'ok' => $sb->graded_at ? 1 : 0,
+                ])->all(),
+            ])->all(),
+            'files' => $c->files->map(fn ($f) => [$f->name, $f->ext, self::size($f->size), $f->id, Storage::disk('public')->url($f->path)])->all(),
+        ]])->all();
     }
 
     private static function agoOr($d): string

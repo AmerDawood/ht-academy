@@ -9,7 +9,9 @@ use App\Http\Controllers\FormController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\Student\DashboardController as StudentDashboard;
 use App\Http\Controllers\Student\LearnController;
+use App\Http\Controllers\Trainer\ApiController as TA;
 use App\Http\Controllers\Trainer\TrainerController as T;
+use App\Http\Middleware\TrainerOwnsCourse;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -72,9 +74,33 @@ Route::prefix('trainer')->group(function () {
     Route::get('/password/{token}', [T::class, 'showPassword'])->name('trainer.password');
     Route::post('/password', [T::class, 'setPassword'])->middleware('throttle:10,1')->name('trainer.password.set');
 
+    // لوحة المدرّب: دوراته هو فقط (المحتوى، المهام، الملفات، الطلاب والتصحيح). TrainerOwnsCourse بيمنع أي عنصر من دورة مدرّب ثاني
     Route::middleware('auth:trainer')->group(function () {
         Route::get('/', [T::class, 'home'])->name('trainer');
         Route::post('/logout', [T::class, 'logout'])->name('trainer.logout');
+
+        Route::middleware(TrainerOwnsCourse::class)->group(function () {
+            Route::get('/submissions/{submission}/file', [TA::class, 'submissionFile'])->name('trainer.submission');
+
+            Route::prefix('api')->group(function () {
+                Route::put('/courses/{slug}', [TA::class, 'courseUpdate']);
+                Route::post('/courses/{slug}/modules', [TA::class, 'moduleStore']);
+                Route::post('/courses/{slug}/modules/order', [TA::class, 'moduleOrder']);
+                Route::post('/courses/{slug}/tasks', [TA::class, 'taskStore']);
+                Route::post('/courses/{slug}/files', [TA::class, 'fileStore']);
+
+                Route::put('/modules/{module}', [TA::class, 'moduleUpdate']);
+                Route::delete('/modules/{module}', [TA::class, 'moduleDestroy']);
+                Route::post('/modules/{module}/lessons', [TA::class, 'lessonStore']);
+                Route::post('/modules/{module}/lessons/order', [TA::class, 'lessonOrder']);
+                Route::post('/lessons/{lesson}', [TA::class, 'lessonUpdate']);
+                Route::delete('/lessons/{lesson}', [TA::class, 'lessonDestroy']);
+                Route::post('/tasks/{task}', [TA::class, 'taskUpdate']);
+                Route::delete('/tasks/{task}', [TA::class, 'taskDestroy']);
+                Route::delete('/files/{file}', [TA::class, 'fileDestroy']);
+                Route::post('/submissions/{submission}/grade', [TA::class, 'submissionGrade']);
+            });
+        });
     });
 });
 

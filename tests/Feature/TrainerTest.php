@@ -121,7 +121,9 @@ class TrainerTest extends TestCase
         // المدرّب مش طالب ولا إدارة
         $this->get('/dashboard')->assertRedirect(route('login'));
         $this->get('/admin')->assertRedirect(route('admin.login'));
-        $this->get('/trainer')->assertOk()->assertSee($course->title);
+        // اللوحة بتنرسم بالـ JavaScript من بيانات TrainerData (window.ADMIN)
+        $boot = $this->get('/trainer')->assertOk()->viewData('boot');
+        $this->assertSame([$course->slug], array_column($boot['courses'], 'id'));
     }
 
     public function test_pending_trainer_cannot_sign_in_and_admin_can_resend(): void

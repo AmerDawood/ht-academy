@@ -351,3 +351,34 @@ tr.click{cursor:pointer}
 html:lang(en) .dl dd.en,html:lang(en) .alog-in input{text-align:left}
 html:lang(en) .alog-in input{padding:10px 14px 10px 44px}
 html:lang(en) .alog-in:has(.ia) input{padding-right:50px}
+
+/* ===== لوحة المدرّب (body[data-role=trainer]) ===== */
+.li .th{width:62px;height:44px;border-radius:10px;object-fit:cover;flex:none}
+.li .bd small{display:block}
+.li .bd small+small{margin-top:1px}
+.g-it{flex-wrap:wrap}
+.g-it .btn{flex:none}
+@media(max-width:600px){.g-it .bd{flex-basis:calc(100% - 52px)}.g-it .pill{margin-inline-start:52px}.g-it .btn{margin-inline-start:auto}}
+button.pill{border:0;cursor:pointer;font:inherit;font-size:12px}
+.tcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.tc-c{padding:0;overflow:hidden;display:flex;flex-direction:column}
+.tc-c .im{position:relative;display:block;aspect-ratio:16/8;background:var(--soft)}
+.tc-c .im img{width:100%;height:100%;object-fit:cover;display:block}
+.tc-c .im .pill{position:absolute;top:12px;inset-inline-start:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+.tc-c .bd{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.tc-c h3{font-size:17px;line-height:1.5}.tc-c h3 a{color:var(--head)}
+.tc-c .nums{display:flex;gap:8px}
+.tc-c .nums span{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.3}
+.tc-c .nums b{display:block;font:800 18px var(--fl);color:var(--head)}
+.tc-w{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--warn);background:var(--warnb);border-radius:10px;padding:6px 10px;align-self:flex-start}
+.tc-c .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.tc-c .acts .btn{flex:1 1 0;justify-content:center}.tc-c .acts .b-p{flex-basis:100%}
+.tguide ol{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;line-height:1.75;color:var(--txt,inherit)}
+.tguide ol b{color:var(--head)}
+#v-grading .empty{display:flex;flex-direction:column;align-items:center;gap:8px}
+#v-grading .empty .ic{width:36px;height:36px;color:var(--ok)}
+/* تبويبات «إدارة الدورة» على الجوال: ما بتنضغط فوق بعض، بتمرّر للجنب */
+.ctabs button{flex:none}
+@media(max-width:600px){.ctabs button{padding:12px 10px}}
+/* سطر التسليمات بالمهمة على الجوال: بيلتف بدل ما يتراكب */
+@media(max-width:600px){.task .sub{flex-wrap:wrap;row-gap:8px}.task .sub .bar{flex:1 1 120px}.task .sub>.lnk{flex-basis:100%}}

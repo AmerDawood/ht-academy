@@ -1,6 +1,8 @@
-{{-- صفحة إدارة دورة واحدة: المعلومات، الدروس، المهام، الملفات، الطلاب --}}
+{{-- صفحة إدارة دورة واحدة: المعلومات، الدروس، المهام، الملفات، الطلاب.
+     نفس الصفحة بلوحة المدرّب (role=trainer): تبويب المعلومات فيه وصف الدورة فقط، والباقي (الاسم، السعر، النشر، الصورة) للإدارة --}}
+@php $tr = ($role ?? 'admin') === 'trainer'; @endphp
 <section class="view" id="v-course">
-  <a class="back" href="#courses"><x-icon name="arrow-l" />{{ __('كل الدورات') }}</a>
+  <a class="back" href="#courses"><x-icon name="arrow-l" />{{ $tr ? __('كل دوراتي') : __('كل الدورات') }}</a>
   <div class="card chead" id="ceHead"></div>
   <div class="ctabs" id="ceTabs" role="tablist">
     <button aria-pressed="true" data-t="info"><x-icon name="info" />{{ __('المعلومات') }}</button>
@@ -10,6 +12,36 @@
     <button aria-pressed="false" data-t="stu"><x-icon name="users" />{{ __('الطلاب') }} <span class="cnt en" id="nStu"></span></button>
   </div>
 
+@if ($tr)
+  <div class="cpane on" id="p-info">
+    <div class="g">
+      <form class="card s8 fm" id="ceForm">
+        <p class="full muted lhint">{{ __('هذا الكلام بيظهر للطلاب والزوار بصفحة الدورة بالموقع. اكتب بلغة بسيطة شو الدورة وشو رح يتعلّم الطالب.') }}</p>
+        <label class="f full">{{ __('وصف الدورة') }}<textarea name="d" rows="5"></textarea></label>
+        <label class="f full">{{ __('ماذا سيتعلّم الطالب (سطر لكل نقطة)') }}<textarea name="learn" rows="5"></textarea></label>
+        <label class="f full">{{ __('لمين الدورة (سطر لكل نقطة)') }}<textarea name="who" rows="3"></textarea></label>
+        <label class="f full">{{ __('المتطلبات قبل الدورة') }}<textarea name="req" rows="3"></textarea></label>
+        <div class="full" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn b-p" type="submit"><x-icon name="check" />{{ __('حفظ التغييرات') }}</button></div>
+      </form>
+      <div class="s4" style="display:flex;flex-direction:column;gap:18px">
+        <div class="card">
+          <div class="ch"><h3><x-icon name="info" />{{ __('تفاصيل الدورة') }}</h3></div>
+          <dl class="dl" id="ceFacts"></dl>
+          <p class="muted lhint" style="margin-top:12px">{{ __('الاسم والسعر والنشر وصورة الدورة بتعدّلها إدارة الأكاديمية. لو بدك تغيير فيها تواصل معهم.') }}</p>
+        </div>
+        <div class="card tguide">
+          <div class="ch"><h3><x-icon name="star" />{{ __('من وين أبدأ؟') }}</h3></div>
+          <ol>
+            <li><b>{{ __('الخطوات') }}</b> {{ __('أضف وحدة، وجوّاها دروس: فيديو، درس مكتوب، جلسة مع المدرّب، أو ملف.') }}</li>
+            <li><b>{{ __('المهام') }}</b> {{ __('أضف واجب أو اختبار، وحط مكانه بعد الدرس المناسب.') }}</li>
+            <li><b>{{ __('الطلاب') }}</b> {{ __('تابع إنجاز كل طالب وصحّح تسليماته.') }}</li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </div>
+
+@else
   <div class="cpane on" id="p-info">
     <div class="g">
       <form class="card s8 fm" id="ceForm">
@@ -41,6 +73,7 @@
     </div>
   </div>
 
+@endif
   <div class="cpane" id="p-curr">
     <div class="ph" style="margin-bottom:12px"><div><p style="padding:0">{{ __('رتّب الوحدات وخطواتها (دروس ومهام) بالسحب، والطالب بيشوفها بنفس الترتيب. الدرس المجاني بيظهر كمعاينة للزوار.') }}</p></div>
       <div class="acts"><button class="btn b-o" data-act="add-module"><x-icon name="plus" />{{ __('وحدة جديدة') }}</button><button class="btn b-p" data-act="add-lesson"><x-icon name="plus" />{{ __('درس جديد') }}</button></div></div>
@@ -59,6 +92,10 @@
   </div>
 
   <div class="cpane" id="p-stu">
+    @if ($tr)
+    <div class="card"><div class="tw"><table class="stack"><thead><tr><th>{{ __('الطالب') }}</th><th>{{ __('الإنجاز') }}</th><th>{{ __('المهام المسلّمة') }}</th><th>{{ __('آخر نشاط') }}</th><th>{{ __('الحالة') }}</th></tr></thead><tbody id="ceStu"></tbody></table></div></div>
+    @else
     <div class="card"><div class="tw"><table class="stack"><thead><tr><th>{{ __('الطالب') }}</th><th>{{ __('الإنجاز') }}</th><th>{{ __('الدفع') }}</th><th>{{ __('الحالة') }}</th></tr></thead><tbody id="ceStu"></tbody></table></div></div>
+    @endif
   </div>
 </section>

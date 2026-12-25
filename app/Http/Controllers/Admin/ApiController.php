@@ -38,7 +38,7 @@ class ApiController extends Controller
 {
     private const STATUSES = 'in:published,draft,closed';
 
-    private function ok(Request $request, array $extra = []): JsonResponse
+    protected function ok(Request $request, array $extra = []): JsonResponse
     {
         return response()->json(AdminData::boot($request->user('admin')) + $extra);
     }
@@ -48,7 +48,7 @@ class ApiController extends Controller
         return $file ? $file->store('uploads/'.$dir, 'public') : null;
     }
 
-    private function course(string $slug): Course
+    protected function course(string $slug): Course
     {
         return Course::where('slug', $slug)->firstOrFail();
     }
@@ -58,7 +58,7 @@ class ApiController extends Controller
         return $t && preg_match('/^t(\d+)$/', $t, $m) ? (Trainer::find($m[1])?->id) : null;
     }
 
-    private function lines(?string $text): array
+    protected function lines(?string $text): array
     {
         return array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) $text))));
     }

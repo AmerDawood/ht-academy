@@ -1,5 +1,5 @@
-{{-- قالب لوحة الإدارة: قائمة جانبية + شريط علوي + الأقسام. ستايل وسكربت خاصين (resources/css/admin.css و resources/js/admin.js) --}}
-@props(['title' => __('لوحة الإدارة'), 'boot' => []])
+{{-- قالب لوحة الإدارة ولوحة المدرّب (role=trainer): قائمة جانبية + شريط علوي + الأقسام. ستايل وسكربت خاصين (resources/css/admin.css و resources/js/admin.js) --}}
+@props(['title' => __('لوحة الإدارة'), 'boot' => [], 'role' => 'admin'])
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ \App\Support\Lang::dir() }}">
 <head>
@@ -15,14 +15,14 @@
     <script>window.HTA = { asset: @json(asset('assets')) }; window.ADMIN = @json($boot);</script>
     @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 </head>
-<body>
+<body data-role="{{ $role }}">
 <x-icon-sprite />
 
-<x-admin.sidebar />
+<x-admin.sidebar :role="$role" />
 <div class="scrim" id="scrim"></div>
 
 <div class="main">
-    <x-admin.topbar />
+    <x-admin.topbar :role="$role" />
 
     {{ $slot }}
 </div>

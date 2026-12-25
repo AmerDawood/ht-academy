@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Trainer;
 
 use App\Http\Controllers\Controller;
-use App\Models\Enrollment;
 use App\Models\Trainer;
+use App\Support\TrainerData;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -107,15 +107,10 @@ class TrainerController extends Controller
         return $this->done($request, route('trainer'));
     }
 
+    /** لوحة المدرّب: نفس شاشات لوحة الإدارة لدوراته هو (البيانات من TrainerData) */
     public function home(Request $request): View
     {
-        $trainer = $request->user('trainer');
-        $courses = $trainer->courses()->with('category')->withCount([
-            'enrollments as students' => fn ($q) => $q->whereIn('status', Enrollment::OPEN),
-            'enrollments as pending' => fn ($q) => $q->where('status', 'pending'),
-        ])->orderBy('sort')->get();
-
-        return view('pages.trainer.home', compact('trainer', 'courses'));
+        return view('pages.trainer.dashboard', ['boot' => TrainerData::boot($request->user('trainer'))]);
     }
 
     private function done(Request $request, ?string $to, ?string $message = null): JsonResponse|RedirectResponse

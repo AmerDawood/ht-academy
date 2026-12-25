@@ -9,13 +9,18 @@ import { t } from "../core/i18n.js";
 export const ADM = window.ADMIN || null;
 export const LIVE = !!ADM;
 const pick = (k, sample) => (ADM && ADM[k] !== undefined ? ADM[k] : sample);
-export const VIEWS=[
+/* لوحة المدرّب (/trainer) بتستخدم نفس الملف بوضع trainer: أقسام أقل، ودوراته هو فقط */
+export const TR = !!ADM && ADM.role === "trainer";
+export const VIEWS=TR?[
+  ["overview",t("نظرة عامة"),"home",1],
+  ["courses",t("دوراتي"),"layers",2],
+  ["students",t("طلابي"),"users",3],["grading",t("التصحيح"),"edit",3,"0"]]:[
   ["overview",t("نظرة عامة"),"home",1],
   ["courses",t("الدورات"),"layers",2],["categories",t("التصنيفات"),"grid",2],["content",t("محتوى الموقع"),"edit",2],["trainers",t("المدرّبون"),"steth",2],
   ["students",t("الطلاب"),"users",3],["requests",t("طلبات التسجيل"),"user-plus",3,"5"],["certificates",t("الشهادات"),"award",3],
   ["payments",t("المدفوعات"),"pay",4],["reports",t("التقارير المالية"),"chart",4],
   ["messages",t("الرسائل"),"chat",5,"3"],["settings",t("الإعدادات"),"gear",5]];
-export const GROUPS={1:t("الرئيسية"),2:t("المحتوى"),3:t("الطلاب"),4:t("المالية"),5:t("النظام")};
+export const GROUPS=TR?{1:t("الرئيسية"),2:t("المحتوى"),3:t("الطلاب")}:{1:t("الرئيسية"),2:t("المحتوى"),3:t("الطلاب"),4:t("المالية"),5:t("النظام")};
 
 const S_CATS=[
   {id:"emergency",t:"الإسعاف والطوارئ",ic:"heart",c:"#d64545",d:"الإسعاف الأولي والإنعاش والتعامل مع الطوارئ"},
