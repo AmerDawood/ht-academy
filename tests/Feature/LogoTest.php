@@ -21,7 +21,7 @@ class LogoTest extends TestCase
     public function test_arabic_pages_use_the_arabic_logo(): void
     {
         foreach (['/', '/login', '/trainer/login', '/admin/login'] as $url) {
-            $this->get($url)->assertOk()->assertSee('assets/img/logo/logo-ar-h', false)
+            $this->get($url)->assertOk()->assertSee('assets/img/logo/logo-ar', false)
                 ->assertDontSee('assets/img/logo/logo-en', false)->assertSee('assets/img/logo/mark.svg', false);
         }
     }
@@ -30,7 +30,7 @@ class LogoTest extends TestCase
     {
         $this->get('/lang/en');
         foreach (['/', '/login', '/trainer/login', '/admin/login'] as $url) {
-            $this->get($url)->assertOk()->assertSee('assets/img/logo/logo-en-h', false)
+            $this->get($url)->assertOk()->assertSee('assets/img/logo/logo-en', false)
                 ->assertDontSee('assets/img/logo/logo-ar', false);
         }
     }
@@ -38,7 +38,7 @@ class LogoTest extends TestCase
     public function test_logo_files_exist(): void
     {
         foreach (['ar', 'en'] as $l) {
-            foreach (['-h', '-h-white', '', '-white'] as $v) {
+            foreach (['-c', '-c-white', '-h', '', '-white'] as $v) {
                 $this->assertFileExists(public_path("assets/img/logo/logo-{$l}{$v}.svg"));
             }
         }

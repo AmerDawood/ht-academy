@@ -43,7 +43,7 @@
   <aside class="alog-art" aria-hidden="true">
     <svg class="ecg" viewBox="0 0 1200 120" preserveAspectRatio="none"><path d="M0 70 H380 l18 -26 16 52 22 -92 20 116 16 -50 H700 l14 -18 14 30 14 -12 H1200"/></svg>
     <div class="alog-art-in">
-      <x-logo tone="white" alt="" />
+      <x-logo type="stack" tone="white" alt="" />
       @if (\App\Support\Lang::isEn())
         <h2>The Academy's<br><mark>admin panel</mark></h2>
       @else

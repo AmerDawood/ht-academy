@@ -393,6 +393,5 @@ button.pill{border:0;cursor:pointer;font:inherit;font-size:12px}
 
 /* الشعار الجديد بصفحة دخول الإدارة */
 .alog-mark{width:auto;height:64px}
-.alog-art-in .logo-img{height:auto;width:min(360px,100%)}
-html:lang(en) .alog-art-in .logo-img{width:min(300px,100%)}
-@media(max-width:900px){.alog-art-in .logo-img{width:min(260px,100%)}}
+.alog-art-in .logo-img{height:auto;width:min(250px,100%)}
+@media(max-width:900px){.alog-art-in .logo-img{width:min(170px,100%)}}

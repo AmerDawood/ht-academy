@@ -9,7 +9,7 @@
     <div class="wrap">
         <div class="cols">
             <div>
-                <x-logo class="lg" tone="white" />
+                <x-logo class="lg" type="stack" tone="white" />
                 <p>{{ $content['f']['about'] ?? config('academy.about') }}</p>
                 <div class="soc">
                     @foreach ($content['l'] as $social)

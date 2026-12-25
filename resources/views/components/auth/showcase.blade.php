@@ -1,6 +1,6 @@
 {{-- الجنب البصري لصفحات الدخول وإنشاء الحساب: شعار + عنوان + شرائح --}}
 <div class="vis">
-    <a class="brand" href="{{ route('home') }}"><x-logo tone="white" /></a>
+    <a class="brand" href="{{ route('home') }}"><x-logo type="stack" tone="white" /></a>
     <h2>{{ __('تعلّم المهارة.') }}<br><span>{{ __('مارسها بثقة.') }}</span></h2>
 
     <div class="slides">
