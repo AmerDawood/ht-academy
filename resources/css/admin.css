@@ -382,3 +382,11 @@ button.pill{border:0;cursor:pointer;font:inherit;font-size:12px}
 @media(max-width:600px){.ctabs button{padding:12px 10px}}
 /* سطر التسليمات بالمهمة على الجوال: بيلتف بدل ما يتراكب */
 @media(max-width:600px){.task .sub{flex-wrap:wrap;row-gap:8px}.task .sub .bar{flex:1 1 120px}.task .sub>.lnk{flex-basis:100%}}
+/* بطاقات الدورات بلوحة الإدارة (نفس بطاقة المدرّب + نسخ وحذف + المدرّب والسعر) */
+.ctbar .tbar{margin-bottom:0}
+.tc-c{position:relative}
+.tc-c .im-acts{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:6px}
+.tc-c .im-acts .ia{background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.14)}
+.tc-m{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted)}
+.tc-m span{display:inline-flex;align-items:center;gap:6px;min-width:0}
+.tc-m b{color:var(--head);white-space:nowrap}

@@ -169,8 +169,13 @@ function drawCourses(){
   $("#cK").innerHTML=[["layers",COURSES.length,t("إجمالي الدورات")],["eye",COURSES.filter(c=>c.st==="published").length,t("منشورة")],["doc",COURSES.filter(c=>c.st==="draft").length,t("مسودات")],["users",N(COURSES.reduce((a,c)=>a+c.stu,0)),t("طالب بالدورات")]].map(stat).join("");
   const q=$("#cQ").value.trim(),cc=$("#cCat").value;
   const L=COURSES.filter(c=>(cF==="all"||c.st===cF)&&(cc==="all"||c.cat===cc)&&(!q||c.t.includes(q)));
-  $("#cT").innerHTML=L.length?L.map(c=>`<tr class="click" data-go="course-${c.id}"><td><div class="tc"><img src="${cimg(c)}" alt=""><div><b>${esc(c.t)}</b><small>${t(c.lvl)} · ${t(c.mode)} · <span class="en">${c.hours}</span> ${t("ساعة")}</small></div></div></td><td><span class="pill">${esc(cat(c.cat).t)}</span></td><td>${esc(trn(c.tr).n)}</td><td><b class="en">${c.stu}</b></td><td>${SH(c.price)}</td><td>${pill(CST[c.st])}</td>
-    <td><div class="rowacts"><a class="ia" href="#course-${c.id}" aria-label="${t("إدارة الدورة")}">${I("edit")}</a><button class="ia" data-dup="${c.id}" aria-label="${t("نسخ الدورة")}">${I("copy")}</button><button class="ia del" data-del-course="${c.id}" aria-label="${t("حذف")}">${I("trash")}</button></div></td></tr>`).join(""):`<tr><td colspan="7" class="empty">${t("ما في دورات بهالفلتر.")}</td></tr>`;
+  $("#cT").innerHTML=L.length?L.map((c,i)=>`<article class="card tc-c" style="--d:${i*50}ms"><a class="im" href="#course-${c.id}"><img src="${cimg(c)}" alt="">${pill(CST[c.st])}</a>
+    <div class="im-acts"><button class="ia" data-dup="${c.id}" aria-label="${t("نسخ الدورة")}" title="${t("نسخ الدورة")}">${I("copy")}</button><button class="ia del" data-del-course="${c.id}" aria-label="${t("حذف")}" title="${t("حذف")}">${I("trash")}</button></div>
+    <div class="bd"><h3><a href="#course-${c.id}">${esc(c.t)}</a></h3><small class="muted">${c.cat?esc(cat(c.cat).t)+" · ":""}${esc(t(c.mode||""))}</small>
+    <div class="tc-m"><span>${I("user","sm")}${c.tr?esc(trn(c.tr).n):t("بدون مدرّب")}</span><b>${SH(c.price)}</b></div>
+    <div class="nums"><span><b class="en">${lessonsOf(c)}</b>${t("درس")}</span><span><b class="en">${tasksOf(c)}</b>${t("مهام")}</span><span><b class="en">${c.stu}</b>${t("طلاب")}</span></div>
+    ${tWait(c)?`<a class="tc-w" href="#course-${c.id}:tasks">${I("edit","sm")}${tWait(c)} ${t("تسليمات بانتظار التصحيح")}</a>`:""}
+    <div class="acts"><a class="btn b-p b-s" href="#course-${c.id}:curr">${I("book")}${t("المحتوى والدروس")}</a><a class="btn b-o b-s" href="#course-${c.id}:info">${I("info")}${t("المعلومات")}</a><a class="btn b-o b-s" href="#course-${c.id}:stu">${I("users")}${t("الطلاب")}</a></div></div></article>`).join(""):`<div class="card empty">${t("ما في دورات بهالفلتر.")}</div>`;
 }
 $("#cSt")?.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;$$("#cSt .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));cF=b.dataset.f;drawCourses()});
 $("#cCat")?.addEventListener("change",drawCourses);$("#cQ")?.addEventListener("input",drawCourses);
