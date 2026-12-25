@@ -33,10 +33,13 @@
                     <div id="c-mods"></div>
                 </x-panel-block>
 
-                <x-panel-block :title="__('التدريب العملي')" class="pract">
-                    <p id="c-ptext" style="color:var(--muted);font-size:16.5px"></p>
-                    <img id="c-pimg" alt="" loading="lazy">
-                </x-panel-block>
+                {{-- التدريب العملي: بس للدورات الحضورية والمدمجة، والإلكترونية ما إلها هالقسم --}}
+                <div id="c-pract" @if (! empty($course['online'])) hidden @endif>
+                    <x-panel-block :title="__('التدريب العملي')" class="pract">
+                        <p id="c-ptext" style="color:var(--muted);font-size:16.5px"></p>
+                        <img id="c-pimg" alt="" loading="lazy">
+                    </x-panel-block>
+                </div>
 
                 <x-panel-block :panel="false">
                     <div class="certblk">

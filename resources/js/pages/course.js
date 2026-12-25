@@ -65,8 +65,12 @@ export default function init() {
     $("#c-mods").innerHTML = c.mods.map((m, i) => `<div class="mod${i === 0 ? " open" : ""}"><button aria-expanded="${i === 0}"><span class="n">${String(i + 1).padStart(2, "0")}</span>${esc(m[0])}<small>${m[1].length} ${t("دروس")}</small>${ic("chev", "cv")}</button><ul>${m[1].map((x, j) => { const l = L(x); return `<li${l.pv ? ` class="pv" data-pv="${i}-${j}" role="button" tabindex="0"` : ""}>${ic(TI[l.ty] || "play")}${esc(l.t)}${l.free ? `<em>${l.pv ? t("شاهد مجانًا") : t("معاينة")}</em>` : ""}${l.du ? `<span>${esc(l.du)}</span>` : ""}</li>`; }).join("")}</ul></div>`).join("");
     cur = c;
     $("#c-cert").textContent = c.t;
-    $("#c-pimg").src = img(c.mode === t("أونلاين") ? "04" : "10", 1);
-    $("#c-ptext").textContent = c.mode === t("أونلاين") ? t("الدورة أونلاين بالكامل، مع تمارين تفاعلية وحالات دراسية وجلسة مراجعة مباشرة مع المدرّب. يمكنك إضافة جلسة عملية حضورية اختيارية في مختبر المهارات.") : t("جزء أساسي من الدورة يتم في مختبر المهارات على دمى ومحاكيات وأدوات حقيقية، بمجموعات صغيرة وبإشراف مباشر من المدرّب، حتى تتقن المهارة قبل تطبيقها في بيئة العمل.");
+    // التدريب العملي بس للحضوري والمدمج. الدورة الإلكترونية ما بيظهرلها هالقسم
+    $("#c-pract").hidden = !!c.online;
+    if (!c.online) {
+      $("#c-pimg").src = img("10", 1);
+      $("#c-ptext").textContent = t("جزء أساسي من الدورة يتم في مختبر المهارات على دمى ومحاكيات وأدوات حقيقية، بمجموعات صغيرة وبإشراف مباشر من المدرّب، حتى تتقن المهارة قبل تطبيقها في بيئة العمل.");
+    }
     $("#c-related").innerHTML = C.filter(x => x.cat === c.cat && x.id !== c.id).concat(C.filter(x => x.cat !== c.cat)).slice(0, 3).map(card).join("");
     watch();
     scrollTo({ top: 0 });

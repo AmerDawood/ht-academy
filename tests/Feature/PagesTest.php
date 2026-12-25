@@ -42,6 +42,18 @@ class PagesTest extends TestCase
         $this->get('/courses/bls')->assertSee('الإنعاش القلبي الرئوي BLS');
     }
 
+    public function test_practical_training_shows_only_for_in_person_and_blended_courses(): void
+    {
+        // حضوري ومدمج: القسم ظاهر. إلكتروني (أونلاين): القسم مخفي، وبالإنجليزي كمان
+        $this->get('/courses/bls')->assertSee('<div id="c-pract" >', false);
+        $this->get('/courses/ecg')->assertSee('<div id="c-pract" >', false);
+        $this->get('/courses/infection')->assertSee('<div id="c-pract"  hidden >', false);
+        $this->get('/courses/infection?lang=en')->assertSee('<div id="c-pract"  hidden >', false);
+        $this->get('/courses/bls?lang=en')->assertSee('<div id="c-pract" >', false);
+        $this->assertTrue(\App\Support\Courses::isOnline('Online'));
+        $this->assertFalse(\App\Support\Courses::isOnline('مدمج'));
+    }
+
     public function test_dashboards_need_login(): void
     {
         $this->get('/dashboard')->assertRedirect('/login');

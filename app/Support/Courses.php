@@ -20,7 +20,7 @@ class Courses
         try {
             $courses = Course::visible()->with(['category', 'modules.lessons', 'trainer'])->orderBy('sort')->orderBy('id')->get();
         } catch (Throwable) {
-            return config('courses.courses', []);
+            return array_map(fn (array $c) => $c + ['online' => static::isOnline($c['mode'] ?? null)], config('courses.courses', []));
         }
 
         return $courses->map(fn (Course $c) => static::toArray($c))->all();
@@ -38,6 +38,7 @@ class Courses
             'cat' => $c->category?->slug,
             'lvl' => Lang::t($c->level),
             'mode' => Lang::t($c->mode),
+            'online' => static::isOnline($c->mode),
             'hours' => $c->hours,
             'weeks' => $c->weeks,
             'price' => $c->price,
@@ -78,6 +79,17 @@ class Courses
         }
 
         return $row;
+    }
+
+    /**
+     * الدورة إلكترونية (أونلاين بالكامل)؟ قسم «التدريب العملي» بصفحة الدورة بيظهر بس للحضوري والمدمج.
+     * بنقارن على قيمة النمط المحفوظة (عربي أو إنجليزي لو انحفظت من لوحة الإدارة بالإنجليزي).
+     */
+    public static function isOnline(?string $mode): bool
+    {
+        $m = mb_strtolower(trim((string) $mode));
+
+        return in_array($m, ['أونلاين', 'اونلاين', 'إلكتروني', 'الكتروني', 'عن بعد', 'عن بُعد', 'online', 'e-learning'], true);
     }
 
     public static function find(string $id): ?array
