@@ -1,0 +1,19 @@
+/* الشعار الجديد (كف + سماعة) كصورة كاملة بالهيدر والفوتر وصفحات الدخول */
+.brand{gap:0}
+.brand img{width:auto;height:48px;max-width:none}
+html:lang(en) .brand img{height:52px}
+.brand .w{display:none}
+/* الوضع الليلي: النسخة البيضاء */
+:root[data-theme=dark] .brand .c{display:none}
+:root[data-theme=dark] .brand .w{display:block}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme=light]) .brand .c{display:none}
+  :root:not([data-theme=light]) .brand .w{display:block}
+}
+@media(max-width:520px){.brand img{height:40px}html:lang(en) .brand img{height:44px}}
+@media(max-width:360px){.brand img{height:33px}}
+.ftr img.lg{width:300px;height:auto;max-width:100%}
+html:lang(en) .ftr img.lg{width:250px}
+.auth .vis .brand img{height:52px}
+html:lang(en) .auth .vis .brand img{height:54px}
+@media(max-width:520px){.auth .vis .brand img{height:42px}}

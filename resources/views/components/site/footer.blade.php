@@ -9,7 +9,7 @@
     <div class="wrap">
         <div class="cols">
             <div>
-                <img class="lg" src="{{ asset('assets/img/logo-horizontal-white.png') }}" alt="{{ config('academy.full_name') }}" width="280" height="76">
+                <x-logo class="lg" tone="white" />
                 <p>{{ $content['f']['about'] ?? config('academy.about') }}</p>
                 <div class="soc">
                     @foreach ($content['l'] as $social)

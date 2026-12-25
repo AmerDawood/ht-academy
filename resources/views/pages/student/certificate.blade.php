@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>{{ __('شهادة') }} {{ $c->student_name }} — {{ config('academy.name') }}</title>
     <meta name="robots" content="noindex">
-    <link rel="icon" href="{{ asset('assets/img/mark-color.png') }}">
+    <x-favicon />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
         @page{size:A4 landscape;margin:0}

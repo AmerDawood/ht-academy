@@ -1,6 +1,6 @@
 {{-- الجنب البصري لصفحات الدخول وإنشاء الحساب: شعار + عنوان + شرائح --}}
 <div class="vis">
-    <a class="brand" href="{{ route('home') }}"><img src="{{ asset('assets/img/mark-white.png') }}" alt="" width="44"><span><b style="color:#fff">{{ config('academy.name') }}</b><small style="color:var(--mint)">{{ config('academy.tagline') }}</small></span></a>
+    <a class="brand" href="{{ route('home') }}"><x-logo tone="white" /></a>
     <h2>{{ __('تعلّم المهارة.') }}<br><span>{{ __('مارسها بثقة.') }}</span></h2>
 
     <div class="slides">

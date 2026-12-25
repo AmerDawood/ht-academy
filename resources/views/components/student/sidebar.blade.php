@@ -2,7 +2,7 @@
 @props(['nav' => []])
 <aside class="sb" id="sb" aria-label="{{ __('القائمة الجانبية') }}">
   <button class="x" id="sbx" aria-label="{{ __('إغلاق القائمة') }}"><x-icon name="x" /></button>
-  <a class="logo" href="{{ route('dashboard') }}#overview"><img src="{{ asset('assets/img/logo-horizontal-white.png') }}" alt="{{ __('أكاديمية حسن الطهراوي للتدريب والتأهيل الطبي') }}"></a>
+  <a class="logo" href="{{ route('dashboard') }}#overview"><x-logo tone="white" /></a>
   @foreach ($nav as [$group, $items])
     <h6>{{ $group }}</h6>
     <nav>

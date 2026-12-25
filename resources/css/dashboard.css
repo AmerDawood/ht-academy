@@ -490,3 +490,8 @@ html:lang(en) use[href="#i-arrow-l"],html:lang(en) use[href="#i-arrow-ul"]{trans
 .vback:hover{border-color:var(--acc);color:var(--acc)}
 .vback .ic{width:18px;height:18px;transform:scaleX(-1)}
 .vback-w:not(:has([hidden]))~.view{padding-top:10px}
+
+/* الشعار الجديد بالقائمة الجانبية */
+.sb .logo img{height:auto;width:100%;max-width:228px;display:block}
+html:lang(en) .sb .logo img{max-width:200px}
+@media(max-width:980px){.sb .logo img,html:lang(en) .sb .logo img{max-width:min(210px,calc(100% - 64px))}}

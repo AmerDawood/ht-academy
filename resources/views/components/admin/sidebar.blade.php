@@ -7,7 +7,7 @@
 @endphp
 <aside class="sb" id="sb" aria-label="{{ __('القائمة الجانبية') }}">
   <button class="x" id="sbx" aria-label="{{ __('إغلاق القائمة') }}"><x-icon name="x" /></button>
-  <a class="logo" href="#overview"><img src="{{ asset('assets') }}/img/logo-horizontal-white.png" alt="{{ __('أكاديمية حسن الطهراوي للتدريب والتأهيل الطبي') }}"><span class="role">{{ $tr ? __('لوحة المدرّب') : __('لوحة الإدارة') }}</span></a>
+  <a class="logo" href="#overview"><x-logo tone="white" /><span class="role">{{ $tr ? __('لوحة المدرّب') : __('لوحة الإدارة') }}</span></a>
   <div id="navs"></div>
   <div class="help">
     <b>{{ __('الموقع العام') }}</b>
