@@ -492,5 +492,5 @@ html:lang(en) use[href="#i-arrow-l"],html:lang(en) use[href="#i-arrow-ul"]{trans
 .vback-w:not(:has([hidden]))~.view{padding-top:10px}
 
 /* الشعار الجديد بالقائمة الجانبية */
-.sb .logo img{height:auto;width:100%;max-width:200px;display:block}
-@media(max-width:980px){.sb .logo img{max-width:min(190px,calc(100% - 64px))}}
+.sb .logo img{height:auto;width:100%;max-width:150px;display:block}
+@media(max-width:980px){.sb .logo img{max-width:min(130px,calc(100% - 64px))}}

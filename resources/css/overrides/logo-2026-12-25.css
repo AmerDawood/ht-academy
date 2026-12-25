@@ -1,6 +1,7 @@
 /* الشعار الجديد (كف + سماعة) كصورة كاملة بالهيدر والفوتر وصفحات الدخول */
 .brand{gap:0}
-.brand img{width:auto;height:58px;max-width:none}
+.hdr .wrap{height:96px}
+.brand img{width:auto;height:84px;max-width:none}
 .brand .w{display:none}
 /* الوضع الليلي: النسخة البيضاء */
 :root[data-theme=dark] .brand .c{display:none}
@@ -9,8 +10,8 @@
   :root:not([data-theme=light]) .brand .c{display:none}
   :root:not([data-theme=light]) .brand .w{display:block}
 }
-@media(max-width:520px){.brand img{height:48px}}
-@media(max-width:360px){.brand img{height:42px}}
+@media(max-width:520px){.hdr .wrap{height:80px}.brand img{height:66px}}
+@media(max-width:360px){.brand img{height:58px}}
 /* الفوتر وصفحات الدخول: الشكل الأساسي (الكلام فوق بعضه والكف فوقه) */
 .ftr img.lg{width:230px;height:auto;max-width:100%}
 .auth .vis .brand img{width:210px;height:auto}

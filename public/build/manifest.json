@@ -53,7 +53,7 @@
     "isDynamicEntry": true
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-C7hXtxx1.css",
+    "file": "assets/admin-BEenkK5e.css",
     "name": "admin",
     "names": [
       "admin.css"
@@ -62,7 +62,7 @@
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-BG_dLkbg.css",
+    "file": "assets/app-DwJRaPY_.css",
     "name": "app",
     "names": [
       "app.css"
@@ -71,7 +71,7 @@
     "isEntry": true
   },
   "resources/css/dashboard.css": {
-    "file": "assets/dashboard-Bc5ko6u6.css",
+    "file": "assets/dashboard-NiedeXCg.css",
     "name": "dashboard",
     "names": [
       "dashboard.css"
@@ -80,7 +80,7 @@
     "isEntry": true
   },
   "resources/css/learn.css": {
-    "file": "assets/learn-DgcTJgXR.css",
+    "file": "assets/learn-CdDVxFlF.css",
     "name": "learn",
     "names": [
       "learn.css"
