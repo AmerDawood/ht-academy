@@ -38,3 +38,9 @@
   .up-pv.k-video{width:120px;height:70px}
 }
 .up.bad .up-zone{border-color:var(--bad,#d64545);background:color-mix(in srgb,var(--bad,#d64545) 6%,var(--up-soft))}
+/* شريط تقدّم الرفع على قطع (فيديو الدرس الكبير) */
+.up-bar{height:8px;margin-top:6px;border-radius:99px;background:var(--up-line);overflow:hidden}
+.up-bar[hidden]{display:none}
+.up-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--up-acc),color-mix(in srgb,var(--up-acc) 60%,#6ee7e0));transition:width .3s ease}
+.up.busy .up-meta small{color:var(--up-head);font-weight:600;font-variant-numeric:tabular-nums}
+.up.busy .up-zone{pointer-events:none}

@@ -149,6 +149,6 @@ class Learning
 
     public static function isDirectVideo(?string $url): bool
     {
-        return (bool) ($url && preg_match('~\.(mp4|webm|ogg|mov)(\?.*)?$~i', $url));
+        return (bool) ($url && preg_match('~\.(mp4|m4v|webm|ogg|ogv|mov)(\?.*)?$~i', $url));
     }
 }

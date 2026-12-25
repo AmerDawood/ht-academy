@@ -3,8 +3,9 @@
  * بمشروع Laravel (LIVE): كل تعديل بينبعت لـ /admin/api/... وبيرجع السيرفر البيانات كاملة، فبنحدّث الشاشة منها.
  * بنسخة المعاينة: التعديلات بالذاكرة فقط.
  */
-import { notify, confirmBox, success, warn, loading, closeAlert, formErrors } from '../components/alert.js';
+import { notify, confirmBox, success, warn, loading, closeAlert, formErrors, alertError } from '../components/alert.js';
 import '../components/upload.js';
+import { chunkUpload } from '../components/chunked.js';
 import { ADM, LIVE, TR, VIEWS, GROUPS, CATS, TRAINERS, COURSES, CST, S_CURRICULUM, DEF_CURR, LTYPE, TASKS, FILES, STUDENTS, SST, PST, REQUESTS, PAYMENTS, INV, MONTHS, REV, ENR, REV_W, CERTS, MSGS, ADMINS, NOTES, SECTIONS, STATS, METHODS, ACADEMY, ME } from './data.js';
 import { t, DATE_LOCALE } from "../core/i18n.js";
 
@@ -87,7 +88,10 @@ function openModal(title,body,onSave,btn=t("حفظ"),danger=false){
 const closeModal=()=>{md.classList.remove("on");mdDone=null};
 mdF.addEventListener("submit",async e=>{e.preventDefault();if(!mdDone)return;const d=Object.fromEntries(new FormData(mdF));$$("input[type=checkbox]",mdF).forEach(c=>d[c.name]=c.checked);
   const b=mdF.querySelector("[type=submit]");b.disabled=true;const r=await mdDone(d,mdF);b.disabled=false;if(r!==false)closeModal()});
-md.addEventListener("click",e=>{if(e.target===md||e.target.closest("[data-close]"))closeModal()});
+md.addEventListener("click",async e=>{if(!(e.target===md||e.target.closest("[data-close]")))return;
+  // فيديو كبير لسا بينرفع: ما بنسكّر النافذة بالغلط
+  if(upCtl){if(!(await confirmBox({title:t("توقف رفع الملف؟"),text:t("الملف لسا بينرفع، ولو سكّرت هلأ رح يوقف الرفع."),confirm:t("إيقاف الرفع"),cancel:t("كمّل الرفع"),icon:"warning",danger:true})))return;upCtl?.abort()}
+  closeModal()});
 const confirmDel=async(what,fn)=>{if(!(await confirmBox({title:t("متأكد من الحذف؟"),html:`${t("رح ينحذف")} <b>${esc(what)}</b>${t("، وما بنقدر نرجّعه.")}`,confirm:t("حذف"),icon:"warning",danger:true})))return;loading(t("جاري الحذف…"));const r=await fn();if(r===false)return;success(t("انحذف بنجاح."))};
 
 /* ---------- drawer ---------- */
@@ -249,7 +253,7 @@ const LF={
   file:{show:"d file free",hint:t("ملف بيحمّله الطالب (PDF، عرض، صور…)."),lab:{d:t("وصف الملف (اختياري)"),file:t("الملف للتحميل")},req:"file"}};
 const LKEYS=["at","loc","du","url","d","file","free"];
 const lessonForm=(l=["","video","",0],mi=0)=>fld(t("عنوان الدرس"),"t","text",l[0],{full:1,req:1})+fld(t("الوحدة"),"m","select",mi,{opts:cstate(cur.id).curr.map((m,i)=>[i,`${t("الوحدة")} ${i+1}: ${m.t}`])})+fld(t("نوع الدرس"),"ty","select",l[1],{opts:Object.entries(LTYPE).filter(([k])=>k!=="task"&&(k!=="quiz"||l[1]==="quiz")).map(([k,v])=>[k,k==="quiz"?t("اختبار برابط خارجي (قديم)"):v[1]])})
-  +`<p class="full muted lhint" id="lHint"></p>`+fld(t("موعد الجلسة"),"at","datetime-local",l[9]||"",{ltr:1})+fld(t("المكان"),"loc","text",l[10]||"")+fld(t("المدة"),"du","text",l[2])+fld(t("الرابط"),"url","url",l[5]||"",{ltr:1})+fld(t("الوصف"),"d","textarea",l[6]||"",{full:1})+fld(t("مرفق"),"file","file","",{full:1,cur:l[7]||"",cn:l[7]?`${t("الملف المرفوع (")}${String(l[11]||"").split(".").pop().toUpperCase()})`:"",rm:"rmfile",hint:t("حتى 200 ميغا")})+fld(t("معاينة مجانية للزوار"),"free","check",l[3],{full:1,hint:t("الدرس بيظهر بصفحة الدورة ويقدر الزائر يفتحه بدون تسجيل")});
+  +`<p class="full muted lhint" id="lHint"></p>`+fld(t("موعد الجلسة"),"at","datetime-local",l[9]||"",{ltr:1})+fld(t("المكان"),"loc","text",l[10]||"")+fld(t("المدة"),"du","text",l[2])+fld(t("الرابط"),"url","url",l[5]||"",{ltr:1})+fld(t("الوصف"),"d","textarea",l[6]||"",{full:1})+fld(t("مرفق"),"file","file","",{full:1,cur:l[7]||"",cn:l[7]?`${t("الملف المرفوع (")}${String(l[11]||"").split(".").pop().toUpperCase()})`:"",rm:"rmfile"})+fld(t("معاينة مجانية للزوار"),"free","check",l[3],{full:1,hint:t("الدرس بيظهر بصفحة الدورة ويقدر الزائر يفتحه بدون تسجيل")});
 /* بيطبّق حقول النوع المختار على نافذة الدرس */
 function lessonUI(form,l){
   const had=!!(l&&l[7]),box=k=>form.elements[k]?.closest("label,.tg");
@@ -262,17 +266,43 @@ function lessonUI(form,l){
       if(el.tagName!=="SELECT"&&el.type!=="checkbox"&&el.type!=="file")el.placeholder=c.ph?.[k]||"";
       el.required=on&&c.req===k&&!(k==="file"&&had&&!removed())});
     form.elements.d.rows=c.rows||4;form.elements.file.accept=ty==="video"?c.accept:"";
+    // الفيديو لحد 1 جيجا (بينرفع على قطع)، باقي المرفقات لحد 200 ميغا
+    const f=form.elements.file,mb=upMb(ty);f.dataset.upMax=mb;
+    f._up?.hint(ty==="video"?`${t("MP4 أو MOV أو WebM، حتى")} ${mbTxt(mb)}`:`${t("حتى")} ${mbTxt(mb)}`);
     vReq()};
   // الفيديو: الرابط مطلوب إلا لو في ملف فيديو مرفوع أو مختار
   const removed=()=>!!form.querySelector('input[type=hidden][name=rmfile]');
   const vReq=()=>{const f=form.elements.file;if(LF[form.elements.ty.value]?.req==="file")f.required=!(had&&!removed());if(form.elements.ty.value!=="video")return;form.elements.url.required=!(f.files.length||(had&&!removed()))};
-  form.elements.ty.addEventListener("change",apply);form.elements.file.addEventListener("change",vReq);apply()}
+  const vExt=()=>{const f=form.elements.file,x=f.files[0];if(!x||form.elements.ty.value!=="video")return;
+    if(!upExt().includes(String(x.name).split(".").pop().toLowerCase())){f._up?.reset();vReq();alertError(t("صيغة الفيديو لازم تكون MP4 أو MOV أو WebM."),t("صيغة مش مدعومة"))}};
+  form.elements.ty.addEventListener("change",()=>{apply();vExt()});form.elements.file.addEventListener("change",()=>{vExt();vReq()});apply()}
+/* رفع مرفق الدرس على قطع مع شريط تقدّم بحقل الرفع نفسه. بيرجع token أو null (ما في ملف) أو false (ما كمل) */
+const UPC=()=>ADM?.upload||{};
+const upMb=ty=>ty==="video"?(+UPC().video||1024):(+UPC().file||200);
+const upExt=()=>UPC().ext||["mp4","m4v","mov","webm","ogv","ogg"];
+const mbTxt=mb=>mb>=1024&&mb%1024===0?`${mb/1024} ${t("جيجا")}`:`${mb} ${t("ميغا")}`;
+let upCtl=null;
+addEventListener("beforeunload",e=>{if(upCtl){e.preventDefault();e.returnValue=""}});
+async function sendBig(input){
+  const file=input?.files?.[0];if(!file||input.disabled)return null;
+  upCtl=new AbortController();const ctl=upCtl,stop=()=>ctl.abort();
+  input.addEventListener("up-cancel",stop);input._up?.progress(0,file.size);
+  try{
+    const tok=await chunkUpload(file,{url:ADM.api+"/uploads",csrf,chunk:UPC().chunk,signal:ctl.signal,onProgress:(a,b)=>input._up?.progress(a,b)});
+    input._up?.progress(file.size,file.size,t("انرفع الملف، جاري الحفظ…"));return tok}
+  catch(e){input._up?.idle();
+    if(e.name==="AbortError"){toast(t("وقّفنا رفع الملف."));return false}
+    if(e.code==="session"){toast(t("انتهت الجلسة، سجّل دخولك من جديد."),"error");setTimeout(()=>location.reload(),1600);return false}
+    alertError(e.code==="invalid"&&e.message?e.message:t("انقطع الاتصال وما قدرنا نكمّل رفع الملف. تأكد من النت وجرّب مرة ثانية."),t("ما كمل الرفع"));return false}
+  finally{input.removeEventListener("up-cancel",stop);if(upCtl===ctl)upCtl=null}
+}
 const fmtAt=v=>{const d=new Date(v);return isNaN(d)?"":d.toLocaleString(DATE_LOCALE,{weekday:"long",day:"numeric",month:"long",hour:"numeric",minute:"2-digit"})};
 function lessonModal(mi,li){const s=cstate(cur.id),ed=li!=null,l=ed?s.curr[mi].les[li]:undefined;
   if(!s.curr.length){toast("أضف وحدة للدورة أول.");return}
   openModal(ed?t("تعديل الدرس"):t("درس جديد"),lessonForm(l,mi),async(d,form)=>{
-    if(LIVE){const to=s.curr[+d.m];const f=fd(form,{m:to.id});
-      const j=ed?await api("POST",`/lessons/${l[4]}`,f):await api("POST",`/modules/${to.id}/lessons`,f);if(!j)return false;drawCurr();toast(ed?t("انحفظ الدرس."):t("انضاف الدرس."));return}
+    if(LIVE){const to=s.curr[+d.m];const tok=await sendBig(form.elements.file);if(tok===false)return false;
+      const f=fd(form,{m:to.id});if(tok){f.delete("file");f.append("upload",tok)}
+      const j=ed?await api("POST",`/lessons/${l[4]}`,f):await api("POST",`/modules/${to.id}/lessons`,f);if(!j){form.elements.file._up?.idle();return false}drawCurr();toast(ed?t("انحفظ الدرس."):t("انضاف الدرس."));return}
     const nl=[d.t,d.ty,d.du||"",d.free?1:0];if(ed)s.curr[mi].les.splice(li,1);if(ed&&+d.m===mi)s.curr[mi].les.splice(li,0,nl);else s.curr[+d.m].les.push(nl);drawCurr();toast(ed?t("انحفظ الدرس."):t("انضاف الدرس."))},ed?t("حفظ"):t("إضافة الدرس"));
   lessonUI(mdF,l)}
 /* أنواع المهام: نفس فكرة الدروس، كل نوع إله حقوله. الاختبار بينبني جوّا المنصة بأسئلة وإجابات وعلامات */

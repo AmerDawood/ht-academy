@@ -11,7 +11,7 @@
     @php
         $type = $st['type'];
         $url = $m->video_url;
-        $att = $m->attachment ? Storage::disk('public')->url($m->attachment) : null;
+        $att = $m->attachment ? app(\App\Support\Media\LessonMedia::class)->url($m->attachment) : null;
         // الفيديو: رابط يوتيوب/فيميو، رابط ملف فيديو، أو ملف فيديو مرفوع
         $embed = $type === 'video' ? Learning::embedUrl($url) : null;
         $direct = $type === 'video' ? (Learning::isDirectVideo($url) ? $url : ($att && Learning::isDirectVideo($m->attachment) ? $att : null)) : null;

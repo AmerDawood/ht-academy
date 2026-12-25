@@ -579,5 +579,22 @@
     "متوسط إنجاز الطلاب": "Average student progress",
     "مهام": "tasks",
     "طلاب": "students",
-    "المعلومات": "Information"
+    "المعلومات": "Information",
+    "وقّف الرفع": "Stop upload",
+    "جاري الرفع": "Uploading",
+    "توقف رفع الملف؟": "Stop the upload?",
+    "الملف لسا بينرفع، ولو سكّرت هلأ رح يوقف الرفع.": "The file is still uploading. Closing now will stop the upload.",
+    "إيقاف الرفع": "Stop upload",
+    "كمّل الرفع": "Keep uploading",
+    "MP4 أو MOV أو WebM، حتى": "MP4, MOV or WebM, up to",
+    "حتى": "Up to",
+    "جيجا": "GB",
+    "ميغا": "MB",
+    "صيغة الفيديو لازم تكون MP4 أو MOV أو WebM.": "The video must be MP4, MOV or WebM.",
+    "صيغة مش مدعومة": "Format not supported",
+    "انرفع الملف، جاري الحفظ…": "Uploaded, saving…",
+    "وقّفنا رفع الملف.": "Upload stopped.",
+    "انتهت الجلسة، سجّل دخولك من جديد.": "Your session ended, please sign in again.",
+    "انقطع الاتصال وما قدرنا نكمّل رفع الملف. تأكد من النت وجرّب مرة ثانية.": "The connection dropped and the upload couldn't finish. Check your internet and try again.",
+    "ما كمل الرفع": "Upload didn't finish"
 }

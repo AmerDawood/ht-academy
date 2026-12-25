@@ -1411,5 +1411,9 @@
     "مدرّب": "Trainer",
     "من وين أبدأ؟": "Where do I start?",
     "هذا الكلام بيظهر للطلاب والزوار بصفحة الدورة بالموقع. اكتب بلغة بسيطة شو الدورة وشو رح يتعلّم الطالب.": "This text appears to students and visitors on the course page. Describe the course and what students will learn in simple words.",
-    "هون بتضيف محتوى دوراتك ومهامها، وبتتابع طلابك وتصحّح تسليماتهم.": "Here you add your courses' content and tasks, follow your students and grade their submissions."
+    "هون بتضيف محتوى دوراتك ومهامها، وبتتابع طلابك وتصحّح تسليماتهم.": "Here you add your courses' content and tasks, follow your students and grade their submissions.",
+    "حجم الملف أكبر من :n ميغا.": "The file is larger than :n MB.",
+    "الملف ما وصل كامل، ارفعه مرة ثانية.": "The file didn't arrive in full, please upload it again.",
+    "صيغة الفيديو لازم تكون MP4 أو MOV أو WebM.": "The video must be MP4, MOV or WebM.",
+    "الملف وصل ناقص أو زيادة، جرّب ترفعه مرة ثانية.": "The file arrived incomplete, please try uploading it again."
 }

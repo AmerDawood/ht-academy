@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Support\Media\LessonMedia;
+use App\Support\Media\PublicDiskMedia;
 use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
@@ -14,7 +16,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // مكان ملفات الدروس (قرص السيرفر اليوم، مزوّد فيديو خارجي بعدين): config/uploads.php
+        $this->app->bind(LessonMedia::class, fn ($app) => $app->make(config('uploads.lesson_media', PublicDiskMedia::class)));
     }
 
     /**

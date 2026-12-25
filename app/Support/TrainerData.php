@@ -6,6 +6,7 @@ use App\Models\Category;
 use App\Models\Enrollment;
 use App\Models\Lesson;
 use App\Models\Trainer;
+use App\Support\Media\ChunkedUpload;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Storage;
 
@@ -58,6 +59,7 @@ class TrainerData
         return [
             'role' => 'trainer',
             'api' => url('/trainer/api'),
+            'upload' => ChunkedUpload::client(),
             'site' => route('home'),
             'asset' => asset('assets'),
             'storage' => rtrim(Storage::disk('public')->url(''), '/').'/',

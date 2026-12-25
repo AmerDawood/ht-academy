@@ -21,6 +21,11 @@ class ApiController extends AdminApi
         return response()->json(TrainerData::boot($request->user('trainer')) + $extra);
     }
 
+    protected function uploader(Request $request): string
+    {
+        return 'trainer:'.$request->user('trainer')?->id;
+    }
+
     protected function course(string $slug): Course
     {
         return Course::where('slug', $slug)->where('trainer_id', auth('trainer')->id())->firstOrFail();

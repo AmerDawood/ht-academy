@@ -19,6 +19,8 @@ use App\Models\TaskSubmission;
 use App\Models\Trainer;
 use App\Support\AdminData;
 use App\Support\Learning;
+use App\Support\Media\ChunkedUpload;
+use App\Support\Media\LessonMedia;
 use App\Support\Quiz;
 use App\Support\SiteContent;
 use Illuminate\Http\JsonResponse;
@@ -28,6 +30,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -46,6 +49,28 @@ class ApiController extends Controller
     private function store(?UploadedFile $file, string $dir): ?string
     {
         return $file ? $file->store('uploads/'.$dir, 'public') : null;
+    }
+
+    /** صاحب الرفع على قطع (ما حدا بيقدر يكمّل أو يستعمل رفع حساب ثاني) */
+    protected function uploader(Request $request): string
+    {
+        return 'admin:'.$request->user('admin')?->id;
+    }
+
+    /**
+     * قطعة من ملف كبير (فيديو الدرس لحد 1 جيجا). المتصفح بيبعث القطع بالترتيب، ولما تكمل بيرجع token
+     * بينبعت مع فورم الدرس باسم upload. لو offset مش مطابق (انقطع النت مثلًا) بيرجع 409 مع اللي وصل.
+     */
+    public function uploadChunk(Request $request): JsonResponse
+    {
+        $max = ChunkedUpload::maxBytes();
+        $d = $request->validate([
+            'id' => ['required', 'string', ChunkedUpload::idRule()], 'offset' => 'required|integer|min:0',
+            'size' => 'required|integer|min:1|max:'.$max, 'name' => 'required|string|max:255', 'chunk' => 'required|file',
+        ], ['size.max' => __('حجم الملف أكبر من :n ميغا.', ['n' => intdiv($max, 1048576)])]);
+        $r = ChunkedUpload::receive($d, $request->file('chunk'), $this->uploader($request));
+
+        return response()->json($r, isset($r['mismatch']) ? 409 : 200);
     }
 
     protected function course(string $slug): Course
@@ -225,14 +250,21 @@ class ApiController extends Controller
     private function lessonData(Request $request, ?Lesson $lesson = null): array
     {
         $type = (string) $request->input('ty');
-        $hasFile = $request->hasFile('file') || ($lesson?->attachment && ! $request->boolean('rmfile'));
+        // الملف يا بيوصل مع الفورم (file)، يا انرفع قبل على قطع (upload = token من uploadChunk)
+        $up = ChunkedUpload::complete($request->input('upload'), $this->uploader($request));
+        $hasFile = $request->hasFile('file') || $up || ($lesson?->attachment && ! $request->boolean('rmfile'));
+        $isVideo = $type === 'video';
+        $maxMb = (int) config($isVideo ? 'uploads.lesson_video_mb' : 'uploads.lesson_file_mb');
+        if ($request->filled('upload') && ! $up) {
+            throw ValidationException::withMessages(['file' => __('الملف ما وصل كامل، ارفعه مرة ثانية.')]);
+        }
         $d = $request->validate([
             't' => 'required|string|max:190', 'ty' => 'required|in:video,text,live,quiz,file', 'du' => 'nullable|string|max:40',
             'url' => ['nullable', 'url', 'max:500', Rule::requiredIf($type === 'quiz' || ($type === 'video' && ! $hasFile))],
             'd' => [Rule::requiredIf($type === 'text'), 'nullable', 'string'],
             'at' => 'nullable|date', 'loc' => 'nullable|string|max:190',
             'free' => 'nullable', 'rmfile' => 'nullable',
-            'file' => [Rule::requiredIf($type === 'file' && ! $hasFile), 'nullable', 'file', 'max:204800'],
+            'file' => [Rule::requiredIf($type === 'file' && ! $hasFile), 'nullable', 'file', 'max:'.($maxMb * 1024)], 'upload' => 'nullable|string',
         ], [
             'url.required' => $type === 'quiz' ? __('حط رابط الاختبار.') : __('حط رابط الفيديو أو ارفع ملف الفيديو.'),
             'd.required' => __('اكتب نص الدرس.'),
@@ -256,11 +288,31 @@ class ApiController extends Controller
         if (! $on('file') || $request->boolean('rmfile')) {
             $data['attachment'] = null;
         }
-        if ($on('file') && $request->hasFile('file')) {
-            $data['attachment'] = $this->store($request->file('file'), 'lessons');
+        if ($on('file') && ($up || $request->hasFile('file'))) {
+            $file = $request->file('file');
+            $src = $up ?? ['path' => $file->getRealPath(), 'name' => $file->getClientOriginalName(), 'size' => $file->getSize(), 'mime' => (string) $file->getMimeType()];
+            if ($src['size'] > $maxMb * 1048576) {
+                throw ValidationException::withMessages(['file' => __('حجم الملف أكبر من :n ميغا.', ['n' => $maxMb])]);
+            }
+            $ext = ChunkedUpload::extension($src['name'], $src['mime'], $isVideo);
+            if (! $ext) {
+                throw ValidationException::withMessages(['file' => __('صيغة الفيديو لازم تكون MP4 أو MOV أو WebM.')]);
+            }
+            $data['attachment'] = app(LessonMedia::class)->put($src['path'], $ext);
+            if ($up) {
+                ChunkedUpload::forget($up['token']);
+            }
         }
 
         return $data;
+    }
+
+    /** بيمسح ملف الدرس القديم من التخزين لما ما يضل أي درس مستعمله (نسخ الدورة بتشارك نفس الملف) */
+    private function dropLessonFile(?string $ref): void
+    {
+        if ($ref && ! Lesson::where('attachment', $ref)->exists()) {
+            app(LessonMedia::class)->delete($ref);
+        }
     }
 
     public function lessonStore(Request $request, CourseModule $module): JsonResponse
@@ -279,7 +331,11 @@ class ApiController extends Controller
             $data['course_module_id'] = $to;
             $data['sort'] = CourseModule::find($to)->nextSort();
         }
+        $old = $lesson->attachment;
         $lesson->update($data);
+        if ($old !== $lesson->attachment) {
+            $this->dropLessonFile($old);
+        }
 
         return $this->ok($request);
     }
@@ -287,7 +343,9 @@ class ApiController extends Controller
     public function lessonDestroy(Request $request, Lesson $lesson): JsonResponse
     {
         $course = $lesson->module?->course;
+        $old = $lesson->attachment;
         $lesson->delete();
+        $this->dropLessonFile($old);
         Learning::syncCourse($course);
 
         return $this->ok($request);

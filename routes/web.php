@@ -88,6 +88,7 @@ Route::prefix('trainer')->group(function () {
                 Route::post('/courses/{slug}/modules/order', [TA::class, 'moduleOrder']);
                 Route::post('/courses/{slug}/tasks', [TA::class, 'taskStore']);
                 Route::post('/courses/{slug}/files', [TA::class, 'fileStore']);
+                Route::post('/uploads', [TA::class, 'uploadChunk']); // فيديو كبير على قطع
 
                 Route::put('/modules/{module}', [TA::class, 'moduleUpdate']);
                 Route::delete('/modules/{module}', [TA::class, 'moduleDestroy']);
@@ -128,6 +129,7 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
         Route::post('/courses/{slug}/modules/order', [A::class, 'moduleOrder']);
         Route::post('/courses/{slug}/tasks', [A::class, 'taskStore']);
         Route::post('/courses/{slug}/files', [A::class, 'fileStore']);
+        Route::post('/uploads', [A::class, 'uploadChunk']); // فيديو كبير على قطع
 
         Route::put('/modules/{module}', [A::class, 'moduleUpdate']);
         Route::delete('/modules/{module}', [A::class, 'moduleDestroy']);

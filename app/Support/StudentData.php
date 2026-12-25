@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\TaskSubmission;
 use App\Models\Trainer;
 use App\Models\User;
+use App\Support\Media\LessonMedia;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
@@ -186,7 +187,7 @@ class StudentData
                 foreach ($m->lessons as $l) {
                     if ($l->attachment) {
                         $items[] = ['name' => Lang::t($l->title), 'meta' => __('مرفق درس · :m', ['m' => Lang::t($m->title)]), 'ext' => strtolower(pathinfo($l->attachment, PATHINFO_EXTENSION)) ?: 'file',
-                            'url' => Storage::disk('public')->url($l->attachment), 'course' => $course->slug, 'courseTitle' => Lang::title($course)];
+                            'url' => app(LessonMedia::class)->url($l->attachment), 'course' => $course->slug, 'courseTitle' => Lang::title($course)];
                     }
                 }
             }

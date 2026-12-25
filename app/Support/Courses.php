@@ -5,7 +5,7 @@ namespace App\Support;
 use App\Models\Category;
 use App\Models\Course;
 use App\Models\Lesson;
-use Illuminate\Support\Facades\Storage;
+use App\Support\Media\LessonMedia;
 use Throwable;
 
 /**
@@ -64,7 +64,7 @@ class Courses
         if (! $l->is_free) {
             return $row;
         }
-        $att = $l->attachment ? Storage::disk('public')->url($l->attachment) : null;
+        $att = $l->attachment ? app(LessonMedia::class)->url($l->attachment) : null;
         $row['pv'] = match ($l->type) {
             'video' => ($e = Learning::embedUrl($l->video_url)) ? ['k' => 'embed', 'u' => $e]
                 : (Learning::isDirectVideo($l->video_url) ? ['k' => 'video', 'u' => $l->video_url]
