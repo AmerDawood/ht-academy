@@ -15,4 +15,4 @@
     $file = 'logo-'.$lang.($type === 'stack' ? '' : '-'.$type).($tone === 'white' ? '-white' : '');
     $size = $sizes[$lang][$type];
 @endphp
-<img src="{{ asset('assets/img/logo/'.$file.'.svg') }}" alt="{{ $alt ?? __(config('academy.full_name')) }}" width="{{ $size[0] }}" height="{{ $size[1] }}" {{ $attributes->merge(['class' => 'logo-img']) }}>
+<img src="{{ asset('assets/img/logo/'.$file.'.svg').'?v=3' }}" alt="{{ $alt ?? __(config('academy.full_name')) }}" width="{{ $size[0] }}" height="{{ $size[1] }}" {{ $attributes->merge(['class' => 'logo-img']) }}>
